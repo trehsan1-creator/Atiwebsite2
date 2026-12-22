@@ -106,7 +106,7 @@ export const ClientsShowcaseSection: React.FC = () => {
     ? { duration: 0 }
     : {
         duration: 0.75,
-        ease: [0.25, 1, 0.5, 1],
+        ease: [0.25, 1, 0.5, 1] as [number, number, number, number],
       };
 
   return (
@@ -194,6 +194,8 @@ export const ClientsShowcaseSection: React.FC = () => {
                   <img
                     src={item.logoSrc}
                     alt={item.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain pointer-events-none select-none"
                   />
                 </div>

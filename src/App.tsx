@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { ArrowLeft, LogIn } from 'lucide-react';
 import {
   CurvedHeroSection,
@@ -12,15 +12,11 @@ import {
 } from './components/CurvedHeroSection';
 import { ControlSectionMockups } from './components/ControlSectionMockups';
 import { HomePageContent } from './components/HomePageContent';
-import { HardwarePage } from './components/HardwarePage';
-import { ProductDetailPage, PRODUCT_DETAILS_DATABASE } from './components/ProductDetailPage';
-import { SoftwarePage, SoftwareTabId } from './components/SoftwarePage';
-import { CompanyPage } from './components/CompanyPage';
-import { ContactPage } from './components/ContactPage';
+import type { SoftwareTabId } from './components/SoftwarePage';
 import { StatsAndSteppedFooter } from './components/StatsAndSteppedFooter';
-import { InteractiveActionModal, ModalMode } from './components/InteractiveActionModal';
+import type { ModalMode } from './components/InteractiveActionModal';
 import { BrandLogo } from './components/BrandLogo';
-import { DevAnnotator } from './components/DevAnnotator';
+import { HARDWARE_PRODUCTS } from './lib/products';
 import {
   HeroNotchParams,
   SteppedFooterParams,
@@ -28,6 +24,30 @@ import {
   resolveSitePageFromLocation,
   resolveHardwareProductFromLocation,
 } from './utils/curveGeometry';
+
+const HardwarePage = React.lazy(() =>
+  import('./components/HardwarePage').then((m) => ({ default: m.HardwarePage }))
+);
+const ProductDetailPage = React.lazy(() =>
+  import('./components/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const SoftwarePage = React.lazy(() =>
+  import('./components/SoftwarePage').then((m) => ({ default: m.SoftwarePage }))
+);
+const CompanyPage = React.lazy(() =>
+  import('./components/CompanyPage').then((m) => ({ default: m.CompanyPage }))
+);
+const ContactPage = React.lazy(() =>
+  import('./components/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const InteractiveActionModal = React.lazy(() =>
+  import('./components/InteractiveActionModal').then((m) => ({ default: m.InteractiveActionModal }))
+);
+const DevAnnotator = import.meta.env.DEV
+  ? React.lazy(() =>
+      import('./components/DevAnnotator').then((m) => ({ default: m.DevAnnotator }))
+    )
+  : null;
 
 const PRODUCTION_HERO_CURVE: Omit<HeroNotchParams, 'width' | 'height'> = {
   outerRadius: 38,
@@ -158,6 +178,7 @@ export default function App() {
         <img
           src="/assets/aistudio/Asset_2_9ec3f5fc.svg"
           alt=""
+          decoding="async"
           referrerPolicy="no-referrer"
           className="w-[135%] max-w-none h-auto object-cover -translate-x-[12%] translate-y-[6%] opacity-[0.58]"
           style={{
@@ -268,57 +289,59 @@ export default function App() {
           )}
 
           {/* PAGE 2: سخت‌افزار (hardware.html) یا صفحه اختصاصی هر محصول */}
-          {activePage === 'hardware' &&
-            (selectedHardwareProductId && PRODUCT_DETAILS_DATABASE[selectedHardwareProductId] ? (
-              <ProductDetailPage
-                productId={selectedHardwareProductId}
+          <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+            {activePage === 'hardware' &&
+              (selectedHardwareProductId && selectedHardwareProductId in HARDWARE_PRODUCTS ? (
+                <ProductDetailPage
+                  productId={selectedHardwareProductId}
+                  heroCurveConfig={PRODUCTION_HERO_CURVE}
+                  showCadOverlay={false}
+                  onBackToCatalog={() => handleNavigatePage('hardware')}
+                  onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
+                  onOpenLoginModal={() => setModalMode('login')}
+                />
+              ) : (
+                <HardwarePage
+                  heroCurveConfig={PRODUCTION_HERO_CURVE}
+                  showCadOverlay={false}
+                  onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
+                  onOpenLoginModal={() => setModalMode('login')}
+                />
+              ))}
+
+            {/* PAGE 3: نرم‌افزار (software.html) */}
+            {activePage === 'software' && (
+              <SoftwarePage
                 heroCurveConfig={PRODUCTION_HERO_CURVE}
                 showCadOverlay={false}
-                onBackToCatalog={() => handleNavigatePage('hardware')}
+                initialTab={softwareTabPrefill}
                 onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
                 onOpenLoginModal={() => setModalMode('login')}
               />
-            ) : (
-              <HardwarePage
+            )}
+
+            {/* PAGE 4: شرکت (company.html) */}
+            {activePage === 'company' && (
+              <CompanyPage
                 heroCurveConfig={PRODUCTION_HERO_CURVE}
                 showCadOverlay={false}
                 onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
                 onOpenLoginModal={() => setModalMode('login')}
               />
-            ))}
+            )}
 
-          {/* PAGE 3: نرم‌افزار (software.html) */}
-          {activePage === 'software' && (
-            <SoftwarePage
-              heroCurveConfig={PRODUCTION_HERO_CURVE}
-              showCadOverlay={false}
-              initialTab={softwareTabPrefill}
-              onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
-              onOpenLoginModal={() => setModalMode('login')}
-            />
-          )}
-
-          {/* PAGE 4: شرکت (company.html) */}
-          {activePage === 'company' && (
-            <CompanyPage
-              heroCurveConfig={PRODUCTION_HERO_CURVE}
-              showCadOverlay={false}
-              onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
-              onOpenLoginModal={() => setModalMode('login')}
-            />
-          )}
-
-          {/* PAGE 5: تماس (contact.html) */}
-          {activePage === 'contact' && (
-            <ContactPage
-              heroCurveConfig={PRODUCTION_HERO_CURVE}
-              showCadOverlay={false}
-              onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
-              onOpenLoginModal={() => setModalMode('login')}
-              initialModel={contactModelPrefill}
-              initialService={contactServicePrefill}
-            />
-          )}
+            {/* PAGE 5: تماس (contact.html) */}
+            {activePage === 'contact' && (
+              <ContactPage
+                heroCurveConfig={PRODUCTION_HERO_CURVE}
+                showCadOverlay={false}
+                onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
+                onOpenLoginModal={() => setModalMode('login')}
+                initialModel={contactModelPrefill}
+                initialService={contactServicePrefill}
+              />
+            )}
+          </Suspense>
 
 
 
@@ -348,15 +371,23 @@ export default function App() {
       </main>
 
       {/* Interactive Modal for Quick Demo/Video/Login */}
-      <InteractiveActionModal
-        mode={modalMode}
-        onClose={() => setModalMode(null)}
-        onNavigateToSoftware={() => handleNavigatePage('software', { softwareTab: 'mon' })}
-        onNavigateToContact={() => handleNavigatePage('contact')}
-      />
+      {modalMode !== null && (
+        <Suspense fallback={null}>
+          <InteractiveActionModal
+            mode={modalMode}
+            onClose={() => setModalMode(null)}
+            onNavigateToSoftware={() => handleNavigatePage('software', { softwareTab: 'mon' })}
+            onNavigateToContact={() => handleNavigatePage('contact')}
+          />
+        </Suspense>
+      )}
 
-      {/* Invisible Element Prompt Annotator (Toggled via Alt+A or Ctrl+Shift+A) */}
-      <DevAnnotator />
+      {/* Invisible Element Prompt Annotator (Dev only — excluded from production bundle) */}
+      {DevAnnotator && (
+        <Suspense fallback={null}>
+          <DevAnnotator />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -207,6 +207,7 @@ export const SoftwareShowcaseSection: React.FC = () => {
                       alt="رابط کاربری زنده سامانه ردیابی نقشه MyFarzam"
                       className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
                       loading="lazy"
+                      decoding="async"
                     />
                     {/* Subtle Live Radar Pulse over the Car Marker in the screenshot */}
                     <div className="absolute top-[51.7%] left-[42.8%] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
@@ -225,6 +226,7 @@ export const SoftwareShowcaseSection: React.FC = () => {
                       alt="داشبورد مدیریتی و نمودارهای تحلیلی سامانه MyFarzam"
                       className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                 )}
@@ -236,6 +238,7 @@ export const SoftwareShowcaseSection: React.FC = () => {
                       alt="تعریف محدوده‌های مجاز (Geofence) روی نقشه مشهد در سامانه MyFarzam"
                       className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                 )}
@@ -247,6 +250,7 @@ export const SoftwareShowcaseSection: React.FC = () => {
                       alt="نقشه حرارتی تحلیل تردد و تمرکز ناوگان در سامانه MyFarzam"
                       className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                 )}

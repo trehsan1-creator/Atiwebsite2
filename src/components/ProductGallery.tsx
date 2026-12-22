@@ -83,7 +83,7 @@ export function ProductGallery({ images, fallback }: { images: ProductGalleryIma
               aria-label={`نمایش تصویر ${faNumber.format(i + 1)}${slide.caption ? `، ${slide.caption}` : ''}`}
               className={`h-14 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-[#F0F4F7] p-0.5 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${i === current ? 'border-[#F26422]' : 'border-transparent opacity-75 hover:opacity-100'}`}
             >
-              <img src={slide.src} alt="" loading="lazy" onError={restoreImage} className="h-full w-full object-contain" />
+              <img src={slide.src} alt="" loading="lazy" decoding="async" onError={restoreImage} className="h-full w-full object-contain" />
             </button>
           ))}
         </div>
@@ -97,7 +97,7 @@ export function ProductGallery({ images, fallback }: { images: ProductGalleryIma
           </button>
           {multiple && <span className="text-sm font-bold" aria-live="polite">{count}</span>}
         </div>
-        <img key={image.src} src={image.src} alt={alt} onError={restoreImage} className="mx-auto my-2 max-h-[65dvh] min-h-0 w-full object-contain" />
+        <img key={image.src} src={image.src} alt={alt} decoding="async" onError={restoreImage} className="mx-auto my-2 max-h-[65dvh] min-h-0 w-full object-contain" />
         {image.caption && <p className="text-center text-sm text-[#526574]">{image.caption}</p>}
         {multiple && (
           <div className="mt-3 flex justify-center gap-3">

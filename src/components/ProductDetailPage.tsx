@@ -1363,12 +1363,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         tag={product.tag}
         title={product.name}
         description={
-          <>
-            <bdi dir="ltr" className="mb-1.5 block w-fit text-sm font-bold tracking-wide text-[#FFAD83] sm:text-base">
-              {product.seriesCode}
-            </bdi>
-            {renderBiDiSafeText(product.tagline)}
-          </>
+          <bdi dir="ltr" className="block w-fit text-sm font-bold tracking-wide text-[#FFAD83] sm:text-base">
+            {product.seriesCode}
+          </bdi>
         }
         primaryCtaLabel="استعلام قیمت و مشاوره"
         onPrimaryCta={inquire}
@@ -1506,8 +1503,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 onClick={() => onNavigatePage('hardware', { productId: item.id })}
                 className="group flex min-w-0 cursor-pointer items-center gap-4 rounded-2xl border border-[#DDE5ED] bg-white/95 p-3 text-start shadow-sm transition-colors hover:border-[#F26422] sm:flex-col sm:items-start sm:p-4"
               >
-                <div className="grid h-20 w-24 shrink-0 place-items-center rounded-xl bg-[#F4F7FA] sm:h-32 sm:w-full">
-                  <img src={item.image} alt="" loading="lazy" className="h-full w-full object-contain p-2" />
+                <div className="flex h-20 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F4F7FA] sm:h-32 sm:w-full">
+                  <img src={item.image} alt="" loading="lazy" decoding="async" className="h-full w-full max-h-full max-w-full object-contain p-2" />
                 </div>
                 <span className="min-w-0">
                   <span className="block text-sm font-extrabold text-[#102333] group-hover:text-[#A13D17]">{item.name}</span>

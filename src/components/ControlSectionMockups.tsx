@@ -90,8 +90,11 @@ export const ControlSectionMockups: React.FC<ControlSectionProps> = ({ onOpenMod
             <img
               src="/assets/aistudio/banner_web1_340233e6.webp"
               alt="سامانه مدیریت ناوگان و ردیابی MyFarzam بر روی وب و موبایل"
+              width={1600}
+              height={960}
               className="relative z-10 w-full h-auto object-contain drop-shadow-[0_22px_45px_rgba(14,31,42,0.18)] transition-transform duration-500 ease-out hover:scale-[1.02]"
               loading="lazy"
+              decoding="async"
             />
           </div>
         </div>

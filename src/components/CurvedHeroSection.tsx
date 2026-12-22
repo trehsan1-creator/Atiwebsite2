@@ -503,8 +503,8 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
               showCadOverlay={showCadOverlay}
               imageSrc={currentSlide.image}
               imageAlt={currentSlide.imageAlt}
-              imageRotate={'imageRotate' in currentSlide ? currentSlide.imageRotate : 0}
-              imageScale={'imageScale' in currentSlide ? currentSlide.imageScale : 1}
+              imageRotate={'imageRotate' in currentSlide && typeof currentSlide.imageRotate === 'number' ? currentSlide.imageRotate : 0}
+              imageScale={'imageScale' in currentSlide && typeof currentSlide.imageScale === 'number' ? currentSlide.imageScale : 1}
             />
           </div>
         </div>

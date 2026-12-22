@@ -167,6 +167,7 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
               alt="چیپست و سخت‌افزار صنعتی تله‌متری آتی فرزام"
               className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-1000 ease-out"
               loading="lazy"
+              decoding="async"
             />
             {/* Navy Overlay with 40% Opacity (لایه سورمه‌ای ۴۰ درصد) */}
             <div className="absolute inset-0 bg-[#0C1A27]/40" />
@@ -293,6 +294,8 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
                   <img
                     src={card.image}
                     alt={card.name}
+                    loading="lazy"
+                    decoding="async"
                     className="relative z-10 max-h-20 sm:max-h-40 max-w-full object-contain filter drop-shadow-[0_10px_20px_rgba(0,0,0,0.85)] sm:drop-shadow-[0_15px_30px_rgba(0,0,0,0.9)] transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
