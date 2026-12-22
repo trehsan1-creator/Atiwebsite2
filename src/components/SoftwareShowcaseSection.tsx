@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
 import {
   MapPin,
   BarChart3,
@@ -6,6 +7,29 @@ import {
   Flame,
 } from 'lucide-react';
 import { BrandWedgeIcon } from './BrandWedgeIcon';
+
+const SOFTWARE_SLIDES = [
+  {
+    src: '/assets/aistudio/Screenshot_2026-11-05_135617_2c203b72.webp',
+    alt: 'رابط کاربری زنده سامانه ردیابی نقشه MyFarzam',
+    hasRadar: true,
+  },
+  {
+    src: '/assets/aistudio/Screenshot_2026-11-05_141647_38462301.webp',
+    alt: 'داشبورد مدیریتی و نمودارهای تحلیلی سامانه MyFarzam',
+    hasRadar: false,
+  },
+  {
+    src: '/assets/aistudio/geofence_mashhad.webp',
+    alt: 'تعریف محدوده‌های مجاز (Geofence) روی نقشه مشهد در سامانه MyFarzam',
+    hasRadar: false,
+  },
+  {
+    src: '/assets/aistudio/software_heatmap.webp',
+    alt: 'نقشه حرارتی تحلیل تردد و تمرکز ناوگان در سامانه MyFarzam',
+    hasRadar: false,
+  },
+];
 
 export const SOFTWARE_3D_STEPS = [
   {
@@ -69,6 +93,15 @@ export const SOFTWARE_3D_STEPS = [
 export const SoftwareShowcaseSection: React.FC = () => {
   const [activeSwStep, setActiveSwStep] = useState<number>(0);
 
+  // Preload & decode all showcase screenshots once mounted for zero-flicker smooth transitions
+  useEffect(() => {
+    SOFTWARE_SLIDES.forEach((slide) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = slide.src;
+    });
+  }, []);
+
   return (
     <div className="relative group/showcase">
       {/* Subtle Ambient Navy & Orange Radiant Glow underneath the Glass Card */}
@@ -125,14 +158,20 @@ export const SoftwareShowcaseSection: React.FC = () => {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setActiveSwStep(idx)}
-                    className={`w-full text-right rounded-2xl p-2.5 sm:p-3 flex items-center gap-3.5 transition-all cursor-pointer group select-none ${
-                      isSelected
-                        ? 'bg-gradient-to-l from-[#FF7B3D]/20 to-white/5 border border-[#F26422] shadow-[0_10px_24px_rgba(0,0,0,0.3)] -translate-y-0.5'
-                        : 'ds-dark-recessed-well border border-white/5 hover:border-white/20'
+                    className={`relative w-full text-right rounded-2xl p-2.5 sm:p-3 flex items-center gap-3.5 transition-colors duration-300 cursor-pointer group select-none ${
+                      isSelected ? 'text-white' : 'ds-dark-recessed-well border border-white/5 hover:border-white/20'
                     }`}
                   >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="swShowcaseActiveCard"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-2xl bg-gradient-to-l from-[#FF7B3D]/20 to-white/5 border border-[#F26422] shadow-[0_10px_24px_rgba(0,0,0,0.3)] pointer-events-none"
+                        aria-hidden="true"
+                      />
+                    )}
                     <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                      className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
                         isSelected
                           ? 'bg-gradient-to-tr from-[#F26422] to-[#FF7B3D] text-white shadow-lg shadow-[#F26422]/40 ring-2 ring-[#FF7B3D]/50 scale-105'
                           : 'bg-[#07111A] text-slate-400 group-hover:text-white border border-white/10 group-hover:border-white/25 group-hover:bg-white/5'
@@ -140,9 +179,9 @@ export const SoftwareShowcaseSection: React.FC = () => {
                     >
                       <StepIcon className="w-5 h-5 shrink-0" />
                     </div>
-                    <div className="flex-1">
+                    <div className="relative z-10 flex-1">
                       <div
-                        className={`text-sm font-extrabold transition-colors ${
+                        className={`text-sm font-extrabold transition-colors duration-300 ${
                           isSelected ? 'text-white' : 'text-slate-300 group-hover:text-white'
                         }`}
                       >
@@ -177,14 +216,24 @@ export const SoftwareShowcaseSection: React.FC = () => {
                       onClick={() => setActiveSwStep(idx)}
                       className="flex flex-col items-center gap-1.5 transition-all cursor-pointer select-none group text-center"
                     >
-                      <div
-                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all ${
-                          isSelected
-                            ? 'bg-gradient-to-tr from-[#F26422] to-[#FF7B3D] text-white shadow-lg shadow-[#F26422]/40 scale-105 ring-2 ring-[#FF7B3D]/50'
-                            : 'bg-[#07111A] text-slate-400 hover:text-white border border-white/10 hover:border-white/25 hover:bg-white/5'
-                        }`}
-                      >
-                        <StepIcon className="w-5 h-5 shrink-0" />
+                      <div className="relative w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center">
+                        {isSelected && (
+                          <motion.span
+                            layoutId="swShowcaseMobileActiveRing"
+                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                            className="absolute inset-0 rounded-full bg-gradient-to-tr from-[#F26422] to-[#FF7B3D] shadow-lg shadow-[#F26422]/40 ring-2 ring-[#FF7B3D]/50"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <div
+                          className={`relative z-10 w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all duration-300 ${
+                            isSelected
+                              ? 'text-white scale-105'
+                              : 'bg-[#07111A] text-slate-400 hover:text-white border border-white/10 hover:border-white/25 hover:bg-white/5'
+                          }`}
+                        >
+                          <StepIcon className="w-5 h-5 shrink-0" />
+                        </div>
                       </div>
                       <span
                         className={`text-[10px] sm:text-xs font-bold leading-tight transition-colors text-center ${
@@ -198,62 +247,46 @@ export const SoftwareShowcaseSection: React.FC = () => {
                 })}
               </div>
 
-              {/* Panel Visual Body (Image alone, flush with frame across all 4 sections) */}
-              <div className="w-full bg-[#09141D] overflow-hidden relative">
-                {activeSwStep === 0 && (
-                  <div className="relative w-full overflow-hidden group">
-                    <img
-                      src="/assets/aistudio/Screenshot_2026-11-05_135617_2c203b72.webp"
-                      alt="رابط کاربری زنده سامانه ردیابی نقشه MyFarzam"
-                      className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    {/* Subtle Live Radar Pulse over the Car Marker in the screenshot */}
-                    <div className="absolute top-[51.7%] left-[42.8%] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-                      <span className="relative flex h-6 w-6 sm:h-7 sm:w-7">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F26422] opacity-40" />
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 sm:h-3 sm:w-3 m-auto bg-[#F26422] shadow-[0_0_10px_#F26422]" />
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                {activeSwStep === 1 && (
-                  <div className="relative w-full overflow-hidden group">
-                    <img
-                      src="/assets/aistudio/Screenshot_2026-11-05_141647_38462301.webp"
-                      alt="داشبورد مدیریتی و نمودارهای تحلیلی سامانه MyFarzam"
-                      className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                )}
-
-                {activeSwStep === 2 && (
-                  <div className="relative w-full overflow-hidden group">
-                    <img
-                      src="/assets/aistudio/geofence_mashhad.webp"
-                      alt="تعریف محدوده‌های مجاز (Geofence) روی نقشه مشهد در سامانه MyFarzam"
-                      className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                )}
-
-                {activeSwStep === 3 && (
-                  <div className="relative w-full overflow-hidden group">
-                    <img
-                      src="/assets/aistudio/software_heatmap.webp"
-                      alt="نقشه حرارتی تحلیل تردد و تمرکز ناوگان در سامانه MyFarzam"
-                      className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                )}
+              {/* Panel Visual Body (All 4 slides stacked in CSS grid for zero-jump silky cross-fade) */}
+              <div className="w-full bg-[#09141D] overflow-hidden relative grid grid-cols-1 grid-rows-1">
+                {SOFTWARE_SLIDES.map((slide, idx) => {
+                  const isActive = activeSwStep === idx;
+                  return (
+                    <motion.div
+                      key={slide.src}
+                      initial={false}
+                      animate={{
+                        opacity: isActive ? 1 : 0,
+                        scale: isActive ? 1 : 0.985,
+                        y: isActive ? 0 : 8,
+                      }}
+                      transition={{
+                        duration: 0.42,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      aria-hidden={!isActive}
+                      className={`col-start-1 row-start-1 relative w-full overflow-hidden group will-change-[opacity,transform] ${
+                        isActive ? 'z-10 pointer-events-auto' : 'z-0 pointer-events-none'
+                      }`}
+                    >
+                      <img
+                        src={slide.src}
+                        alt={slide.alt}
+                        className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
+                        loading="eager"
+                        decoding="async"
+                      />
+                      {slide.hasRadar && (
+                        <div className="absolute top-[51.7%] left-[42.8%] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+                          <span className="relative flex h-6 w-6 sm:h-7 sm:w-7">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F26422] opacity-40" />
+                            <span className="relative inline-flex rounded-full h-2.5 w-2.5 sm:h-3 sm:w-3 m-auto bg-[#F26422] shadow-[0_0_10px_#F26422]" />
+                          </span>
+                        </div>
+                      )}
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
           </div>

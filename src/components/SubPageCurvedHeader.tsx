@@ -140,14 +140,15 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
             <span>نسخه دمو</span>
           </button>
 
-          <button
-            type="button"
-            onClick={onOpenLoginModal}
+          <a
+            href="https://myfarzam.ir"
+            target="_blank"
+            rel="noopener noreferrer"
             className="ds-dark-recessed-well inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-black/30 hover:bg-white/12 text-slate-200 font-bold text-[10.5px] sm:text-xs border border-white/15 backdrop-blur-sm transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
           >
             <LogIn className="w-3.5 h-3.5 text-[#38BDF8]" />
             <span>ورود</span>
-          </button>
+          </a>
         </div>
 
         {/* 2. CURVED SVG DARK STAGE */}
@@ -270,14 +271,15 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
                 <span>درخواست دمو</span>
               </button>
 
-              <button
-                type="button"
-                onClick={onOpenLoginModal}
+              <a
+                href="https://myfarzam.ir"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="ds-dark-recessed-well inline-flex items-center gap-1.5 rounded-full hover:bg-white/12 text-slate-200 font-bold text-xs px-3.5 sm:px-4 py-2 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#38BDF8]" />
                 <span>ورود به MyFarzam</span>
-              </button>
+              </a>
             </div>
           </div>
 

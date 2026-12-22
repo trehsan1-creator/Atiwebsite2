@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, LogIn } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, LogIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
 import { IsometricHeroDashboard } from './IsometricHeroDashboard';
@@ -108,13 +108,21 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
   });
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
-  // Auto-advance slides every 5 seconds
+  // Auto-advance slides every 5 seconds (resets after manual navigation)
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [activeSlideIndex]);
+
+  const handlePrevSlide = () => {
+    setActiveSlideIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  };
+
+  const handleNextSlide = () => {
+    setActiveSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+  };
 
   useEffect(() => {
     const el = containerRef.current;
@@ -206,14 +214,15 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
             <span>نسخه دمو</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => onOpenModal('login')}
+          <a
+            href="https://myfarzam.ir"
+            target="_blank"
+            rel="noopener noreferrer"
             className="ds-dark-recessed-well inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-black/30 hover:bg-white/12 text-slate-200 font-bold text-[10.5px] sm:text-xs border border-white/15 backdrop-blur-sm transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
           >
             <LogIn className="w-3.5 h-3.5 text-[#38BDF8]" />
             <span>ورود</span>
-          </button>
+          </a>
         </div>
 
         {/* 2. MATHEMATICAL SVG CURVED CONTAINER BACKGROUND + OFFICIAL WORLD MAP ASSET */}
@@ -394,14 +403,15 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                 <span>درخواست دمو</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => onOpenModal('login')}
+              <a
+                href="https://myfarzam.ir"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="ds-dark-recessed-well inline-flex items-center gap-1.5 rounded-full hover:bg-white/12 text-slate-200 font-bold text-xs px-3.5 sm:px-4 py-2 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#38BDF8]" />
                 <span>ورود به MyFarzam</span>
-              </button>
+              </a>
             </div>
           </div>
 
@@ -498,7 +508,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
           </div>
 
           {/* Left Column in RTL (7 cols): Protruding 3D Isometric GPS Dashboard Platform */}
-          <div className="lg:col-span-7 relative flex items-center justify-center">
+          <div className="lg:col-span-7 relative flex flex-col items-center justify-center gap-3">
             <IsometricHeroDashboard
               showCadOverlay={showCadOverlay}
               imageSrc={currentSlide.image}
@@ -506,6 +516,55 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
               imageRotate={'imageRotate' in currentSlide && typeof currentSlide.imageRotate === 'number' ? currentSlide.imageRotate : 0}
               imageScale={'imageScale' in currentSlide && typeof currentSlide.imageScale === 'number' ? currentSlide.imageScale : 1}
             />
+
+            {/* Mobile Slider Controls (< sm): Prev / Dots / Next */}
+            <div
+              className="ds-dark-recessed-well flex sm:hidden items-center justify-center gap-2 px-2.5 py-1.5 rounded-full border border-white/10 backdrop-blur-md"
+              dir="rtl"
+            >
+              <button
+                type="button"
+                onClick={handlePrevSlide}
+                aria-label="اسلاید قبلی"
+                className="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/15 active:scale-95 text-slate-200 transition-all cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+
+              <div
+                className="flex items-center gap-2 px-1"
+                role="tablist"
+                aria-label="اسلایدهای معرفی"
+              >
+                {HERO_SLIDES.map((slide, idx) => {
+                  const isCurrent = idx === activeSlideIndex;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isCurrent}
+                      aria-label={`اسلاید ${idx + 1}: ${slide.titleLine1}`}
+                      onClick={() => setActiveSlideIndex(idx)}
+                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                        isCurrent
+                          ? 'w-5 bg-[#F26422] shadow-[0_0_10px_#F26422]'
+                          : 'w-2 bg-slate-500/60 hover:bg-slate-400'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleNextSlide}
+                aria-label="اسلاید بعدی"
+                className="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/15 active:scale-95 text-slate-200 transition-all cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

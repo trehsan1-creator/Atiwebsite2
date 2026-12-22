@@ -12,6 +12,7 @@ import {
 } from './components/CurvedHeroSection';
 import { ControlSectionMockups } from './components/ControlSectionMockups';
 import { HomePageContent } from './components/HomePageContent';
+import { ClientsShowcaseSection } from './components/ClientsShowcaseSection';
 import type { SoftwareTabId } from './components/SoftwarePage';
 import { StatsAndSteppedFooter } from './components/StatsAndSteppedFooter';
 import type { ModalMode } from './components/InteractiveActionModal';
@@ -246,15 +247,16 @@ export default function App() {
                 <span>درخواست دمو</span>
                 <ArrowLeft className="w-3.5 h-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setModalMode('login')}
+              <a
+                href="https://myfarzam.ir"
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label="ورود به پنل MyFarzam"
                 className="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3.5 py-1.5 border border-white/15 backdrop-blur-sm cursor-pointer whitespace-nowrap transition-all hover:-translate-y-0.5"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#38BDF8]" />
                 <span>ورود</span>
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -285,6 +287,9 @@ export default function App() {
                 showCadOverlay={false}
                 onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
               />
+
+              {/* 4. Clients & Partners Showcase (shared with Company page) */}
+              <ClientsShowcaseSection />
             </>
           )}
 

@@ -36,32 +36,62 @@ export const HomePageContent: React.FC<HomePageContentProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Pillar 01: HARDWARE */}
-          <article className="relative flex flex-col p-6 sm:p-7 rounded-[26px] bg-[#F7F9FC] border-2 border-white shadow-[0_14px_30px_rgba(14,31,42,0.07)] hover:-translate-y-1 transition-all duration-300 group">
-            <div className="relative z-10">
+          <article
+            role="button"
+            tabIndex={0}
+            onClick={() => onNavigatePage('hardware')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onNavigatePage('hardware');
+              }
+            }}
+            className="relative flex flex-col p-6 sm:p-7 rounded-[26px] bg-[#F7F9FC] border-2 border-white hover:border-[#F26422]/40 shadow-[0_14px_30px_rgba(14,31,42,0.07)] hover:-translate-y-1 transition-all duration-300 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F26422]"
+          >
+            <div className="relative z-10 flex flex-col h-full">
               <div className="w-12 h-12 rounded-2xl ds-recessed-well flex items-center justify-center text-[#F26422] mb-4">
                 <Cpu className="w-6 h-6" />
               </div>
               <h3 className="text-base sm:text-lg font-extrabold text-[#0E1F2A] mb-2">
                 سخت‌افزار و سنسورها
               </h3>
-              <p className="text-[12px] sm:text-[13px] text-[#475B6B] font-medium leading-6">
+              <p className="text-[12px] sm:text-[13px] text-[#475B6B] font-medium leading-6 mb-4">
                 انواع ردیاب‌های ناوگان سبک و سنگین همراه با سنسورهای دما، سوخت و سوئیچ.
               </p>
+              <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-extrabold text-[#F26422]">
+                <span>مشاهده سخت‌افزارها</span>
+                <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
+              </span>
             </div>
           </article>
 
           {/* Pillar 02: MYFARZAM (Dark Ink Card) */}
-          <article className="relative flex flex-col p-6 sm:p-7 text-white rounded-[26px] bg-gradient-to-br from-[#1B384A] via-[#102333] to-[#09151E] border border-white/15 shadow-[0_20px_40px_rgba(10,22,30,0.25)] hover:-translate-y-1 transition-all duration-300 group">
-            <div className="relative z-10">
+          <article
+            role="button"
+            tabIndex={0}
+            onClick={() => onNavigatePage('software')}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onNavigatePage('software');
+              }
+            }}
+            className="relative flex flex-col p-6 sm:p-7 text-white rounded-[26px] bg-gradient-to-br from-[#1B384A] via-[#102333] to-[#09151E] border border-white/15 hover:border-[#38BDF8]/50 shadow-[0_20px_40px_rgba(10,22,30,0.25)] hover:-translate-y-1 transition-all duration-300 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+          >
+            <div className="relative z-10 flex flex-col h-full">
               <div className="w-12 h-12 rounded-2xl ds-dark-recessed-well flex items-center justify-center text-[#38BDF8] mb-4 border border-white/10">
                 <Monitor className="w-6 h-6" />
               </div>
               <h3 className="ds-text-sculpted-dark text-base sm:text-lg font-extrabold mb-2">
                 سامانه MyFarzam
               </h3>
-              <p className="text-[12px] sm:text-[13px] text-slate-300 font-medium leading-6">
+              <p className="text-[12px] sm:text-[13px] text-slate-300 font-medium leading-6 mb-4">
                 نقشهٔ زنده، پایش محدوده‌ها، داشبورد مدیریتی و گزارش‌های تحلیلی ناوگان.
               </p>
+              <span className="mt-auto inline-flex items-center gap-1.5 text-xs font-extrabold text-[#38BDF8]">
+                <span>مشاهده نرم‌افزار</span>
+                <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
+              </span>
             </div>
           </article>
 
