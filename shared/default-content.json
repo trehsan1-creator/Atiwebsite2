@@ -1,0 +1,846 @@
+{
+  "global": {
+    "brandName": "آتی‌فرزام",
+    "brandNameEn": "AtiFarzam",
+    "brandFullName": "آتی فرزام ایرانیان",
+    "seo": {
+      "title": "آتی‌فرزام | سامانه مدیریت هوشمند ناوگان و ردیابی GPS",
+      "description": "سامانه مدیریت هوشمند ناوگان، سخت‌افزارهای ردیابی و سامانه تله‌متری آتی فرزام ایرانیان (Ati Farzam Iranian)"
+    },
+    "contact": {
+      "email": "support@atifarzam.ir",
+      "phone": "",
+      "address": "",
+      "hours": "",
+      "supportChannelNote": "ارسال تیکت مستقیم از منوی «پشتیبانی» داخل پنل کاربری MyFarzam"
+    },
+    "footer": {
+      "about": "سامانه مدیریت ناوگان آتی‌فرزام (GPS و ردیاب خودرو)",
+      "copyright": "AtiFarzam Fleet Management System"
+    },
+    "nav": [
+      {
+        "id": "home",
+        "label": "خانه"
+      },
+      {
+        "id": "hardware",
+        "label": "سخت‌افزار"
+      },
+      {
+        "id": "software",
+        "label": "نرم‌افزار"
+      },
+      {
+        "id": "company",
+        "label": "شرکت"
+      },
+      {
+        "id": "contact",
+        "label": "تماس"
+      }
+    ]
+  },
+  "home": {
+    "hero": {
+      "slides": [
+        {
+          "id": 0,
+          "eyebrow": "سخت‌افزار تله‌متری · سامانه نرم‌افزاری MyFarzam · توسعه اختصاصی",
+          "titleLine1": "ردیابی هوشمند و مدیریت ناوگان",
+          "line2Prefix": "با",
+          "highlight": "آتی‌فرزام",
+          "titleLine2": "",
+          "image": "/assets/aistudio/hero_glass_isometric_dashboard.webp",
+          "imageAlt": "داشبورد سه‌بعدی شیشه‌ای مدیریت هوشمند ناوگان و ردیابی GPS آتی‌فرزام",
+          "description": "زنجیرهٔ کامل تله‌متری ناوگان سازمانی و خودروهای شخصی؛ از تأمین ردیاب‌های صنعتی و داشبورد زنده تا ۹ گزارش تحلیلی با خروجی Excel و توسعهٔ نرم‌افزار اختصاصی متناسب با فرآیندهای سازمان شما."
+        },
+        {
+          "id": 1,
+          "eyebrow": "پلتفرم نرم‌افزاری و هوش تجاری MyFarzam",
+          "titleLine1": "۹ گزارش تحلیلی آماده",
+          "line2Prefix": "با",
+          "highlight": "داشبورد",
+          "titleLine2": "مدیریتی",
+          "image": "/assets/aistudio/hero_slide_reports_3d.webp",
+          "imageAlt": "نمای سه‌بعدی ۹ گزارش تحلیلی آماده و داشبورد مدیریتی MyFarzam",
+          "description": "گزارش‌های پیمایش، رویداد، روزانه، عملکرد چنددستگاهی، توقف، سفر، محدوده، نقشه حرارتی و دما با خروجی استاندارد Excel و اتصال دوطرفه API به ERP."
+        },
+        {
+          "id": 2,
+          "eyebrow": "کاتالوگ سخت‌افزار و سنسورهای صنعتی",
+          "titleLine1": "تهیه و توزیع انواع",
+          "line2Prefix": "",
+          "highlight": "سخت‌افزار",
+          "titleLine2": "داخلی و خارجی",
+          "image": "/assets/aistudio/hero_slide_hardware_3d.webp",
+          "imageAlt": "تجهیزات و سخت‌افزارهای تخصصی ردیابی ناوگان آتی‌فرزام",
+          "imageRotate": -6,
+          "imageScale": 0.9,
+          "description": "تأمین مدل‌های متنوع ردیاب GPS برای ناوگان سبک، سنگین و زنجیره سرد با ورودی‌های سوئیچ (ACC)، سنسور دما، سنسور سوخت و تله‌متری ولتاژ نقطه."
+        },
+        {
+          "id": 3,
+          "eyebrow": "حفاظت هوشمند و هشدارهای بلادرنگ",
+          "titleLine1": "امنیت هوشمند",
+          "line2Prefix": "در",
+          "highlight": "لحظه",
+          "titleLine2": "",
+          "image": "/assets/aistudio/hero_slide_security_3d.webp",
+          "imageAlt": "سامانه امنیت هوشمند و هشدارهای لحظه‌ای ناوگان",
+          "imageScale": 0.68,
+          "description": "تشخیص فوری سرقت، بازشدن غیرمجاز درب، قطع برق، افت ولتاژ باطری و عبور از محدوده مجاز جغرافیایی با اعلان آنی."
+        },
+        {
+          "id": 4,
+          "eyebrow": "پایداری سیگنال و موقعیت‌یابی پیوسته",
+          "titleLine1": "ردیابی دقیق،",
+          "line2Prefix": "",
+          "highlight": "اطمینان",
+          "titleLine2": "پایدار",
+          "image": "/assets/aistudio/hero_slide_tracking_3d.webp",
+          "imageAlt": "ردیابی دقیق و موقعیت‌یابی پیوسته ناوگان",
+          "imageScale": 0.68,
+          "description": "پایداری کامل ارتباط در جاده‌های کشور با دقت موقعیت‌یابی زیر ۲.۵ متر و ثبت بدون وقفهٔ داده‌ها در حافظه داخلی حتی در نقاط کور."
+        }
+      ]
+    },
+    "strip": {
+      "items": [
+        {
+          "id": "strip-1",
+          "label": "ردیابی لحظه‌ای ناوگان",
+          "icon": "MapPin"
+        },
+        {
+          "id": "strip-2",
+          "label": "گزارش‌گیری پیشرفته",
+          "icon": "BarChart3"
+        },
+        {
+          "id": "strip-3",
+          "label": "افزایش بهره‌وری",
+          "icon": "Zap"
+        },
+        {
+          "id": "strip-4",
+          "label": "کاهش هزینه‌ها",
+          "icon": "Coins"
+        },
+        {
+          "id": "strip-5",
+          "label": "امنیت و هشدار هوشمند",
+          "icon": "ShieldCheck"
+        },
+        {
+          "id": "strip-6",
+          "label": "پشتیبانی",
+          "icon": "Headphones"
+        }
+      ]
+    },
+    "control": {
+      "kicker": "راهکار جامع مدیریت ناوگان",
+      "title": "همه چیز تحت کنترل شماست.",
+      "description": "ردیابی لحظه‌ای ناوگان، پایش هوشمند مسیرها و گزارش‌گیری تحلیلی دقیق با سامانه MyFarzam.",
+      "image": "/assets/aistudio/banner_web1_340233e6.webp",
+      "imageAlt": "سامانه مدیریت ناوگان و ردیابی MyFarzam بر روی وب و موبایل"
+    },
+    "pillars": {
+      "kicker": "سه ضلع راهکار یکپارچه",
+      "title": "بسته به نیاز سازمان خود، از کجا شروع می‌کنید؟",
+      "items": [
+        {
+          "id": "hardware",
+          "icon": "Cpu",
+          "theme": "light",
+          "title": "سخت‌افزار و سنسورها",
+          "description": "انواع ردیاب‌های ناوگان سبک و سنگین همراه با سنسورهای دما، سوخت و سوئیچ.",
+          "chips": []
+        },
+        {
+          "id": "myfarzam",
+          "icon": "Monitor",
+          "theme": "dark",
+          "title": "سامانه MyFarzam",
+          "description": "نقشهٔ زنده، پایش محدوده‌ها، داشبورد مدیریتی و گزارش‌های تحلیلی ناوگان.",
+          "chips": []
+        },
+        {
+          "id": "development",
+          "icon": "Code2",
+          "theme": "light",
+          "title": "توسعه اختصاصی و API",
+          "description": "سفارشی‌سازی نرم‌افزار سازمانی و اتصال مستقیم و دوطرفه به سامانه‌های ERP.",
+          "chips": [
+            "API",
+            "ERP"
+          ]
+        }
+      ]
+    },
+    "stats": {
+      "kpis": [
+        {
+          "id": "uptime",
+          "icon": "Clock",
+          "value": "۹۹.۹٪",
+          "label1": "پایداری ارتباط",
+          "label2": "و ثبت نقطه"
+        },
+        {
+          "id": "reports",
+          "icon": "Truck",
+          "value": "۹ گزارش",
+          "label1": "تحلیلی با",
+          "label2": "خروجی Excel"
+        },
+        {
+          "id": "accuracy",
+          "icon": "CarFront",
+          "value": "زیر ۲ متر",
+          "label1": "دقت موقعیت",
+          "label2": "و اتصال ERP"
+        }
+      ],
+      "ctaTitle": "آمادهٔ تجهیز ناوگان یا مشاهدهٔ دموی زندهٔ MyFarzam هستید؟",
+      "ctaButton": "هماهنگی دموی آنلاین و استعلام قیمت"
+    }
+  },
+  "hardware": {
+    "header": {
+      "tag": "سخت‌افزار و تله‌متری",
+      "titleLine1": "سخت‌افزارهای ردیابی",
+      "highlightWord": "GPS",
+      "titleLine2": "انتخاب بر اساس خروجی نرم‌افزاری در",
+      "highlightWord2": "MyFarzam"
+    },
+    "banner": {
+      "badge": "آتی فرزام ایرانیان",
+      "image": "/assets/aistudio/hardware_chip_banner.jpg",
+      "imageAlt": "چیپست و سخت‌افزار صنعتی تله‌متری آتی فرزام",
+      "ctaLabel": "مشاهده ردیاب‌ها",
+      "ctaSubLabel": "(GPS Tracker)"
+    },
+    "sloganSlides": [
+      {
+        "part1": "خودروی شما،",
+        "part2": "همیشه تحت کنترل",
+        "subtitle": "پایش زنده موقعیت، سرعت و وضعیت مسیر با تله‌متری پیشرفته"
+      },
+      {
+        "part1": "امنیت هوشمند،",
+        "part2": "در هر لحظه",
+        "subtitle": "هشدارهای آنی، سنسورهای ضدسرقت و محافظت پیوسته از خودرو"
+      },
+      {
+        "part1": "یک قدم جلوتر از تهدید،",
+        "part2": "یک سطح بالاتر از امنیت",
+        "subtitle": "سیستم هوشمند تشخیص لرزش، ضربه و قطع برق باتری"
+      },
+      {
+        "part1": "ردیابی دقیق،",
+        "part2": "اطمینان پایدار",
+        "subtitle": "موقعیت‌یابی ماهواره‌ای بدون افت سیگنال در تمامی جاده‌های کشور"
+      }
+    ],
+    "badges": [
+      "ارتباط بدون قطعی در سراسر جاده‌ها",
+      "دقت موقعیت‌یابی زیر ۲.۵ متر",
+      "یکپارچگی مستقیم با MyFarzam",
+      "سنسور هوشمند لرزش و ضدسرقت"
+    ],
+    "models": [
+      {
+        "id": "fleet-acc-series",
+        "code": "AF-200",
+        "name": "ردیاب سازمانی و تله‌متری سوئیچ",
+        "category": "سازمانی و توزیع",
+        "categoryBg": "bg-[#F26422]",
+        "tagline": "راهکار استاندارد پایش ناوگان توزیع، ون‌های شرکتی و وانت‌بارها",
+        "targetAudience": "شرکت‌های پخش مویرگی، ناوگان امدادی و خودروهای اداری",
+        "image": "/assets/aistudio/tracker_fleet_fmb202.webp",
+        "accentColor": "#F26422",
+        "specs": [
+          {
+            "label": "دامنه ولتاژ کاری",
+            "value": "۹ تا ۳۶ ولت DC",
+            "icon": "Zap"
+          },
+          {
+            "label": "حافظه بافر آفلاین",
+            "value": "۱۶,۰۰۰ رکورد",
+            "icon": "Cpu"
+          },
+          {
+            "label": "سیستم ناوبری",
+            "value": "GPS + GLONASS",
+            "icon": "Satellite"
+          },
+          {
+            "label": "باتری پشتیبان",
+            "value": "Li-Po داخلی",
+            "icon": "BatteryCharging"
+          }
+        ]
+      },
+      {
+        "id": "cold-chain-fuel-series",
+        "code": "AF-400",
+        "name": "ردیاب ایرانی ( تولید داخل )",
+        "category": "زنجیره سرد و باک سوخت",
+        "categoryBg": "bg-[#0284C7]",
+        "tagline": "ترموگراف آنلاین کانتینر یخچالی و پایش آنلاین سطح باک",
+        "targetAudience": "کامیون‌های یخچال‌دار دارویی، تانکرهای سوخت و ترانزیت",
+        "image": "/assets/aistudio/tracker_transit_dual.webp",
+        "accentColor": "#38BDF8",
+        "specs": [
+          {
+            "label": "پایش آنلاین دما",
+            "value": "-۴۰°C تا +۸۵°C",
+            "icon": "Thermometer"
+          },
+          {
+            "label": "سنسور سطح سوخت",
+            "value": "ورودی باک گازوئیل",
+            "icon": "Fuel"
+          },
+          {
+            "label": "استاندارد عایق",
+            "value": "IP67 کاملاً ضد آب",
+            "icon": "ShieldCheck"
+          },
+          {
+            "label": "بافر ترانزیتی",
+            "value": "۳۲,۰۰۰ نقطه",
+            "icon": "Radio"
+          }
+        ]
+      },
+      {
+        "id": "compact-vehicle-series",
+        "code": "AF-100",
+        "name": "ردیاب خودروی شخصی و پایه",
+        "category": "خودروی شخصی و سبک",
+        "categoryBg": "bg-blue-600",
+        "tagline": "ردیابی فشرده با نصب کاملاً مخفی و کمترین مصرف باتری خودرو",
+        "targetAudience": "خودروهای شخصی، سواری مدیران و آژانس‌های کرایه",
+        "image": "/assets/aistudio/tracker_compact_personal.webp",
+        "accentColor": "#60A5FA",
+        "specs": [
+          {
+            "label": "ابعاد و جانمایی",
+            "value": "مینیاتوری و باریک",
+            "icon": "ShieldCheck"
+          },
+          {
+            "label": "مدیریت توان",
+            "value": "حالت Ultra Sleep",
+            "icon": "BatteryCharging"
+          },
+          {
+            "label": "شتاب‌سنج ۳محوره",
+            "value": "تشخیص ضربه و بکسل",
+            "icon": "Activity"
+          },
+          {
+            "label": "امنیت شخصی",
+            "value": "اعلان روشن شدن موتور",
+            "icon": "Wifi"
+          }
+        ]
+      },
+      {
+        "id": "heavy-machinery-series",
+        "code": "AF-600",
+        "name": "ردیاب ماشین‌آلات سنگین و معدنی",
+        "category": "ماشین‌آلات و معادن",
+        "categoryBg": "bg-amber-600",
+        "tagline": "مقاومت بسیار بالا در شوک و لرزش، ثبت دقیق ساعت کارکرد موتور",
+        "targetAudience": "لودر، بولدوزر، بیل مکانیکی و کشنده‌های معادن و راه‌سازی",
+        "image": "/assets/aistudio/tracker_heavy_fmb120.webp",
+        "accentColor": "#F59E0B",
+        "specs": [
+          {
+            "label": "عایق و ضربه",
+            "value": "IP68 / استاندارد IK08",
+            "icon": "ShieldCheck"
+          },
+          {
+            "label": "ساعت کارکرد",
+            "value": "پایش دقیق پمپ و PTO",
+            "icon": "Cpu"
+          },
+          {
+            "label": "دامنه ولتاژ",
+            "value": "۹ تا ۵۰ ولت پایدار",
+            "icon": "Zap"
+          },
+          {
+            "label": "بافر حافظه",
+            "value": "۶۴,۰۰۰ رکورد",
+            "icon": "Radio"
+          }
+        ]
+      },
+      {
+        "id": "magnetic-portable-series",
+        "code": "AF-300",
+        "name": "ردیاب آهنربایی پرتابل کانتینری",
+        "category": "پرتابل بدون سیم‌کشی",
+        "categoryBg": "bg-emerald-600",
+        "tagline": "بدون نیاز به سیم‌کشی با آهنربای قوی نیودیمیوم و باتری بزرگ",
+        "targetAudience": "کانتینرهای باربری، بسته‌های با ارزش و واگن‌های ریلی",
+        "image": "/assets/aistudio/tracker_magnetic_portable.webp",
+        "accentColor": "#10B981",
+        "specs": [
+          {
+            "label": "ظرفیت باتری",
+            "value": "۱۰,۰۰۰ میلی‌آمپر",
+            "icon": "BatteryCharging"
+          },
+          {
+            "label": "ماندگاری شارژ",
+            "value": "تا ۳ سال در استندبای",
+            "icon": "Cpu"
+          },
+          {
+            "label": "سنسور جداشدن",
+            "value": "آلارم نوری برداشتن",
+            "icon": "ShieldCheck"
+          },
+          {
+            "label": "نصب آهنربایی",
+            "value": "قدرت کشش ۶۰ کیلوگرم",
+            "icon": "Radio"
+          }
+        ]
+      },
+      {
+        "id": "obd-diagnostic-series",
+        "code": "AF-500",
+        "name": "ردیاب دیاگ پورت OBD-II",
+        "category": "اتصال سریع دیاگ OBD",
+        "categoryBg": "bg-purple-600",
+        "tagline": "نصب سریع زیر ۱۰ ثانیه بدون دستکاری سیم‌کشی و استخراج داده ECU",
+        "targetAudience": "خودروهای استیجاری، شرکت‌های بیمه و ناوگان‌های کرایه‌ای",
+        "image": "/assets/aistudio/tracker_obd_fmb920.webp",
+        "accentColor": "#8B5CF6",
+        "specs": [
+          {
+            "label": "نوع اتصال",
+            "value": "سوکت استاندارد OBD-II",
+            "icon": "Zap"
+          },
+          {
+            "label": "داده‌های تله‌متری",
+            "value": "کدهای خطا و دور موتور",
+            "icon": "Cpu"
+          },
+          {
+            "label": "نصب آسان",
+            "value": "کاملاً Plug & Play",
+            "icon": "Satellite"
+          },
+          {
+            "label": "شتاب‌سنج داخلی",
+            "value": "ثبت شتاب و ترمز ناگهانی",
+            "icon": "Activity"
+          }
+        ]
+      }
+    ],
+    "productGalleries": [
+      {
+        "productId": "fleet-acc-series",
+        "productName": "ردیاب سازمانی و تله‌متری سوئیچ",
+        "images": [
+          {
+            "src": "/assets/aistudio/tracker_fleet_fmb202.webp",
+            "alt": "ردیاب سازمانی و تله‌متری سوئیچ — نمای دستگاه",
+            "caption": "نمای دستگاه"
+          },
+          {
+            "src": "/assets/aistudio/hardware_exploded_3d.webp",
+            "alt": "ساختار داخلی، آنتن و ماژول ارتباطی",
+            "caption": "نمای شماتیک اجزای سخت‌افزار"
+          },
+          {
+            "src": "/assets/aistudio/software_live_dashboard.webp",
+            "alt": "داشبورد زنده موقعیت و وضعیت خودروها",
+            "caption": "نمایش لحظه‌ای ناوگان در MyFarzam"
+          },
+          {
+            "src": "/assets/aistudio/software_heatmap.webp",
+            "alt": "تحلیل تراکم تردد و نقاط پررفت‌وآمد ناوگان",
+            "caption": "نقشه حرارتی و تحلیل تردد"
+          }
+        ]
+      },
+      {
+        "productId": "cold-chain-fuel-series",
+        "productName": "ردیاب ایرانی ( تولید داخل )",
+        "images": [
+          {
+            "src": "/assets/aistudio/tracker_transit_dual.webp",
+            "alt": "ردیاب ایرانی ( تولید داخل ) — نمای دستگاه",
+            "caption": "نمای دستگاه"
+          },
+          {
+            "src": "/assets/aistudio/hardware_waterproof_splash.webp",
+            "alt": "بدنه عایق برای شرایط شست‌وشو و محیط مرطوب",
+            "caption": "مقاومت در برابر آب و گردوغبار"
+          },
+          {
+            "src": "/assets/aistudio/software_live_dashboard.webp",
+            "alt": "نمودار دما و سطح باک در داشبورد تحت وب",
+            "caption": "پایش آنلاین دما و سوخت در MyFarzam"
+          },
+          {
+            "src": "/assets/aistudio/software_heatmap.webp",
+            "alt": "بازبینی مسیر، توقف‌ها و زمان‌بندی سفر",
+            "caption": "تحلیل مسیر و توقف ترانزیت"
+          }
+        ]
+      },
+      {
+        "productId": "compact-vehicle-series",
+        "productName": "ردیاب خودروی شخصی و پایه",
+        "images": [
+          {
+            "src": "/assets/aistudio/tracker_compact_personal.webp",
+            "alt": "ردیاب خودروی شخصی و پایه — نمای دستگاه",
+            "caption": "نمای دستگاه"
+          },
+          {
+            "src": "/assets/aistudio/hardware_exploded_3d.webp",
+            "alt": "ساختار داخلی و ماژول موقعیت‌یابی",
+            "caption": "نمای شماتیک اجزای سخت‌افزار"
+          },
+          {
+            "src": "/assets/aistudio/geofence_mashhad.webp",
+            "alt": "هشدار ورود و خروج خودرو از محدوده تعیین‌شده",
+            "caption": "تعریف محدوده جغرافیایی (ژئوفنس)"
+          },
+          {
+            "src": "/assets/aistudio/software_live_dashboard.webp",
+            "alt": "موقعیت زنده و وضعیت روشن/خاموش خودرو",
+            "caption": "نمایش لحظه‌ای در MyFarzam"
+          }
+        ]
+      },
+      {
+        "productId": "heavy-machinery-series",
+        "productName": "ردیاب ماشین‌آلات سنگین و معدنی",
+        "images": [
+          {
+            "src": "/assets/aistudio/tracker_heavy_fmb120.webp",
+            "alt": "ردیاب ماشین‌آلات سنگین و معدنی — نمای دستگاه",
+            "caption": "نمای دستگاه"
+          },
+          {
+            "src": "/assets/aistudio/hardware_waterproof_splash.webp",
+            "alt": "مقاوم در برابر آب، گردوغبار و شوک‌های میدانی",
+            "caption": "بدنه مقاوم و ضدآب"
+          },
+          {
+            "src": "/assets/aistudio/hardware_exploded_3d.webp",
+            "alt": "ساختار داخلی، تغذیه و ورودی‌های سنسور",
+            "caption": "نمای شماتیک اجزای سخت‌افزار"
+          },
+          {
+            "src": "/assets/aistudio/software_live_dashboard.webp",
+            "alt": "ثبت کارکرد موتور و بهره‌وری ماشین‌آلات",
+            "caption": "پایش ساعت کارکرد در MyFarzam"
+          }
+        ]
+      },
+      {
+        "productId": "magnetic-portable-series",
+        "productName": "ردیاب آهنربایی پرتابل کانتینری",
+        "images": [
+          {
+            "src": "/assets/aistudio/tracker_magnetic_portable.webp",
+            "alt": "ردیاب آهنربایی پرتابل کانتینری — نمای دستگاه",
+            "caption": "نمای دستگاه"
+          },
+          {
+            "src": "/assets/aistudio/hardware_exploded_3d.webp",
+            "alt": "باتری بزرگ و ماژول موقعیت‌یابی",
+            "caption": "نمای شماتیک اجزای سخت‌افزار"
+          },
+          {
+            "src": "/assets/aistudio/software_heatmap.webp",
+            "alt": "بازبینی مسیر و توقف‌های محموله",
+            "caption": "تحلیل تردد و توقف کانتینر"
+          },
+          {
+            "src": "/assets/aistudio/software_live_dashboard.webp",
+            "alt": "موقعیت زنده و هشدار جداشدن دستگاه",
+            "caption": "نمایش لحظه‌ای محموله در MyFarzam"
+          }
+        ]
+      },
+      {
+        "productId": "obd-diagnostic-series",
+        "productName": "ردیاب دیاگ پورت OBD-II",
+        "images": [
+          {
+            "src": "/assets/aistudio/tracker_obd_fmb920.webp",
+            "alt": "ردیاب دیاگ پورت OBD-II — نمای دستگاه",
+            "caption": "نمای دستگاه"
+          },
+          {
+            "src": "/assets/aistudio/hardware_exploded_3d.webp",
+            "alt": "ساختار داخلی و رابط سوکت OBD-II",
+            "caption": "نمای شماتیک اجزای سخت‌افزار"
+          },
+          {
+            "src": "/assets/aistudio/software_live_dashboard.webp",
+            "alt": "دور موتور، کدهای خطا و وضعیت خودرو",
+            "caption": "نمایش داده‌های ECU در MyFarzam"
+          },
+          {
+            "src": "/assets/aistudio/software_heatmap.webp",
+            "alt": "گزارش شتاب، ترمز ناگهانی و مسیرها",
+            "caption": "تحلیل رفتار رانندگی و تردد"
+          }
+        ]
+      }
+    ]
+  },
+  "software": {
+    "header": {
+      "tag": "نرم‌افزار MyFarzam",
+      "title": "سامانه مدیریت ناوگان MyFarzam"
+    },
+    "showcase": {
+      "kicker": "پلتفرم نرم‌افزاری MyFarzam",
+      "title": "ناوگان خود را با داده‌های دقیق مدیریت کنید",
+      "steps": [
+        {
+          "step": 0,
+          "num": "01",
+          "icon": "MapPin",
+          "title": "نقشهٔ زنده",
+          "desc": "موقعیت لحظه‌ای ناوگان روی نقشه با مسیر و پین پویا",
+          "headLeft": "LIVE MAP · NEYSHABUR",
+          "headPill": "MYFARZAM GIS",
+          "kpis": [
+            {
+              "val": "۱۲.۷ V",
+              "label": "ولتاژ باتری (لحظه‌ای)",
+              "ltr": true
+            },
+            {
+              "val": "متوقف (P)",
+              "label": "وضعیت خودرو",
+              "ltr": false
+            },
+            {
+              "val": "۹۷ km",
+              "label": "مسافت طی شده",
+              "ltr": true
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "num": "02",
+          "icon": "BarChart3",
+          "title": "داشبورد مدیریتی",
+          "desc": "شاخص‌های کلیدی، نمودار پیمایش و مقایسهٔ دوره‌ها",
+          "headLeft": "ANALYTICS DASHBOARD",
+          "headPill": "هفت روز اخیر",
+          "kpis": [
+            {
+              "val": "۲,۵۰۰+ km",
+              "label": "بیشترین مسافت طی شده",
+              "ltr": false
+            },
+            {
+              "val": "۱۵۰ km/h",
+              "label": "حداکثر سرعت ثبت‌شده",
+              "ltr": false
+            },
+            {
+              "val": "۷۵۰+",
+              "label": "پایش توقف‌های ناوگان",
+              "ltr": false
+            }
+          ]
+        },
+        {
+          "step": 2,
+          "num": "03",
+          "icon": "ShieldAlert",
+          "title": "محدوده‌های مجاز",
+          "desc": "رسم ژئوفنس دایره‌ای و چندضلعی با هشدار خروج",
+          "headLeft": "GEOFENCE",
+          "headPill": "ALERT",
+          "kpis": [
+            {
+              "val": "۴",
+              "label": "محدودهٔ فعال",
+              "ltr": false
+            },
+            {
+              "val": "۲",
+              "label": "هشدار خروج",
+              "ltr": false
+            },
+            {
+              "val": "۱۵ s",
+              "label": "تأخیر اعلان",
+              "ltr": false
+            }
+          ]
+        },
+        {
+          "step": 3,
+          "num": "04",
+          "icon": "Flame",
+          "title": "نقشه حرارتی",
+          "desc": "تحلیل بصری کانون‌های پرتردد و توقف ناوگان در سطح کشور",
+          "headLeft": "HEATMAP",
+          "headPill": "ANALYTICS",
+          "kpis": [
+            {
+              "val": "۲ کانون اصلی",
+              "label": "نقاط پرتردد ناوگان",
+              "ltr": false
+            },
+            {
+              "val": "تهران و خراسان",
+              "label": "پهنه تمرکز تردد",
+              "ltr": false
+            },
+            {
+              "val": "۱ ماهه",
+              "label": "بازه تحلیل حرارتی",
+              "ltr": false
+            }
+          ]
+        }
+      ],
+      "reports": [
+        {
+          "title": "گزارش پیمایش",
+          "icon": "Route",
+          "badge": ""
+        },
+        {
+          "title": "گزارش رویدادها",
+          "icon": "Activity",
+          "badge": ""
+        },
+        {
+          "title": "گزارش روزانه",
+          "icon": "Calendar",
+          "badge": ""
+        },
+        {
+          "title": "گزارش عملکرد مقایسه‌ای",
+          "icon": "BarChart3",
+          "badge": "ویژهٔ ناوگان سازمانی"
+        },
+        {
+          "title": "گزارش توقف‌ها",
+          "icon": "Clock",
+          "badge": ""
+        },
+        {
+          "title": "گزارش سفرها",
+          "icon": "Compass",
+          "badge": ""
+        },
+        {
+          "title": "گزارش محدوده (Geofence)",
+          "icon": "MapPin",
+          "badge": ""
+        },
+        {
+          "title": "نقشه حرارتی تردد",
+          "icon": "Flame",
+          "badge": "ویژهٔ ناوگان سازمانی"
+        },
+        {
+          "title": "گزارش دما و زنجیره سرد",
+          "icon": "Thermometer",
+          "badge": "نیازمند سنسور دما"
+        }
+      ]
+    }
+  },
+  "company": {
+    "process": {
+      "kicker": "نقشه راه استقرار سازمانی",
+      "title": "فرآیند ۴ مرحله‌ای تجهیز و راه‌اندازی ناوگان در آتی‌فرزام",
+      "description": "مسیر استاندارد همکاری با تیم‌های تدارکات، فناوری اطلاعات و مدیریت ناوگان سازمان‌ها:",
+      "steps": [
+        {
+          "icon": "Cpu",
+          "title": "نیازسنجی و انتخاب ردیاب",
+          "body": "بررسی نوع خودروها و انتخاب ردیاب و سنسورهای متناسب با نیاز سازمان."
+        },
+        {
+          "icon": "Radio",
+          "title": "نصب و فعال‌سازی سیم‌کارت",
+          "body": "نصب ایمن سخت‌افزار روی خودروها و ثبت در سامانه پایش MyFarzam."
+        },
+        {
+          "icon": "MapPin",
+          "title": "تعریف محدوده و آموزش",
+          "body": "گروه‌بندی ناوگان، ترسیم محدوده‌های مجاز (Geofence) و آموزش اپراتورها."
+        },
+        {
+          "icon": "ShieldCheck",
+          "title": "پشتیبانی و اتصال API",
+          "body": "پایش پیوسته ارتباط، پشتیبانی فنی و اتصال وب‌سرویس به سامانه‌های داخلی."
+        }
+      ]
+    },
+    "faqs": [
+      {
+        "q": "آیا امکان اتصال ردیاب‌های قبلی سازمان ما به سامانه MyFarzam وجود دارد؟",
+        "a": "بله؛ از آنجا که هسته مخابراتی و نرم‌افزاری MyFarzam به‌صورت بومی توسط تیم فنی آتی‌فرزام توسعه یافته است، پروتکل ردیاب‌های موجود ناوگان شما بررسی و بدون نیاز به تعویض سخت‌افزار در سامانه یکپارچه می‌شود."
+      },
+      {
+        "q": "خروجی گزارش‌ها برای واحد مالی و حسابرسی به چه صورت است؟",
+        "a": "تمامی ۹ گزارش تحلیلی سامانه (شامل گزارش پیمایش، کارکرد روزانه، عملکرد گروهی، توقف‌ها، محدوده و دما) دارای خروجی استاندارد و مستقیم Excel (فرمت XLSX) با تفکیک دقیق شیفت و تاریخ شمسی هستند."
+      },
+      {
+        "q": "در مناطق کور جاده‌ای که آنتن موبایل قطع می‌شود، وضعیت ثبت مسیر چگونه است؟",
+        "a": "ردیاب‌های سازمانی و ترانزیتی آتی‌فرزام مجهز به حافظه آفلاین (بافر داخلی) هستند؛ در نقاط فاقد پوشش شبکه، مختصات و داده‌های سنسور در حافظه دستگاه ذخیره شده و بلافاصله پس از اتصال مجدد، بدون هیچ‌گونه پرش یا حذفی روی نقشه MyFarzam بازسازی می‌شوند."
+      },
+      {
+        "q": "نحوه اتصال سامانه ردیابی به نرم‌افزارهای ERP، پخش یا حواله بار سازمان چگونه است؟",
+        "a": "از طریق وب‌سرویس (REST API) مستند و دوطرفه آتی‌فرزام، داده‌های موقعیت، کیلومترشمار، زمان ورود و خروج از محدوده (Geofence) و دما به‌صورت خودکار به نرم‌افزارهای داخلی سازمان شما ارسال می‌گردد."
+      }
+    ]
+  },
+  "contact": {
+    "header": {
+      "tag": "دمو، استعلام قیمت و پشتیبانی فنی"
+    },
+    "sensors": [
+      "موقعیت زنده و گزارش پیمایش",
+      "ورودی سوئیچ (ACC) و ساعت کارکرد",
+      "سنسور و گزارش دما (زنجیره سرد)",
+      "پایش مصرف و نشت سوخت",
+      "وب‌سرویس (API) و توسعه سفارشی"
+    ],
+    "fleetScales": [
+      "۱ تا ۵ دستگاه (شخصی / کسب‌وکار کوچک)",
+      "۶ تا ۳۰ دستگاه (ناوگان متوسط)",
+      "۳۱ تا ۱۰۰ دستگاه (ناوگان سازمانی)",
+      "بیش از ۱۰۰ دستگاه (ناوگان بزرگ / سازمانی)"
+    ],
+    "demoHighlights": [
+      "نمایش زنده محیط وب و موبایل MyFarzam روی خودروهای نمونه",
+      "تست گزارش پیمایش با «حذف اختلال GPS» و خروجی مستقیم Excel",
+      "بررسی گزارش مقایسه‌ای دما/سوخت چند دستگاه روی یک نمودار",
+      "پیشنهاد فنی مدل سخت‌افزار متناسب با نوع خودروهای سازمان شما"
+    ]
+  }
+}

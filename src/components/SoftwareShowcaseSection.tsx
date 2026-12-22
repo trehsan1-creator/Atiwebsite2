@@ -1,0 +1,260 @@
+import React, { useState } from 'react';
+import {
+  MapPin,
+  BarChart3,
+  ShieldAlert,
+  Flame,
+} from 'lucide-react';
+import { BrandWedgeIcon } from './BrandWedgeIcon';
+
+export const SOFTWARE_3D_STEPS = [
+  {
+    step: 0,
+    num: '01',
+    icon: MapPin,
+    title: 'نقشهٔ زنده',
+    desc: 'موقعیت لحظه‌ای ناوگان روی نقشه با مسیر و پین پویا',
+    headLeft: 'LIVE MAP · NEYSHABUR',
+    headPill: 'MYFARZAM GIS',
+    kpis: [
+      { val: '۱۲.۷ V', label: 'ولتاژ باتری (لحظه‌ای)', ltr: true },
+      { val: 'متوقف (P)', label: 'وضعیت خودرو', ltr: false },
+      { val: '۹۷ km', label: 'مسافت طی شده', ltr: true },
+    ],
+  },
+  {
+    step: 1,
+    num: '02',
+    icon: BarChart3,
+    title: 'داشبورد مدیریتی',
+    desc: 'شاخص‌های کلیدی، نمودار پیمایش و مقایسهٔ دوره‌ها',
+    headLeft: 'ANALYTICS DASHBOARD',
+    headPill: 'هفت روز اخیر',
+    kpis: [
+      { val: '۲,۵۰۰+ km', label: 'بیشترین مسافت طی شده', ltr: false },
+      { val: '۱۵۰ km/h', label: 'حداکثر سرعت ثبت‌شده', ltr: false },
+      { val: '۷۵۰+', label: 'پایش توقف‌های ناوگان', ltr: false },
+    ],
+  },
+  {
+    step: 2,
+    num: '03',
+    icon: ShieldAlert,
+    title: 'محدوده‌های مجاز',
+    desc: 'رسم ژئوفنس دایره‌ای و چندضلعی با هشدار خروج',
+    headLeft: 'GEOFENCE',
+    headPill: 'ALERT',
+    kpis: [
+      { val: '۴', label: 'محدودهٔ فعال', ltr: false },
+      { val: '۲', label: 'هشدار خروج', ltr: false },
+      { val: '۱۵ s', label: 'تأخیر اعلان', ltr: false },
+    ],
+  },
+  {
+    step: 3,
+    num: '04',
+    icon: Flame,
+    title: 'نقشه حرارتی',
+    desc: 'تحلیل بصری کانون‌های پرتردد و توقف ناوگان در سطح کشور',
+    headLeft: 'HEATMAP',
+    headPill: 'ANALYTICS',
+    kpis: [
+      { val: '۲ کانون اصلی', label: 'نقاط پرتردد ناوگان', ltr: false },
+      { val: 'تهران و خراسان', label: 'پهنه تمرکز تردد', ltr: false },
+      { val: '۱ ماهه', label: 'بازه تحلیل حرارتی', ltr: false },
+    ],
+  },
+];
+
+export const SoftwareShowcaseSection: React.FC = () => {
+  const [activeSwStep, setActiveSwStep] = useState<number>(0);
+
+  return (
+    <div className="relative group/showcase">
+      {/* Subtle Ambient Navy & Orange Radiant Glow underneath the Glass Card */}
+      <div
+        className="absolute -inset-4 sm:-inset-8 pointer-events-none rounded-[44px] -z-10 blur-2xl sm:blur-3xl opacity-60 select-none transition-opacity duration-500"
+        aria-hidden="true"
+      >
+        {/* Deep Navy/Petrol Ambient Glow on Right & Center */}
+        <div className="absolute -top-10 right-0 w-3/4 h-3/4 rounded-full bg-gradient-to-br from-[#142B3B] via-[#102333] to-[#0A161E] opacity-75" />
+        {/* Subtle Warm Brand Orange Ambient Glow on Left & Bottom */}
+        <div className="absolute -bottom-8 -left-4 w-1/2 h-3/5 rounded-full bg-gradient-to-tr from-[#F26422] to-[#FF7B3D] opacity-40 blur-xl" />
+      </div>
+
+      <section
+        id="software-showcase"
+        className="rounded-[34px] ds-navbar-glass text-white p-4 sm:p-10 transition-all duration-300 relative overflow-hidden"
+      >
+        {/* Subtle Inner Navy & Orange Gradient Atmosphere under the glass content */}
+        <div
+          className="absolute inset-0 pointer-events-none z-0 rounded-[34px] bg-gradient-to-br from-[#102333]/50 via-transparent to-[#F26422]/15"
+          aria-hidden="true"
+        />
+        {/* Soft Orange Corner Flare in Bottom-Left under glass */}
+        <div
+          className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-gradient-to-tr from-[#F26422]/20 via-[#FF7B3D]/10 to-transparent blur-2xl pointer-events-none z-0"
+          aria-hidden="true"
+        />
+        {/* Soft Petrol-Navy Radial Flare in Top-Right under glass */}
+        <div
+          className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-gradient-to-bl from-[#1E435E]/30 via-[#102333]/20 to-transparent blur-2xl pointer-events-none z-0"
+          aria-hidden="true"
+        />
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+          {/* Right Column in RTL (5 cols): 4 Interactive Steps */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="ds-dark-recessed-well inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold text-[#FF7B3D] border border-white/10">
+              <BrandWedgeIcon className="w-2.5 h-2.5" />
+              <span>پلتفرم نرم‌افزاری MyFarzam</span>
+            </div>
+
+            <h2 className="ds-text-sculpted-dark text-base sm:text-lg lg:text-xl font-extrabold leading-snug">
+              ناوگان خود را با داده‌های دقیق مدیریت کنید
+            </h2>
+
+            <div className="hidden lg:block space-y-2.5 pt-1" role="tablist" aria-label="بخش‌های سامانه MyFarzam">
+              {SOFTWARE_3D_STEPS.map((item, idx) => {
+                const isSelected = activeSwStep === idx;
+                const StepIcon = item.icon;
+                return (
+                  <button
+                    key={item.title}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setActiveSwStep(idx)}
+                    className={`w-full text-right rounded-2xl p-2.5 sm:p-3 flex items-center gap-3.5 transition-all cursor-pointer group select-none ${
+                      isSelected
+                        ? 'bg-gradient-to-l from-[#FF7B3D]/20 to-white/5 border border-[#F26422] shadow-[0_10px_24px_rgba(0,0,0,0.3)] -translate-y-0.5'
+                        : 'ds-dark-recessed-well border border-white/5 hover:border-white/20'
+                    }`}
+                  >
+                    <div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                        isSelected
+                          ? 'bg-gradient-to-tr from-[#F26422] to-[#FF7B3D] text-white shadow-lg shadow-[#F26422]/40 ring-2 ring-[#FF7B3D]/50 scale-105'
+                          : 'bg-[#07111A] text-slate-400 group-hover:text-white border border-white/10 group-hover:border-white/25 group-hover:bg-white/5'
+                      }`}
+                    >
+                      <StepIcon className="w-5 h-5 shrink-0" />
+                    </div>
+                    <div className="flex-1">
+                      <div
+                        className={`text-sm font-extrabold transition-colors ${
+                          isSelected ? 'text-white' : 'text-slate-300 group-hover:text-white'
+                        }`}
+                      >
+                        {item.title}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Left Column in RTL (7 cols): 3D Stage Panel flush edge-to-edge */}
+          <div className="lg:col-span-7 flex flex-col items-center">
+            <div className="w-full rounded-[26px] ds-dark-recessed-well border border-white/15 overflow-hidden shadow-[inset_0_4px_12px_rgba(0,0,0,0.5)]">
+              {/* Mobile-Only 4-Option Segmented Control: Circular Buttons with Icons (No Numbers) */}
+              <div
+                className="grid grid-cols-4 gap-1 sm:gap-2 px-2.5 sm:px-3 pt-3 pb-2.5 lg:hidden border-b border-white/10"
+                role="tablist"
+                aria-label="بخش‌های سامانه MyFarzam"
+                dir="rtl"
+              >
+                {SOFTWARE_3D_STEPS.map((item, idx) => {
+                  const isSelected = activeSwStep === idx;
+                  const StepIcon = item.icon;
+                  return (
+                    <button
+                      key={item.title}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => setActiveSwStep(idx)}
+                      className="flex flex-col items-center gap-1.5 transition-all cursor-pointer select-none group text-center"
+                    >
+                      <div
+                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all ${
+                          isSelected
+                            ? 'bg-gradient-to-tr from-[#F26422] to-[#FF7B3D] text-white shadow-lg shadow-[#F26422]/40 scale-105 ring-2 ring-[#FF7B3D]/50'
+                            : 'bg-[#07111A] text-slate-400 hover:text-white border border-white/10 hover:border-white/25 hover:bg-white/5'
+                        }`}
+                      >
+                        <StepIcon className="w-5 h-5 shrink-0" />
+                      </div>
+                      <span
+                        className={`text-[10px] sm:text-xs font-bold leading-tight transition-colors text-center ${
+                          isSelected ? 'text-[#FF7B3D]' : 'text-slate-400 group-hover:text-slate-200'
+                        }`}
+                      >
+                        {item.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Panel Visual Body (Image alone, flush with frame across all 4 sections) */}
+              <div className="w-full bg-[#09141D] overflow-hidden relative">
+                {activeSwStep === 0 && (
+                  <div className="relative w-full overflow-hidden group">
+                    <img
+                      src="/assets/aistudio/Screenshot_2026-11-05_135617_2c203b72.webp"
+                      alt="رابط کاربری زنده سامانه ردیابی نقشه MyFarzam"
+                      className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
+                      loading="lazy"
+                    />
+                    {/* Subtle Live Radar Pulse over the Car Marker in the screenshot */}
+                    <div className="absolute top-[51.7%] left-[42.8%] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
+                      <span className="relative flex h-6 w-6 sm:h-7 sm:w-7">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F26422] opacity-40" />
+                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 sm:h-3 sm:w-3 m-auto bg-[#F26422] shadow-[0_0_10px_#F26422]" />
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {activeSwStep === 1 && (
+                  <div className="relative w-full overflow-hidden group">
+                    <img
+                      src="/assets/aistudio/Screenshot_2026-11-05_141647_38462301.webp"
+                      alt="داشبورد مدیریتی و نمودارهای تحلیلی سامانه MyFarzam"
+                      className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+
+                {activeSwStep === 2 && (
+                  <div className="relative w-full overflow-hidden group">
+                    <img
+                      src="/assets/aistudio/geofence_mashhad.webp"
+                      alt="تعریف محدوده‌های مجاز (Geofence) روی نقشه مشهد در سامانه MyFarzam"
+                      className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+
+                {activeSwStep === 3 && (
+                  <div className="relative w-full overflow-hidden group">
+                    <img
+                      src="/assets/aistudio/software_heatmap.webp"
+                      alt="نقشه حرارتی تحلیل تردد و تمرکز ناوگان در سامانه MyFarzam"
+                      className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

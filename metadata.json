@@ -1,0 +1,6 @@
+{
+  "name": "دیزاین سیستم و لندینگ اعتمادوام (EtemadVam Design System)",
+  "description": "دیزاین سیستم جامع، آزمایشگاه مهندسی منحنی‌های معکوس (Inverted Curves) و نسخه تعاملی سامانه مدیریت هوشمند ناوگان با GPS پیشرفته اعتمادوام",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,515 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, LogIn } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { BrandLogo } from './BrandLogo';
+import { IsometricHeroDashboard } from './IsometricHeroDashboard';
+import { generateHeroNotchPath, HeroNotchParams } from '../utils/curveGeometry';
+
+export type SitePageId = 'home' | 'hardware' | 'software' | 'company' | 'contact';
+
+interface CurvedHeroSectionProps {
+  heroCurveConfig: Omit<HeroNotchParams, 'width' | 'height'>;
+  showCadOverlay?: boolean;
+  activePage: SitePageId;
+  onNavigatePage: (
+    page: SitePageId,
+    options?: { service?: string; model?: string; softwareTab?: string }
+  ) => void;
+  onOpenModal: (mode: 'demo' | 'consultation' | 'login') => void;
+}
+
+const HERO_SLIDES = [
+  {
+    id: 0,
+    eyebrow: 'سخت‌افزار تله‌متری · سامانه نرم‌افزاری MyFarzam · توسعه اختصاصی',
+    titleLine1: 'ردیابی هوشمند و مدیریت ناوگان',
+    line2Prefix: 'با',
+    highlight: 'آتی‌فرزام',
+    titleLine2: '',
+    image: '/assets/aistudio/hero_glass_isometric_dashboard.webp',
+    imageAlt: 'داشبورد سه‌بعدی شیشه‌ای مدیریت هوشمند ناوگان و ردیابی GPS آتی‌فرزام',
+    imageScale: 0.66,
+    description:
+      'زنجیرهٔ کامل تله‌متری ناوگان سازمانی و خودروهای شخصی؛ از تأمین ردیاب‌های صنعتی و داشبورد زنده تا ۹ گزارش تحلیلی با خروجی Excel و توسعهٔ نرم‌افزار اختصاصی متناسب با فرآیندهای سازمان شما.',
+  },
+  {
+    id: 1,
+    eyebrow: 'پلتفرم نرم‌افزاری و هوش تجاری MyFarzam',
+    titleLine1: '۹ گزارش تحلیلی آماده',
+    line2Prefix: 'با',
+    highlight: 'داشبورد',
+    titleLine2: 'مدیریتی',
+    image: '/assets/aistudio/hero_slide_reports_3d.webp',
+    imageAlt: 'نمای سه‌بعدی ۹ گزارش تحلیلی آماده و داشبورد مدیریتی MyFarzam',
+    imageScale: 0.78,
+    description:
+      'گزارش‌های پیمایش، رویداد، روزانه، عملکرد چنددستگاهی، توقف، سفر، محدوده، نقشه حرارتی و دما با خروجی استاندارد Excel و اتصال دوطرفه API به ERP.',
+  },
+  {
+    id: 2,
+    eyebrow: 'کاتالوگ سخت‌افزار و سنسورهای صنعتی',
+    titleLine1: 'تهیه و توزیع انواع',
+    line2Prefix: '',
+    highlight: 'سخت‌افزار',
+    titleLine2: 'داخلی و خارجی',
+    image: '/assets/aistudio/hero_slide_hardware_3d.webp',
+    imageAlt: 'تجهیزات و سخت‌افزارهای تخصصی ردیابی ناوگان آتی‌فرزام',
+    imageScale: 0.9,
+    description:
+      'تأمین مدل‌های متنوع ردیاب GPS برای ناوگان سبک، سنگین و زنجیره سرد با ورودی‌های سوئیچ (ACC)، سنسور دما، سنسور سوخت و تله‌متری ولتاژ نقطه.',
+  },
+  {
+    id: 3,
+    eyebrow: 'حفاظت هوشمند و هشدارهای بلادرنگ',
+    titleLine1: 'امنیت هوشمند',
+    line2Prefix: 'در',
+    highlight: 'لحظه',
+    titleLine2: '',
+    image: '/assets/aistudio/hero_slide_security_3d.webp',
+    imageAlt: 'سامانه امنیت هوشمند و هشدارهای لحظه‌ای ناوگان',
+    imageScale: 0.68,
+    description:
+      'تشخیص فوری سرقت، بازشدن غیرمجاز درب، قطع برق، افت ولتاژ باطری و عبور از محدوده مجاز جغرافیایی با اعلان آنی.',
+  },
+  {
+    id: 4,
+    eyebrow: 'پایداری سیگنال و موقعیت‌یابی پیوسته',
+    titleLine1: 'ردیابی دقیق،',
+    line2Prefix: '',
+    highlight: 'اطمینان',
+    titleLine2: 'پایدار',
+    image: '/assets/aistudio/hero_slide_tracking_3d.webp',
+    imageAlt: 'ردیابی دقیق و موقعیت‌یابی پیوسته ناوگان',
+    imageScale: 0.68,
+    description:
+      'پایداری کامل ارتباط در جاده‌های کشور با دقت موقعیت‌یابی زیر ۲.۵ متر و ثبت بدون وقفهٔ داده‌ها در حافظه داخلی حتی در نقاط کور.',
+  },
+];
+
+export const SITE_NAV_ITEMS: { id: SitePageId; label: string }[] = [
+  { id: 'home', label: 'خانه' },
+  { id: 'hardware', label: 'سخت‌افزار' },
+  { id: 'software', label: 'نرم‌افزار' },
+  { id: 'company', label: 'شرکت' },
+  { id: 'contact', label: 'تماس' },
+];
+
+export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
+  heroCurveConfig,
+  showCadOverlay = false,
+  activePage,
+  onNavigatePage,
+  onOpenModal,
+}) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [dimensions, setDimensions] = useState<{ width: number; height: number }>({
+    width: 1340,
+    height: 560,
+  });
+  const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
+
+  // Auto-advance slides every 5 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateSize = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setDimensions({
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+        });
+      }
+    };
+
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(el);
+    window.addEventListener('resize', updateSize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateSize);
+    };
+  }, []);
+
+  const isDesktop = dimensions.width >= 920;
+  const effectiveNotchWidth = isDesktop ? heroCurveConfig.notchWidth : 138;
+  const effectiveNotchHeight = isDesktop ? heroCurveConfig.notchHeight : 60;
+  const effectiveNotchRadius = isDesktop
+    ? heroCurveConfig.notchRadius
+    : Math.min(22, heroCurveConfig.notchRadius);
+
+  const heroPath = generateHeroNotchPath({
+    width: dimensions.width,
+    height: dimensions.height,
+    outerRadius: heroCurveConfig.outerRadius,
+    notchWidth: effectiveNotchWidth,
+    notchHeight: effectiveNotchHeight,
+    notchRadius: effectiveNotchRadius,
+  });
+
+  const currentSlide = HERO_SLIDES[activeSlideIndex] || HERO_SLIDES[0];
+
+  const xNotchStart = dimensions.width - effectiveNotchWidth;
+
+  return (
+    <section
+      id="hero"
+      className="w-full max-w-[1380px] mx-auto px-4 sm:px-6 pt-3 sm:pt-5"
+    >
+      <div
+        ref={containerRef}
+        className="relative w-full min-h-[460px] lg:min-h-[480px] flex flex-col justify-between"
+      >
+        {/* 1. TOP-RIGHT OFFICIAL BRAND LOGO (Centered exactly inside the white notch) */}
+        <div
+          className="absolute top-0 right-0 z-30 flex items-center justify-center px-2"
+          style={{
+            width: `${effectiveNotchWidth}px`,
+            height: `${effectiveNotchHeight}px`,
+          }}
+        >
+          <a
+            href="#home"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigatePage('home');
+            }}
+            aria-label="آتی‌فرزام — خانه"
+            className="group inline-flex items-center justify-center p-1 bg-transparent border-0 transition-transform duration-200 hover:scale-95 cursor-pointer"
+          >
+            <BrandLogo variant="dark" size={isDesktop ? 'sm' : 'xs'} />
+          </a>
+        </div>
+
+        {/* Mobile Action Buttons: "نسخه دمو" + "ورود" Shifted Leftward (< 920px) */}
+        <div
+          className={`absolute top-0 left-4 sm:left-8 z-30 ${isDesktop ? 'hidden' : 'flex'} items-center gap-1.5 sm:gap-2`}
+          style={{
+            height: `${effectiveNotchHeight}px`,
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => onNavigatePage('contact')}
+            className="ds-protruding-pill inline-flex items-center gap-1 px-3 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-l from-[#FF7B3D] to-[#F26422] hover:from-[#F26422] hover:to-[#D95114] text-white font-extrabold text-[10.5px] sm:text-xs shadow-[0_3px_12px_rgba(242,100,34,0.35)] transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>نسخه دمو</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenModal('login')}
+            className="ds-dark-recessed-well inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full bg-black/30 hover:bg-white/12 text-slate-200 font-bold text-[10.5px] sm:text-xs border border-white/15 backdrop-blur-sm transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <LogIn className="w-3.5 h-3.5 text-[#38BDF8]" />
+            <span>ورود</span>
+          </button>
+        </div>
+
+        {/* 2. MATHEMATICAL SVG CURVED CONTAINER BACKGROUND + OFFICIAL WORLD MAP ASSET */}
+        <svg
+          width={dimensions.width}
+          height={dimensions.height}
+          viewBox={`0 0 ${dimensions.width} ${dimensions.height}`}
+          className="absolute inset-0 w-full h-full pointer-events-none drop-shadow-[0_28px_54px_rgba(10,22,30,0.28)]"
+        >
+          <defs>
+            {/* Deep Petrol Navy Gradient (#102333 Official Brand Core) */}
+            <linearGradient id="heroMainGradient" x1="0%" y1="10%" x2="100%" y2="90%">
+              <stop offset="0%" stopColor="#1E3F52" />
+              <stop offset="45%" stopColor="#102333" />
+              <stop offset="100%" stopColor="#08131C" />
+            </linearGradient>
+            <radialGradient id="heroLeftSpotlight" cx="32%" cy="48%" r="52%">
+              <stop offset="0%" stopColor="#326482" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#102333" stopOpacity="0" />
+            </radialGradient>
+            <clipPath id="heroNotchClip">
+              <path d={heroPath} />
+            </clipPath>
+          </defs>
+
+          {/* Main Clipped Dark Hero Body + Official World Map Asset (/assets/aistudio/Asset_2_9ec3f5fc.svg) */}
+          <g clipPath="url(#heroNotchClip)">
+            <rect
+              width={dimensions.width}
+              height={dimensions.height}
+              fill="url(#heroMainGradient)"
+            />
+            <rect
+              width={dimensions.width}
+              height={dimensions.height}
+              fill="url(#heroLeftSpotlight)"
+            />
+
+            {/* Layer 1: Debossed Dark Shadow Map for 3D Relief */}
+            <image
+              href="/assets/aistudio/Asset_2_9ec3f5fc.svg"
+              x={Math.round(dimensions.width * 0.04) + 3}
+              y={-22}
+              width={Math.round(dimensions.width * 0.84)}
+              height={Math.round(dimensions.height * 1.15)}
+              preserveAspectRatio="xMidYMid slice"
+              style={{
+                filter: 'brightness(0.1)',
+                opacity: 0.1,
+              }}
+            />
+
+            {/* Layer 2: Sharp Steel-Teal Official World Map (Clean Vector, Reduced Opacity, No Blur) */}
+            <image
+              href="/assets/aistudio/Asset_2_9ec3f5fc.svg"
+              x={Math.round(dimensions.width * 0.04)}
+              y={-25}
+              width={Math.round(dimensions.width * 0.84)}
+              height={Math.round(dimensions.height * 1.15)}
+              preserveAspectRatio="xMidYMid slice"
+              style={{
+                filter: 'invert(1) sepia(0.6) saturate(1.8) hue-rotate(165deg) brightness(1.1)',
+                opacity: 0.16,
+              }}
+            />
+          </g>
+
+          {/* Outer Bevel Rim Stroke around the Curved Path */}
+          <path
+            d={heroPath}
+            fill="none"
+            stroke={showCadOverlay ? '#F26422' : 'rgba(255, 255, 255, 0.14)'}
+            strokeWidth={showCadOverlay ? '2.2' : '1.5'}
+          />
+
+          {/* Optional CAD Geometry Overlay showing the 3 Fillet Circles of the Cutout Notch */}
+          {showCadOverlay && (
+            <g>
+              <circle
+                cx={xNotchStart - effectiveNotchRadius}
+                cy={effectiveNotchRadius}
+                r={effectiveNotchRadius}
+                fill="none"
+                stroke="#38BDF8"
+                strokeWidth="1.2"
+                strokeDasharray="3 3"
+              />
+              <circle
+                cx={xNotchStart + effectiveNotchRadius}
+                cy={effectiveNotchHeight - effectiveNotchRadius}
+                r={effectiveNotchRadius}
+                fill="rgba(242, 100, 34, 0.14)"
+                stroke="#F26422"
+                strokeWidth="1.8"
+                strokeDasharray="4 3"
+              />
+              <circle
+                cx={dimensions.width - effectiveNotchRadius}
+                cy={effectiveNotchHeight + effectiveNotchRadius}
+                r={effectiveNotchRadius}
+                fill="none"
+                stroke="#38BDF8"
+                strokeWidth="1.2"
+                strokeDasharray="3 3"
+              />
+              <line
+                x1={xNotchStart}
+                y1={0}
+                x2={dimensions.width}
+                y2={0}
+                stroke="#F26422"
+                strokeWidth="1"
+                strokeDasharray="2 2"
+              />
+            </g>
+          )}
+        </svg>
+
+        {showCadOverlay && (
+          <div
+            className="absolute z-40 px-2.5 py-1 rounded bg-[#0A161E]/95 border border-[#F26422] text-[11px] font-mono text-[#F26422] shadow-lg pointer-events-none"
+            style={{
+              top: `${effectiveNotchHeight + 8}px`,
+              right: '16px',
+            }}
+          >
+            CONCAVE NOTCH: W={effectiveNotchWidth}px · H={effectiveNotchHeight}px · R_concave={effectiveNotchRadius}px (sweep=0)
+          </div>
+        )}
+
+        {/* 3. TOP NAVIGATION BAR (Exact 5 Pages from Reference: خانه، سخت‌افزار، نرم‌افزار، شرکت، تماس) */}
+        <header
+          className="relative z-20 flex flex-col gap-3 px-5 sm:px-8 pt-4 sm:pt-5"
+          style={{
+            paddingRight: isDesktop ? `${effectiveNotchWidth + 28}px` : '20px',
+            paddingTop: isDesktop ? '20px' : `${effectiveNotchHeight + 12}px`,
+          }}
+          dir="rtl"
+        >
+          <div className={`${isDesktop ? 'flex' : 'hidden'} items-center justify-between gap-3`}>
+            {/* Navigation Links inside a subtle sunken glass bar (Desktop) */}
+            <nav
+              aria-label="ناوبری اصلی"
+              className="hidden md:flex items-center gap-5 lg:gap-6 text-xs lg:text-[13px] font-bold text-slate-300 px-4 py-1.5 rounded-full bg-black/20 backdrop-blur-md shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] border border-white/10"
+            >
+              {SITE_NAV_ITEMS.map((item) => {
+                const isActive = activePage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onNavigatePage(item.id)}
+                    className={`relative py-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      isActive ? 'text-white' : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="heroNavUnderline"
+                        className="absolute -bottom-0.5 right-0 left-0 h-[2.5px] rounded-full bg-[#F26422] shadow-[0_0_10px_#F26422]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Left Header Action Buttons: Protruding Orange Pill + Recessed Dark Glass Pill */}
+            <div className="flex items-center gap-2 sm:gap-2.5 mr-auto">
+              <button
+                type="button"
+                onClick={() => onNavigatePage('contact')}
+                className="ds-protruding-pill inline-flex items-center gap-1.5 rounded-full bg-gradient-to-l from-[#FF7B3D] to-[#F26422] hover:from-[#F26422] hover:to-[#D95114] text-white font-bold text-xs px-3.5 sm:px-4 py-2 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>درخواست دمو</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenModal('login')}
+                className="ds-dark-recessed-well inline-flex items-center gap-1.5 rounded-full hover:bg-white/12 text-slate-200 font-bold text-xs px-3.5 sm:px-4 py-2 backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <LogIn className="w-3.5 h-3.5 text-[#38BDF8]" />
+                <span>ورود به MyFarzam</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Mobile 5-Page Navigation Strip (< md) */}
+          <nav
+            aria-label="ناوبری موبایل"
+            className={`${isDesktop ? 'hidden' : 'flex'} items-center justify-between gap-1 overflow-hidden rounded-2xl bg-black/25 backdrop-blur-md p-1 border border-white/10`}
+          >
+            {SITE_NAV_ITEMS.map((item) => {
+              const isActive = activePage === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigatePage(item.id)}
+                  className={`flex-1 py-1 px-2 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? 'bg-[#F26422] text-white shadow-sm'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+        </header>
+
+        {/* 4. MAIN HERO SPLIT: Right (Typography + CTA + Sunken Vertical Dots) | Left (Protruding 3D Isometric Platform) */}
+        <div
+          className="relative z-20 grid grid-cols-1 lg:grid-cols-12 items-center gap-5 px-4 sm:px-10 pb-5 pt-6 sm:pt-7 lg:pt-0 flex-1"
+          dir="rtl"
+        >
+          {/* Right Column in RTL (5 cols): Display Headline, Subtitle, Primary CTA & Recessed Vertical Carousel Dots */}
+          <div className="lg:col-span-5 flex items-center justify-start gap-5 pr-1 lg:pr-2">
+            {/* Vertical Pagination Dots inside a Sunken Dark Capsule Trench */}
+            <div
+              className="ds-dark-recessed-well hidden sm:flex flex-col items-center gap-2.5 px-2 py-3 rounded-full shrink-0"
+              role="tablist"
+              aria-label="اسلایدهای معرفی"
+            >
+              {HERO_SLIDES.map((slide, idx) => {
+                const isCurrent = idx === activeSlideIndex;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isCurrent}
+                    aria-label={`اسلاید ${idx + 1}: ${slide.titleLine1}`}
+                    onClick={() => setActiveSlideIndex(idx)}
+                    className={`rounded-full transition-all duration-200 cursor-pointer ${
+                      isCurrent
+                        ? 'w-2.5 h-2.5 bg-[#F26422] shadow-[0_0_10px_#F26422,inset_0_1px_1px_rgba(255,255,255,0.6)] scale-110'
+                        : 'w-1.5 h-1.5 bg-slate-500/50 hover:bg-slate-400'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Animated Hero Copy & Primary Protruding CTA */}
+            <div className="flex flex-col items-start text-right max-w-[450px]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentSlide.id}
+                  style={{ paddingBottom: '0px' }}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {/* Reference Eyebrow Tag */}
+                  <div className="ds-dark-recessed-well inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 rounded-full text-[9.5px] sm:text-[10.5px] font-bold text-slate-300 mb-2 sm:mb-2.5 border border-white/10">
+                    <span>{currentSlide.eyebrow}</span>
+                  </div>
+
+                  <h1
+                    className="ds-text-sculpted-dark text-xl sm:text-2xl lg:text-3xl xl:text-[38px] font-extrabold leading-snug sm:leading-[1.32] tracking-tight mb-3.5 sm:mb-5"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    <span className="block">{currentSlide.titleLine1}</span>
+                    <span className="block mt-1">
+                      {currentSlide.line2Prefix ? `${currentSlide.line2Prefix} ` : ''}
+                      <span className="ds-text-orange-3d inline-block font-black tracking-normal px-1">
+                        {currentSlide.highlight}
+                      </span>
+                      {currentSlide.titleLine2 ? ` ${currentSlide.titleLine2}` : ''}
+                    </span>
+                  </h1>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Left Column in RTL (7 cols): Protruding 3D Isometric GPS Dashboard Platform */}
+          <div className="lg:col-span-7 relative flex items-center justify-center">
+            <IsometricHeroDashboard
+              showCadOverlay={showCadOverlay}
+              imageSrc={currentSlide.image}
+              imageAlt={currentSlide.imageAlt}
+              imageRotate={'imageRotate' in currentSlide ? currentSlide.imageRotate : 0}
+              imageScale={'imageScale' in currentSlide ? currentSlide.imageScale : 1}
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+

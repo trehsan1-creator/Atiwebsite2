@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-16T15:52:00.000Z",
+  "title": "Design System: MyFarzam Fleet Telematics",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Brand Orange",
+        "canonical": "#F26422",
+        "tonalRamp": ["#4D1B07", "#7A2B0A", "#A63B0E", "#D95114", "#F26422", "#FF7B3D", "#FFB38A", "#FFEADB"]
+      },
+      "secondary": {
+        "role": "secondary",
+        "displayName": "Petrol Navy",
+        "canonical": "#102333",
+        "tonalRamp": ["#050B10", "#0B1722", "#102333", "#1B3A55", "#27547A", "#3A7AA0", "#89BBD6", "#E1EFF6"]
+      },
+      "canvas-bg": {
+        "role": "neutral",
+        "displayName": "Alabaster Canvas",
+        "canonical": "#EFF2F6",
+        "tonalRamp": ["#1A1E24", "#3B424D", "#5C6575", "#8E99AA", "#BDC6D4", "#D8DFEB", "#EFF2F6", "#FAFBFD"]
+      },
+      "telemetry-cyan": {
+        "role": "accent",
+        "displayName": "Telemetry Cyan",
+        "canonical": "#38BDF8",
+        "tonalRamp": ["#042838", "#084966", "#0D6E99", "#1597D0", "#38BDF8", "#7DD3FC", "#BAE6FD", "#F0F9FF"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display (Peyda Black)",
+        "purpose": "Hero headlines on curved stages with sculpted depth."
+      },
+      "headline": {
+        "displayName": "Headline (Peyda ExtraBold)",
+        "purpose": "Section titles and modal headers."
+      },
+      "title": {
+        "displayName": "Title (Peyda Bold)",
+        "purpose": "Card titles and report headings."
+      },
+      "body": {
+        "displayName": "Body (Peyda Medium)",
+        "purpose": "Readable descriptive prose and form labels."
+      },
+      "label": {
+        "displayName": "Label (Peyda ExtraBold)",
+        "purpose": "Badges, telemetry metrics, and breadcrumb tags."
+      }
+    },
+    "shadows": [
+      {
+        "name": "neumorphic-card",
+        "value": "0 12px 24px -6px rgba(16, 35, 51, 0.09), inset 0 1.5px 0 #FFFFFF",
+        "purpose": "Resting depth for cards on alabaster canvas."
+      },
+      {
+        "name": "protruding-pill",
+        "value": "0 14px 28px -6px rgba(16, 35, 51, 0.25), inset 0 1.5px 0 rgba(255, 255, 255, 0.35)",
+        "purpose": "Tactile lift for primary orange buttons."
+      },
+      {
+        "name": "navbar-glass",
+        "value": "0 20px 45px rgba(5, 13, 20, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.22)",
+        "purpose": "Floating frosted glass depth on dark stages."
+      }
+    ],
+    "motion": [
+      {
+        "name": "spring-default",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Physics-based micro-interactions and radar ring pulse."
+      },
+      {
+        "name": "ease-hover",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Smooth lift on button hover."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Tactile 3D protruding orange CTA pill with top specular bevel.",
+      "html": "<button class=\"ds-btn-primary\">درخواست دمو</button>",
+      "css": ".ds-btn-primary { background: linear-gradient(to left, #FF7B3D, #F26422); color: #FFFFFF; font-family: 'Peyda', sans-serif; font-size: 13px; font-weight: 800; padding: 10px 24px; border-radius: 9999px; border: none; cursor: pointer; box-shadow: 0 14px 28px -6px rgba(16, 35, 51, 0.25), inset 0 1.5px 0 rgba(255, 255, 255, 0.35); transition: transform 0.2s, box-shadow 0.2s; } .ds-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 32px -6px rgba(242, 100, 34, 0.4), inset 0 1.5px 0 rgba(255, 255, 255, 0.5); }"
+    },
+    {
+      "name": "Secondary Glass Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Recessed dark glass pill with subtle border and cyan micro-interaction.",
+      "html": "<button class=\"ds-btn-secondary\">مشاهده گزارش‌ها</button>",
+      "css": ".ds-btn-secondary { background: rgba(6, 14, 20, 0.52); color: #FFFFFF; font-family: 'Peyda', sans-serif; font-size: 13px; font-weight: 800; padding: 10px 20px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.15); cursor: pointer; box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.65); transition: background 0.2s, transform 0.2s; } .ds-btn-secondary:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-2px); }"
+    },
+    {
+      "name": "Neumorphic Content Card",
+      "kind": "card",
+      "refersTo": "card-neumorphic",
+      "description": "Dual-cast shadow card on light alabaster background with crisp top bevel.",
+      "html": "<div class=\"ds-card-neu\"><h3 class=\"ds-card-title\">گزارش پیمایش خودرو</h3><p class=\"ds-card-desc\">تحلیل دقیق مسافت و سرعت در بازه‌های زمانی دلخواه.</p></div>",
+      "css": ".ds-card-neu { background: linear-gradient(145deg, #FFFFFF 0%, #EEF2F7 100%); border-radius: 22px; padding: 24px; border: 1px solid #FFFFFF; box-shadow: 0 12px 24px -6px rgba(16, 35, 51, 0.09), inset 0 1.5px 0 #FFFFFF; transition: box-shadow 0.25s, transform 0.25s; } .ds-card-neu:hover { transform: translateY(-3px); box-shadow: 0 22px 38px -8px rgba(16, 35, 51, 0.15), 0 6px 14px -3px rgba(242, 100, 34, 0.12); } .ds-card-title { font-family: 'Peyda', sans-serif; font-size: 16px; font-weight: 800; color: #0E1F2A; margin: 0 0 8px 0; } .ds-card-desc { font-family: 'Peyda', sans-serif; font-size: 13px; color: #526574; line-height: 1.7; margin: 0; }"
+    },
+    {
+      "name": "Recessed Status Badge",
+      "kind": "chip",
+      "refersTo": "badge-recessed",
+      "description": "Sunken dark glass pill with pulsating status indicator.",
+      "html": "<div class=\"ds-badge-recessed\"><span class=\"ds-badge-dot\"></span><span>پلتفرم نرم‌افزاری MyFarzam</span></div>",
+      "css": ".ds-badge-recessed { display: inline-flex; align-items: center; gap: 6px; background: rgba(6, 14, 20, 0.52); color: #FF7B3D; font-family: 'Peyda', sans-serif; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 9999px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4); } .ds-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #F26422; box-shadow: 0 0 8px #F26422; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Kinetic Industrial Sanctuary",
+    "overview": "MyFarzam is an industrial luxury telematics and IoT fleet management design system. It balances deep automotive engineering precision with tactile consumer luxury. The interface operates on dual complementary layers: an alabaster, calm, neumorphic light ground canvas for administrative clarity, paired with sculpted, dark petrol-navy stages (#102333) featuring multi-layered 3D glassmorphic telemetry slabs, prismatic edge refractions, and kinetic vehicle tracking pulses.",
+    "keyCharacteristics": [
+      "Asymmetric Architectural Curves: Fluid, mathematically continuous S-curves and concave logo notches housing brand assets.",
+      "Sculpted 3D Typography: Multi-layered specular highlights, deep extruded shadows (.ds-text-sculpted-dark, .ds-text-orange-3d), and precise Persian typographic rhythm.",
+      "Authentic Glassmorphism & Refraction: Frosted obsidian backplates (backdrop-filter: blur(24px)), 1px specular bevel rims, and clean transparent alpha channels.",
+      "RTL-Native Telematics Geometry: Native right-to-left layout with full bidirectional isolation, preserving metric numbers, Latin acronyms, and Persian punctuation order."
+    ],
+    "rules": [
+      {
+        "name": "The Orange Catalyst Rule",
+        "body": "The primary kinetic orange accent is used on ≤10% of any given screen. Its rarity is what gives it commanding urgency; it must never be diluted as a general background color.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Ground Rule",
+        "body": "Interactive surfaces are strictly divided: light alabaster uses soft neumorphic debossing and protrusion; dark petrol surfaces use frosted glassmorphism with specular bevel rims.",
+        "section": "colors"
+      },
+      {
+        "name": "The BDI Isolation Rule",
+        "body": "Any foreign Latin acronym or brand name (MyFarzam, GPS, OBD, GSM) embedded inside RTL Persian text must be isolated within <bdi> to preserve strictly correct punctuation and bidirectional reading order.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sculpted Leading Rule",
+        "body": "Multi-line display headings must use tight sculpted leading (leading-[1.25] sm:leading-[1.28]) so headings read as a unified architectural unit rather than sparse body lines.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do wrap every Latin acronym or brand name (MyFarzam, GPS, GSM) in <bdi> when placed inside Persian text.",
+      "Do reserve the primary orange accent (#F26422) for interactive CTAs, pulsing alerts, and active indicators (≤10% area).",
+      "Do use aspect-[888/535] and object-contain for telemetry simulator screens to prevent UI cropping under frames.",
+      "Do pair dark petrol stages with frosted glass panels and 1px specular bevel rims (ring-1 ring-white/10).",
+      "Do apply text-wrap: balance on headings and text-wrap: pretty on body descriptions."
+    ],
+    "donts": [
+      "Don't use generic purple-blue tech gradients or default flat cards.",
+      "Don't allow Persian punctuation like ؛ or : to clump awkwardly next to English words without proper spacing or direction isolation.",
+      "Don't put heavy dark inset shadows on light text that obscure character legibility.",
+      "Don't allow mobile content to exceed 330px width without safe 24px-28px side margins on curved containers.",
+      "Don't use generic Inter or Roboto fonts for Persian copy; strictly enforce Peyda."
+    ]
+  }
+}

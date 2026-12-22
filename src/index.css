@@ -1,0 +1,396 @@
+@import "tailwindcss";
+
+/* Official Brand Font Family: Peyda (Uploaded WOFF2 Suite) */
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/Peyda-ExtraLight.woff') format('woff');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/Peyda-Light.woff') format('woff');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/Peyda-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/Peyda-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/Peyda-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/Peyda-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Peyda';
+  src: url('/fonts/Peyda-ExtraBold.woff2') format('woff2');
+  font-weight: 800 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'Peyda', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  :root {
+    --ds-canvas-bg: #EFF2F6;
+    --ds-canvas-elevated: #F6F8FB;
+    --ds-petrol-950: #0A161E;
+    --ds-petrol-900: #0E1F2A;
+    --ds-petrol-800: #142B39;
+    --ds-petrol-700: #1C3A4B;
+    --ds-orange-500: #F26422;
+    --ds-orange-400: #FF7B3D;
+    --ds-orange-600: #D95114;
+    --ds-teal-500: #1E88A8;
+    --ds-text-primary: #0E1F2A;
+    --ds-text-secondary: #526574;
+    --ds-text-muted: #8395A4;
+    --ds-radius-outer: 36px;
+    --ds-radius-notch: 34px;
+    --ds-radius-card: 22px;
+  }
+
+  html {
+    font-size: 87.5%;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      font-size: 90%;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      font-size: 91.5%;
+    }
+  }
+
+  html, body {
+    font-family: 'Peyda', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   TACTILE 3D TYPOGRAPHIC DEPTH & EMOTIONAL PRESENCE (Peyda Architectural Type)
+   ============================================================================ */
+
+/* 1. Sculpted 3D Display Headline on Dark Petrol Surfaces (Hero H1 & Dark Banners) */
+.ds-text-sculpted-dark {
+  color: #FFFFFF;
+  text-shadow:
+    0 2px 0 #07121A,
+    0 4px 0 rgba(5, 12, 18, 0.75),
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    0 -1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* 2. Luminous 3D Extruded Orange Highlight Word (GPS / مسیر / ژئوفنس / داشبورد) */
+.ds-text-orange-3d {
+  color: #FF7332;
+  text-shadow:
+    0 2px 0 #8F2F06,
+    0 4px 0 rgba(92, 28, 3, 0.75),
+    0 10px 24px rgba(242, 100, 34, 0.52),
+    0 0 16px rgba(255, 123, 61, 0.28);
+}
+
+/* 3. Letterpress / Embossed Display Headline on Light Alabaster & Neumorphic Surfaces */
+.ds-text-embossed-light {
+  color: #0E1F2A;
+  text-shadow:
+    0 1.5px 0 rgba(255, 255, 255, 1),
+    0 -1.5px 1.5px rgba(14, 31, 42, 0.45),
+    0 4px 12px rgba(14, 31, 42, 0.11);
+}
+
+/* Deep Carved / Debossed Text Effect (افکت فرورفته در پس‌زمینه) */
+.ds-text-debossed {
+  color: #0E1F2A;
+  text-shadow:
+    0 2px 0 rgba(255, 255, 255, 1),
+    0 -1.5px 1.5px rgba(14, 31, 42, 0.45),
+    0 5px 14px rgba(14, 31, 42, 0.14);
+}
+
+/* 4. Tactile Card Title on Neumorphic Tiles */
+.ds-text-card-tactile {
+  color: #0E1F2A;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 5px rgba(14, 31, 42, 0.07);
+}
+
+/* 5. Recessed Kicker / Subtle Engraved Label */
+.ds-text-engraved-orange {
+  color: #F26422;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 6px rgba(242, 100, 34, 0.18);
+}
+
+/* 6. Deep 3D KPI Counter Numerals on Dark Recessed Bays */
+.ds-kpi-number-3d {
+  color: #FFFFFF;
+  text-shadow:
+    0 2px 0 #050E14,
+    0 6px 16px rgba(0, 0, 0, 0.65),
+    0 0 18px rgba(56, 189, 248, 0.18);
+}
+
+/* 7. Tactile Button Label Relief */
+.ds-text-button-relief {
+  text-shadow: 0 1.5px 2px rgba(8, 18, 26, 0.38);
+}
+
+/* Tactile Architectural Depth: Recessed Wells (تورفتگی) & Smart Protrusions (بیرون‌زدگی) */
+.ds-neumorphic-tray {
+  background: #E6EBF2;
+  box-shadow:
+    inset 0 5px 12px rgba(16, 35, 51, 0.1),
+    inset 0 1px 3px rgba(16, 35, 51, 0.08),
+    0 2px 0 rgba(255, 255, 255, 0.95);
+}
+
+.ds-neumorphic-card {
+  background: linear-gradient(145deg, #FFFFFF 0%, #EEF2F7 100%);
+  box-shadow:
+    0 12px 24px -6px rgba(16, 35, 51, 0.09),
+    0 3px 6px -2px rgba(16, 35, 51, 0.05),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(16, 35, 51, 0.04);
+}
+
+.ds-neumorphic-card:hover {
+  background: linear-gradient(145deg, #FFFFFF 0%, #F5F8FC 100%);
+  box-shadow:
+    0 22px 38px -8px rgba(16, 35, 51, 0.15),
+    0 6px 14px -3px rgba(242, 100, 34, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 1);
+}
+
+.ds-neumorphic-card-active {
+  background: linear-gradient(145deg, #FFFFFF 0%, #F8FAFD 100%);
+  box-shadow:
+    0 24px 42px -8px rgba(16, 35, 51, 0.18),
+    0 8px 18px -4px rgba(242, 100, 34, 0.18),
+    inset 0 2px 0 rgba(255, 255, 255, 1);
+}
+
+/* Sunken Icon Dish / Recessed Well (تورفتگی هوشمند) */
+.ds-recessed-well {
+  background: #E5EAF1;
+  box-shadow:
+    inset 0 3px 6px rgba(16, 35, 51, 0.11),
+    inset 0 1px 2px rgba(16, 35, 51, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Dark Sunken Trench (تورفتگی روی سطوح تیره) */
+.ds-dark-recessed-well {
+  background: rgba(6, 14, 20, 0.52);
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.65),
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Smart 3D Protruding Pill / Badge (بیرون‌زدگی کپسولی) */
+.ds-protruding-pill {
+  box-shadow:
+    0 14px 28px -6px rgba(16, 35, 51, 0.25),
+    0 4px 8px -2px rgba(16, 35, 51, 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+}
+
+/* Official Architectural Navbar Glass (Frosted Petrol Glass with Inset Specular Highlight) */
+.ds-navbar-glass {
+  background: rgba(10, 24, 35, 0.55);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 20px 45px rgba(5, 13, 20, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
+}
+
+/* Glassmorphic Bento Grid Tokens */
+.ds-bento-glass {
+  background: rgba(10, 24, 36, 0.75);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 20px 50px rgba(5, 13, 20, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18);
+}
+
+.ds-bento-spec-cell {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.06);
+  transition: all 0.2s ease-in-out;
+}
+
+.ds-bento-spec-cell:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Compositor-friendly GPS Telemetry & 3D Isometric Animations */
+@keyframes gpsPinFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes gpsRadarRing {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes routeDashFlow {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes carSubtleCruise {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px);
+  }
+  50% {
+    transform: translate3d(4px, -3px, 0px);
+  }
+}
+
+@keyframes highwayLaneScroll {
+  0% {
+    stroke-dashoffset: 32;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes scrollWheelBounce {
+  0%, 100% {
+    transform: translateY(0px);
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(8px);
+    opacity: 0.35;
+  }
+}
+
+.animate-gps-pin {
+  animation: gpsPinFloat 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.animate-gps-pin-delayed {
+  animation: gpsPinFloat 2.8s cubic-bezier(0.45, 0, 0.55, 1) 0.9s infinite;
+}
+
+.animate-gps-pin-Delayed2 {
+  animation: gpsPinFloat 2.8s cubic-bezier(0.45, 0, 0.55, 1) 1.7s infinite;
+}
+
+.animate-radar-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gpsRadarRing 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-route-flow {
+  animation: routeDashFlow 2.2s linear infinite;
+}
+
+.animate-car-cruise {
+  animation: carSubtleCruise 3.6s ease-in-out infinite;
+}
+
+.animate-highway-lanes {
+  animation: highwayLaneScroll 1.2s linear infinite;
+}
+
+.animate-scroll-wheel {
+  animation: scrollWheelBounce 1.8s ease-in-out infinite;
+}
+
+/* Focus Mode User Applied Styles */
+div#root:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > section#hero:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(1) > path:nth-of-type(1) {
+  width: 4px;
+  height: 2px;
+}
+
+div#root:nth-of-type(1) > div:nth-of-type(1) > main:nth-of-type(1) > div:nth-of-type(1) > section#hero:nth-of-type(1) > div:nth-of-type(1) > div:nth-of-type(1) > a:nth-of-type(1) > div:nth-of-type(1) > svg:nth-of-type(2) > g:nth-of-type(1) > path:nth-of-type(16) {
+  width: 5px;
+  height: 2px;
+}
+
+

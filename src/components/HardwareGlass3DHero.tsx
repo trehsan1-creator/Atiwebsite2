@@ -1,0 +1,198 @@
+import React, { useRef, useState } from 'react';
+import { motion } from 'motion/react';
+
+interface HardwareGlass3DHeroProps {
+  className?: string;
+}
+
+const EASE_MECH = [0.42, 0.0, 0.22, 1] as const;
+
+interface MorphLayer {
+  id: string;
+  src: string;
+  alt: string;
+  zIndex: number;
+  closedX: string;
+  closedY: string;
+  fadeMode: 'handoff' | 'battery' | 'extras';
+}
+
+/**
+ * Exact 1040x1040 physical morph layers extracted from the transparent FMB920
+ * exploded render. Each layer glides vertically onto its exact matching pixel
+ * coordinate inside fmb920_glass_closed.webp before handing off to the crisp sealed render.
+ */
+const MORPH_LAYERS: MorphLayer[] = [
+  {
+    id: 'bottom',
+    src: '/assets/aistudio/fmb920_morph_bottom.webp',
+    alt: 'بدنه پایینی شیشه‌ای و باتری لیتیوم‌یونی ردیاب FMB920',
+    zIndex: 10,
+    closedX: '-0.34%',
+    closedY: '-22.12%',
+    fadeMode: 'handoff',
+  },
+  {
+    id: 'pcb',
+    src: '/assets/aistudio/fmb920_morph_pcb.webp',
+    alt: 'برد الکترونیکی ردیاب FMB920',
+    zIndex: 30,
+    closedX: '0%',
+    closedY: '-2.40%',
+    fadeMode: 'handoff',
+  },
+  {
+    id: 'top',
+    src: '/assets/aistudio/fmb920_morph_top.webp',
+    alt: 'قاب شیشه‌ای بالایی ردیاب FMB920',
+    zIndex: 40,
+    closedX: '-0.29%',
+    closedY: '23.56%',
+    fadeMode: 'handoff',
+  },
+];
+
+/**
+ * HardwareGlass3DHero
+ *
+ * True physical disassembly / assembly morph on hover:
+ * - Rest (mouse out): Crisp sealed crystal-glass tracker gently floating in place
+ * - Hover (mouse in): Sealed render hands off seamlessly to aligned layers, which glide apart
+ * - Mouse leave: Layers glide cleanly back together and lock into the crisp sealed render
+ */
+export const HardwareGlass3DHero: React.FC<HardwareGlass3DHeroProps> = ({
+  className = '',
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
+  const [isHovered, setIsHovered] = useState(false);
+
+  // Starts closed by default; opens into exploded view on hover
+  const isClosed = !isHovered;
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const xRel = (e.clientX - rect.left) / rect.width - 0.5;
+    const yRel = (e.clientY - rect.top) / rect.height - 0.5;
+    setMouseOffset({ x: xRel * 10, y: -yRel * 8 });
+  };
+
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    setMouseOffset({ x: 0, y: 0 });
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className={`relative w-full h-full flex items-center justify-center select-none cursor-pointer ${className}`}
+      style={{ perspective: 1200 }}
+      aria-label="ردیاب سخت‌افزاری شیشه‌ای سه‌بعدی تعاملی آتی‌فرزام؛ با رفتن ماوس قطعات باز شده و با برداشتن ماوس دوباره بسته می‌شود"
+    >
+      <motion.div
+        className="relative h-full max-w-full aspect-square flex items-center justify-center"
+        style={{
+          transformStyle: 'preserve-3d',
+          filter:
+            'drop-shadow(0 24px 48px rgba(0,0,0,0.68)) drop-shadow(0 0 24px rgba(255,255,255,0.16)) drop-shadow(0 0 14px rgba(56,189,248,0.14))',
+        }}
+        animate={
+          isHovered
+            ? {
+                y: -4,
+                rotateY: mouseOffset.x,
+                rotateX: mouseOffset.y,
+                scale: 1.03,
+              }
+            : {
+                y: [-5, 5, -5],
+                rotateY: [-2.5, 2.5, -2.5],
+                rotateX: [1.8, -1.8, 1.8],
+                rotateZ: [-0.6, 0.6, -0.6],
+                scale: [1, 1.015, 1],
+              }
+        }
+        transition={
+          isHovered
+            ? { type: 'spring', stiffness: 260, damping: 22 }
+            : {
+                y: { duration: 4.8, repeat: Infinity, ease: 'easeInOut' },
+                rotateY: { duration: 6.2, repeat: Infinity, ease: 'easeInOut' },
+                rotateX: { duration: 5.4, repeat: Infinity, ease: 'easeInOut' },
+                rotateZ: { duration: 7.0, repeat: Infinity, ease: 'easeInOut' },
+                scale: { duration: 5.0, repeat: Infinity, ease: 'easeInOut' },
+              }
+        }
+        whileTap={{
+          scale: 0.97,
+          transition: { duration: 0.12 },
+        }}
+      >
+        {/* Physical Layers sliding between closed coordinates and exploded view */}
+        {MORPH_LAYERS.map((layer) => {
+          const opacityTransition = isClosed
+            ? layer.fadeMode === 'extras'
+              ? { duration: 0.34, delay: 0.04, ease: EASE_MECH }
+              : layer.fadeMode === 'battery'
+              ? { duration: 0.34, delay: 0.32, ease: EASE_MECH }
+              : { duration: 0.24, delay: 0.58, ease: EASE_MECH }
+            : layer.fadeMode === 'extras'
+            ? { duration: 0.34, delay: 0.34, ease: EASE_MECH }
+            : layer.fadeMode === 'battery'
+            ? { duration: 0.32, delay: 0.22, ease: EASE_MECH }
+            : { duration: 0.16, delay: 0.0, ease: EASE_MECH };
+
+          const moveDelay = isClosed ? 0.0 : 0.08;
+          const moveDuration = isClosed ? 0.72 : 0.70;
+
+          return (
+            <motion.img
+              key={layer.id}
+              src={layer.src}
+              alt={layer.alt}
+              draggable={false}
+              className="absolute inset-0 w-full h-full object-contain pointer-events-none will-change-transform"
+              style={{ zIndex: layer.zIndex }}
+              initial={{ x: layer.closedX, y: layer.closedY, opacity: 0 }}
+              animate={
+                isClosed
+                  ? { x: layer.closedX, y: layer.closedY, opacity: 0 }
+                  : { x: '0%', y: '0%', opacity: 1 }
+              }
+              transition={{
+                x: { duration: moveDuration, delay: moveDelay, ease: EASE_MECH },
+                y: { duration: moveDuration, delay: moveDelay, ease: EASE_MECH },
+                opacity: opacityTransition,
+              }}
+            />
+          );
+        })}
+
+        {/* Official Razor-Sharp Closed Crystal Render (Default rest state) */}
+        <motion.img
+          src="/assets/aistudio/fmb920_glass_closed.webp"
+          alt="ردیاب سخت‌افزاری شیشه‌ای سه‌بعدی بسته FMB920 آتی‌فرزام"
+          draggable={false}
+          className="absolute inset-0 w-full h-full object-contain pointer-events-none will-change-transform"
+          style={{ zIndex: 50 }}
+          initial={{ opacity: 1 }}
+          animate={{ opacity: isClosed ? 1 : 0 }}
+          transition={
+            isClosed
+              ? { duration: 0.26, delay: 0.56, ease: EASE_MECH }
+              : { duration: 0.20, delay: 0.0, ease: EASE_MECH }
+          }
+        />
+      </motion.div>
+    </div>
+  );
+};
