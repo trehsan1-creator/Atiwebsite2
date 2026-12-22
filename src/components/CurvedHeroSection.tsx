@@ -94,6 +94,8 @@ export const SITE_NAV_ITEMS: { id: SitePageId; label: string }[] = [
   { id: 'contact', label: 'تماس' },
 ];
 
+const SLIDE_DURATION_MS = 5000;
+
 export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
   heroCurveConfig,
   showCadOverlay = false,
@@ -108,12 +110,12 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
   });
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
-  // Auto-advance slides every 5 seconds (resets after manual navigation)
+  // Auto-advance slides every SLIDE_DURATION_MS (resets after manual navigation)
   useEffect(() => {
-    const timer = setInterval(() => {
+    const timer = setTimeout(() => {
       setActiveSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5000);
-    return () => clearInterval(timer);
+    }, SLIDE_DURATION_MS);
+    return () => clearTimeout(timer);
   }, [activeSlideIndex]);
 
   const handlePrevSlide = () => {
@@ -463,12 +465,24 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                     aria-selected={isCurrent}
                     aria-label={`اسلاید ${idx + 1}: ${slide.titleLine1}`}
                     onClick={() => setActiveSlideIndex(idx)}
-                    className={`rounded-full transition-all duration-200 cursor-pointer ${
+                    className={`relative rounded-full transition-all duration-300 cursor-pointer overflow-hidden ${
                       isCurrent
-                        ? 'w-2.5 h-2.5 bg-[#F26422] shadow-[0_0_10px_#F26422,inset_0_1px_1px_rgba(255,255,255,0.6)] scale-110'
+                        ? 'w-2.5 h-9 bg-white/15 shadow-[inset_0_1px_3px_rgba(0,0,0,0.45),0_0_10px_rgba(242,100,34,0.28)] ring-1 ring-[#F26422]/40'
                         : 'w-1.5 h-1.5 bg-slate-500/50 hover:bg-slate-400'
                     }`}
-                  />
+                  >
+                    {isCurrent && (
+                      <motion.span
+                        key={`desk-fill-${activeSlideIndex}`}
+                        aria-hidden="true"
+                        initial={{ scaleY: 0 }}
+                        animate={{ scaleY: 1 }}
+                        transition={{ duration: SLIDE_DURATION_MS / 1000, ease: 'linear' }}
+                        style={{ transformOrigin: 'top center' }}
+                        className="absolute inset-0 rounded-full bg-gradient-to-b from-[#FF9A5C] via-[#F26422] to-[#D95114] shadow-[0_0_12px_#F26422]"
+                      />
+                    )}
+                  </button>
                 );
               })}
             </div>
@@ -546,12 +560,24 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                       aria-selected={isCurrent}
                       aria-label={`اسلاید ${idx + 1}: ${slide.titleLine1}`}
                       onClick={() => setActiveSlideIndex(idx)}
-                      className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                      className={`relative h-2 rounded-full transition-all duration-300 cursor-pointer overflow-hidden ${
                         isCurrent
-                          ? 'w-5 bg-[#F26422] shadow-[0_0_10px_#F26422]'
+                          ? 'w-9 bg-white/15 shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),0_0_10px_rgba(242,100,34,0.28)] ring-1 ring-[#F26422]/40'
                           : 'w-2 bg-slate-500/60 hover:bg-slate-400'
                       }`}
-                    />
+                    >
+                      {isCurrent && (
+                        <motion.span
+                          key={`mob-fill-${activeSlideIndex}`}
+                          aria-hidden="true"
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: SLIDE_DURATION_MS / 1000, ease: 'linear' }}
+                          style={{ transformOrigin: 'right center' }}
+                          className="absolute inset-0 rounded-full bg-gradient-to-l from-[#FF9A5C] via-[#F26422] to-[#D95114] shadow-[0_0_12px_#F26422]"
+                        />
+                      )}
+                    </button>
                   );
                 })}
               </div>
