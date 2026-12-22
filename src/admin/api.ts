@@ -52,7 +52,7 @@ export async function api<T = any>(
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
   } catch {
-    throw new ApiError('ارتباط با سرور برقرار نشد. مطمئن شوید سرور CMS اجرا است (npm run server).', 0);
+    throw new ApiError('ارتباط با سرور برقرار نشد. مطمئن شوید سرور CMS اجرا است (npm run dev:full یا npm start).', 0);
   }
 
   const data = await res.json().catch(() => ({}));

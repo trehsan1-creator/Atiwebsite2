@@ -1,0 +1,20 @@
+services:
+  atiwebsite:
+    build: .
+    container_name: atiwebsite
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3001}:3001"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3001
+      DATA_DIR: /app/storage/data
+      UPLOAD_DIR: /app/storage/uploads
+    volumes:
+      - cms_storage:/app/storage
+
+volumes:
+  cms_storage:

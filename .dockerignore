@@ -1,0 +1,16 @@
+node_modules
+dist
+data
+storage
+public/uploads
+.git
+.github
+.agents
+.gemini
+.impeccable
+.env
+.env.*
+!.env.example
+*.log
+*.bak
+*.tmp

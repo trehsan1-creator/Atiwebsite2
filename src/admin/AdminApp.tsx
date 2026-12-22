@@ -13,6 +13,7 @@ import { api, getToken, setToken, type AdminUser } from './api';
 import { ToastProvider, Button, Field, inputCls, Modal, Spinner, Badge, useToast } from './ui';
 import { CONTENT_GROUPS, ADMIN_MODULES, type GroupDef } from './schemas';
 import { Login } from './Login';
+import { SetupWizard } from './SetupWizard';
 import { ContentEditor } from './ContentEditor';
 import { Dashboard } from './modules/Dashboard';
 import { MediaLibrary } from './modules/MediaLibrary';
@@ -27,6 +28,7 @@ type ModuleId = string; // 'dashboard' | 'media' | 'messages' | 'users' | 'activ
 const AdminShell: React.FC = () => {
   const { toast } = useToast();
   const [booting, setBooting] = useState(true);
+  const [needsSetup, setNeedsSetup] = useState(false);
   const [user, setUser] = useState<AdminUser | null>(null);
   const [content, setContent] = useState<any>(null);
   const [active, setActive] = useState<ModuleId>('dashboard');
@@ -46,22 +48,40 @@ const AdminShell: React.FC = () => {
     }
   }, [toast]);
 
-  // boot: validate stored token
+  // boot: check first-run setup status, then validate stored token
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      setBooting(false);
-      return;
-    }
-    api<{ user: AdminUser }>('/api/auth/me')
-      .then((res) => {
+    let activeMount = true;
+    const init = async () => {
+      try {
+        const status = await api<{ needsSetup: boolean }>('/api/auth/setup-status', { token: null });
+        if (!activeMount) return;
+        if (status?.needsSetup) {
+          setToken(null);
+          setNeedsSetup(true);
+          return;
+        }
+        setNeedsSetup(false);
+      } catch {
+        // Fallback cleanly to normal login flow if setup-status is unreachable
+      }
+
+      const token = getToken();
+      if (!token) return;
+      try {
+        const res = await api<{ user: AdminUser }>('/api/auth/me');
+        if (!activeMount) return;
         setUser(res.user);
-        return loadContent();
-      })
-      .catch(() => {
+        await loadContent();
+      } catch {
         setToken(null);
-      })
-      .finally(() => setBooting(false));
+      }
+    };
+    init().finally(() => {
+      if (activeMount) setBooting(false);
+    });
+    return () => {
+      activeMount = false;
+    };
   }, [loadContent]);
 
   // global 401 handling
@@ -79,7 +99,16 @@ const AdminShell: React.FC = () => {
     document.title = 'پنل مدیریت محتوا | آتی‌فرزام';
   }, []);
 
+  const handleSetupComplete = async (_token: string, adminUser: AdminUser) => {
+    setNeedsSetup(false);
+    setUser(adminUser);
+    setActive('dashboard');
+    await loadContent();
+    toast('حساب مدیر اصلی با موفقیت ایجاد شد و کلید راه‌اندازی باطل گردید.');
+  };
+
   const handleLoggedIn = async (_token: string, loggedUser: AdminUser) => {
+    setNeedsSetup(false);
     setUser(loggedUser);
     setActive('dashboard');
     await loadContent();
@@ -139,6 +168,10 @@ const AdminShell: React.FC = () => {
         </div>
       </div>
     );
+  }
+
+  if (needsSetup && !user) {
+    return <SetupWizard onComplete={handleSetupComplete} />;
   }
 
   if (!user) {

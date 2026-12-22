@@ -10,4 +10,8 @@ coverage/
 *.png
 !public/**
 /data/
+/storage/
 /public/uploads/
+*.db
+*.db-wal
+*.db-shm

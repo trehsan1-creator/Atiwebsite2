@@ -1,9 +1,12 @@
 /**
  * AtiFarzam CMS API Server
- * - JSON-file store at data/db.json (atomic writes)
- * - scrypt password hashing, opaque session tokens (7 days)
+ * - Built-in SQLite store (`node:sqlite` DatabaseSync, WAL mode) at DATA_DIR/cms.db
+ * - Zero hardcoded default passwords: on any fresh server (0 users), a one-time
+ *   BOOTSTRAP_SETUP_KEY (from env or auto-generated cryptographically once at startup)
+ *   is required to create the primary admin account via /api/auth/setup.
+ * - scrypt password & setup-key hashing, timingSafeEqual verification, opaque sessions (7 days)
  * - Roles: admin (full), editor (content + media + messages; no users/global settings)
- * - Media uploads saved to public/uploads and served at /uploads/*
+ * - Media uploads saved to UPLOAD_DIR and served at /uploads/*
  * - Serves built SPA from dist/ when present
  */
 import express from 'express';
@@ -11,21 +14,25 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
-const DATA_DIR = path.join(ROOT, 'data');
-const DB_FILE = path.join(DATA_DIR, 'db.json');
-const UPLOAD_DIR = path.join(ROOT, 'public', 'uploads');
+const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(ROOT, 'data'));
+const DB_FILE = path.join(DATA_DIR, 'cms.db');
+const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR || path.join(ROOT, 'public', 'uploads'));
 const DEFAULT_CONTENT_FILE = path.join(ROOT, 'shared', 'default-content.json');
 const DIST_DIR = path.join(ROOT, 'dist');
 
+const IS_PROD = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT || 3001);
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || (IS_PROD ? '0.0.0.0' : '127.0.0.1');
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+const SETUP_MAX_ATTEMPTS = 6;
+const SETUP_WINDOW_MS = 10 * 60 * 1000;
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -33,107 +40,256 @@ fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 const defaultContent = () => JSON.parse(fs.readFileSync(DEFAULT_CONTENT_FILE, 'utf8'));
 
 /* ------------------------------------------------------------------ */
-/* Store                                                              */
+/* Crypto helpers                                                     */
 /* ------------------------------------------------------------------ */
 
-let db = null;
-
-function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
-  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+function hashSecret(secret, salt = crypto.randomBytes(16).toString('hex')) {
+  const hash = crypto.scryptSync(String(secret), salt, 64).toString('hex');
   return { salt, hash };
 }
 
-function verifyPassword(password, user) {
+function verifySecret(secret, salt, expectedHash) {
   try {
-    const { hash } = hashPassword(password, user.passwordSalt);
+    if (!salt || !expectedHash) return false;
+    const { hash } = hashSecret(secret, salt);
     const a = Buffer.from(hash, 'hex');
-    const b = Buffer.from(user.passwordHash, 'hex');
+    const b = Buffer.from(expectedHash, 'hex');
     return a.length === b.length && crypto.timingSafeEqual(a, b);
   } catch {
     return false;
   }
 }
 
-function makeUser({ name, email, role = 'editor', password, active = true }) {
-  const { salt, hash } = hashPassword(password);
-  return {
-    id: 'u_' + crypto.randomBytes(5).toString('hex'),
-    name,
-    email: String(email).toLowerCase().trim(),
-    role: role === 'admin' ? 'admin' : 'editor',
-    active,
-    passwordSalt: salt,
-    passwordHash: hash,
-    createdAt: new Date().toISOString(),
-    lastLoginAt: null,
-  };
+function verifyPassword(password, user) {
+  return verifySecret(password, user.passwordSalt, user.passwordHash);
 }
 
-function seedDb() {
-  const admin = makeUser({
-    name: 'مدیر سایت',
-    email: 'admin@atifarzam.ir',
-    role: 'admin',
-    password: 'Admin@1234',
-  });
-  const editor = makeUser({
-    name: 'ویرایشگر محتوا',
-    email: 'editor@atifarzam.ir',
-    role: 'editor',
-    password: 'Editor@1234',
-  });
-  return {
-    meta: { createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), version: 1 },
-    users: [admin, editor],
-    sessions: [],
-    content: defaultContent(),
-    media: [],
-    messages: [],
-    activity: [],
-  };
-}
+/* ------------------------------------------------------------------ */
+/* SQLite Store (`node:sqlite` DatabaseSync)                          */
+/* ------------------------------------------------------------------ */
 
-function loadDb() {
-  if (fs.existsSync(DB_FILE)) {
-    try {
-      db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
-      db.users ||= [];
-      db.sessions ||= [];
-      db.media ||= [];
-      db.messages ||= [];
-      db.activity ||= [];
-      db.content ||= defaultContent();
-      return;
-    } catch (err) {
-      console.error('[cms] db.json is corrupted, backing up and reseeding:', err.message);
-      fs.copyFileSync(DB_FILE, `${DB_FILE}.corrupt-${Date.now()}.bak`);
-    }
+let sqlite = null;
+
+function initDb() {
+  sqlite = new DatabaseSync(DB_FILE);
+  sqlite.exec(`
+    PRAGMA journal_mode = WAL;
+    PRAGMA synchronous = NORMAL;
+    PRAGMA foreign_keys = ON;
+
+    CREATE TABLE IF NOT EXISTS meta (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS content (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      role TEXT NOT NULL CHECK (role IN ('admin', 'editor')),
+      active INTEGER NOT NULL DEFAULT 1,
+      password_salt TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      last_login_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS sessions (
+      token TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS media (
+      id TEXT PRIMARY KEY,
+      filename TEXT NOT NULL,
+      original_name TEXT NOT NULL,
+      url TEXT NOT NULL,
+      mime TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      alt TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      uploaded_by TEXT NOT NULL DEFAULT ''
+    );
+
+    CREATE TABLE IF NOT EXISTS messages (
+      id TEXT PRIMARY KEY,
+      type TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'new',
+      name TEXT NOT NULL,
+      org TEXT NOT NULL DEFAULT '',
+      phone TEXT NOT NULL DEFAULT '',
+      email TEXT NOT NULL DEFAULT '',
+      message TEXT NOT NULL DEFAULT '',
+      note TEXT NOT NULL DEFAULT '',
+      meta_json TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS activity (
+      id TEXT PRIMARY KEY,
+      at TEXT NOT NULL,
+      user_id TEXT,
+      user_name TEXT NOT NULL,
+      action TEXT NOT NULL,
+      entity TEXT NOT NULL,
+      summary TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_sessions_exp ON sessions(expires_at);
+    CREATE INDEX IF NOT EXISTS idx_activity_at ON activity(at DESC);
+    CREATE INDEX IF NOT EXISTS idx_messages_created ON messages(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_media_created ON media(created_at DESC);
+  `);
+
+  const nowIso = new Date().toISOString();
+
+  // Seed default content if missing (never seeds default users/passwords!)
+  const hasContent = sqlite.prepare('SELECT id FROM content WHERE id = 1').get();
+  if (!hasContent) {
+    sqlite.prepare('INSERT INTO content (id, json, updated_at) VALUES (1, ?, ?)').run(
+      JSON.stringify(defaultContent()),
+      nowIso
+    );
   }
-  db = seedDb();
-  saveDb();
-  console.log('[cms] Seeded new database. Default logins:');
-  console.log('      admin  -> admin@atifarzam.ir  / Admin@1234');
-  console.log('      editor -> editor@atifarzam.ir / Editor@1234');
+
+  if (!getMeta('createdAt')) setMeta('createdAt', nowIso);
+  if (!getMeta('updatedAt')) setMeta('updatedAt', nowIso);
+  if (!getMeta('version')) setMeta('version', '2');
+
+  ensureSetupKeyIfNeeded();
 }
 
-function saveDb() {
-  db.meta.updatedAt = new Date().toISOString();
-  const tmp = `${DB_FILE}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2), 'utf8');
-  fs.renameSync(tmp, DB_FILE);
+function getMeta(key) {
+  const row = sqlite.prepare('SELECT value FROM meta WHERE key = ?').get(key);
+  return row ? row.value : null;
 }
 
-function logActivity(user, action, entity, summary) {
-  db.activity.unshift({
-    id: 'a_' + crypto.randomBytes(5).toString('hex'),
-    at: new Date().toISOString(),
-    userId: user?.id || null,
-    userName: user?.name || 'سیستم',
-    action,
-    entity,
-    summary,
-  });
-  if (db.activity.length > 500) db.activity.length = 500;
+function setMeta(key, value) {
+  sqlite.prepare(
+    'INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+  ).run(key, String(value));
+}
+
+function deleteMeta(key) {
+  sqlite.prepare('DELETE FROM meta WHERE key = ?').run(key);
+}
+
+function touchUpdatedAt() {
+  const iso = new Date().toISOString();
+  setMeta('updatedAt', iso);
+  return iso;
+}
+
+function userCount() {
+  const row = sqlite.prepare('SELECT COUNT(*) AS cnt FROM users').get();
+  return Number(row?.cnt || 0);
+}
+
+function needsSetup() {
+  return userCount() === 0;
+}
+
+function ensureSetupKeyIfNeeded() {
+  if (!needsSetup()) {
+    deleteMeta('setupKeyHash');
+    deleteMeta('setupKeySalt');
+    return;
+  }
+
+  const envKey = String(process.env.BOOTSTRAP_SETUP_KEY || '').trim();
+  if (envKey) {
+    if (envKey.length < 12) {
+      console.warn('[cms] WARNING: BOOTSTRAP_SETUP_KEY should be at least 12 characters long.');
+    }
+    const { salt, hash } = hashSecret(envKey);
+    setMeta('setupKeySalt', salt);
+    setMeta('setupKeyHash', hash);
+    setMeta('setupKeySource', 'env');
+    console.log('[cms] Fresh database detected. First-run setup is armed with BOOTSTRAP_SETUP_KEY from environment.');
+    return;
+  }
+
+  // If no env key provided and no hash saved yet, generate a strong random one-time key once
+  if (!getMeta('setupKeyHash') || !getMeta('setupKeySalt')) {
+    const generated = crypto.randomBytes(24).toString('base64url');
+    const { salt, hash } = hashSecret(generated);
+    setMeta('setupKeySalt', salt);
+    setMeta('setupKeyHash', hash);
+    setMeta('setupKeySource', 'generated');
+    console.log('');
+    console.log('==============================================================');
+    console.log('[cms] FRESH SERVER / EMPTY DATABASE DETECTED');
+    console.log('[cms] Open /admin and enter this ONE-TIME setup key:');
+    console.log(`      ${generated}`);
+    console.log('[cms] (Or set BOOTSTRAP_SETUP_KEY in your environment / .env)');
+    console.log('==============================================================');
+    console.log('');
+  } else {
+    console.log('[cms] Fresh database detected. Waiting for one-time setup key on /admin.');
+  }
+}
+
+function verifySetupKey(candidate) {
+  if (!needsSetup()) return false;
+  const trimmed = String(candidate || '').trim();
+  if (!trimmed) return false;
+  const salt = getMeta('setupKeySalt');
+  const hash = getMeta('setupKeyHash');
+  return verifySecret(trimmed, salt, hash);
+}
+
+/* ---------------- simple in-memory rate limit for setup ----------- */
+
+const setupAttempts = new Map();
+function checkSetupRateLimit(ip) {
+  const now = Date.now();
+  const entry = setupAttempts.get(ip);
+  if (!entry || now - entry.windowStart > SETUP_WINDOW_MS) {
+    setupAttempts.set(ip, { windowStart: now, failures: 0 });
+    return { allowed: true };
+  }
+  if (entry.failures >= SETUP_MAX_ATTEMPTS) {
+    return { allowed: false, retryAfterSec: Math.ceil((SETUP_WINDOW_MS - (now - entry.windowStart)) / 1000) };
+  }
+  return { allowed: true };
+}
+function recordSetupFailure(ip) {
+  const now = Date.now();
+  const entry = setupAttempts.get(ip);
+  if (!entry || now - entry.windowStart > SETUP_WINDOW_MS) {
+    setupAttempts.set(ip, { windowStart: now, failures: 1 });
+  } else {
+    entry.failures += 1;
+  }
+}
+function clearSetupFailures(ip) {
+  setupAttempts.delete(ip);
+}
+
+/* ---------------- row mappers ------------------------------------- */
+
+function rowToUser(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    active: row.active !== 0,
+    passwordSalt: row.password_salt,
+    passwordHash: row.password_hash,
+    createdAt: row.created_at,
+    lastLoginAt: row.last_login_at || null,
+  };
 }
 
 const publicUser = (u) => ({
@@ -146,27 +302,137 @@ const publicUser = (u) => ({
   lastLoginAt: u.lastLoginAt || null,
 });
 
+function rowToMedia(row) {
+  return {
+    id: row.id,
+    filename: row.filename,
+    originalName: row.original_name,
+    url: row.url,
+    mime: row.mime,
+    size: row.size,
+    alt: row.alt,
+    createdAt: row.created_at,
+    uploadedBy: row.uploaded_by,
+  };
+}
+
+function rowToMessage(row) {
+  let meta = {};
+  try {
+    meta = JSON.parse(row.meta_json || '{}');
+  } catch {
+    meta = {};
+  }
+  return {
+    id: row.id,
+    type: row.type,
+    status: row.status,
+    name: row.name,
+    org: row.org,
+    phone: row.phone,
+    email: row.email,
+    message: row.message,
+    note: row.note || '',
+    meta,
+    createdAt: row.created_at,
+  };
+}
+
+function getContent() {
+  const row = sqlite.prepare('SELECT json, updated_at FROM content WHERE id = 1').get();
+  if (!row) return { content: defaultContent(), updatedAt: getMeta('updatedAt') || new Date().toISOString() };
+  return { content: JSON.parse(row.json), updatedAt: row.updated_at };
+}
+
+function createUser({ name, email, role = 'editor', password, active = true }) {
+  const { salt, hash } = hashSecret(password);
+  const user = {
+    id: 'u_' + crypto.randomBytes(5).toString('hex'),
+    name: String(name).trim().slice(0, 120),
+    email: String(email).toLowerCase().trim(),
+    role: role === 'admin' ? 'admin' : 'editor',
+    active: active !== false,
+    passwordSalt: salt,
+    passwordHash: hash,
+    createdAt: new Date().toISOString(),
+    lastLoginAt: null,
+  };
+  sqlite
+    .prepare(
+      `INSERT INTO users (id, name, email, role, active, password_salt, password_hash, created_at, last_login_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(user.id, user.name, user.email, user.role, user.active ? 1 : 0, user.passwordSalt, user.passwordHash, user.createdAt, null);
+  return user;
+}
+
+function createSession(userId) {
+  const token = crypto.randomBytes(32).toString('hex');
+  const now = Date.now();
+  sqlite.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now);
+  sqlite
+    .prepare('INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
+    .run(token, userId, now, now + SESSION_TTL_MS);
+  return token;
+}
+
+function logActivity(user, action, entity, summary) {
+  sqlite
+    .prepare(
+      `INSERT INTO activity (id, at, user_id, user_name, action, entity, summary)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(
+      'a_' + crypto.randomBytes(5).toString('hex'),
+      new Date().toISOString(),
+      user?.id || null,
+      user?.name || 'سیستم',
+      action,
+      entity,
+      summary
+    );
+  // Keep latest 500 entries
+  sqlite.exec(`
+    DELETE FROM activity WHERE id NOT IN (
+      SELECT id FROM activity ORDER BY at DESC LIMIT 500
+    )
+  `);
+}
+
+function isStrongPassword(password) {
+  const s = String(password || '');
+  return s.length >= 8 && /[A-Za-z]/.test(s) && /\d/.test(s);
+}
+
 /* ------------------------------------------------------------------ */
 /* App                                                                */
 /* ------------------------------------------------------------------ */
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '14mb' }));
 
-// Permissive CORS for local dev (Vite proxies /api anyway)
+// CORS: permissive in dev, restricted in prod unless CORS_ORIGIN is set
+const allowedOrigin = process.env.CORS_ORIGIN || '';
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  if (!IS_PROD) {
+    res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+  } else if (allowedOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+  }
   next();
 });
 
 /* ------------------- response compression (br / gzip) --------------- */
 // Zero-dependency compression for text assets (HTML, JS, CSS, SVG, JSON).
 const COMPRESSIBLE_RE = /^(text\/|application\/(javascript|json|xml|manifest\+json|x-javascript)|image\/svg\+xml|font\/)/i;
-// Small in-memory cache so each static asset is compressed only once.
 const compressionCache = new Map();
 const COMPRESSION_CACHE_MAX = 160;
 
@@ -178,7 +444,6 @@ app.use((req, res, next) => {
 
   const chunks = [];
   let length = 0;
-  let passthrough = false;
   const origWrite = res.write.bind(res);
   const origEnd = res.end.bind(res);
 
@@ -190,7 +455,6 @@ app.use((req, res, next) => {
   };
 
   res.write = function (chunk, encoding, cb) {
-    if (passthrough) return origWrite(chunk, encoding, cb);
     if (typeof chunk === 'function') { cb = chunk; chunk = undefined; }
     push(chunk, encoding);
     if (typeof encoding === 'function') encoding();
@@ -199,7 +463,6 @@ app.use((req, res, next) => {
   };
 
   res.end = function (chunk, encoding, cb) {
-    if (passthrough) return origEnd(chunk, encoding, cb);
     if (typeof chunk === 'function') { cb = chunk; chunk = undefined; encoding = undefined; }
     else if (typeof encoding === 'function') { cb = encoding; encoding = undefined; }
     push(chunk, encoding);
@@ -223,8 +486,6 @@ app.use((req, res, next) => {
       res.setHeader('Content-Length', out.length);
       origEnd(out, cb);
     };
-    // Only cache immutable static assets (never HTML/API), keyed by ETag/Last-Modified
-    // so a rebuild with the same byte length can never serve a stale compressed body.
     const isStaticAsset = /^\/(assets|fonts)\//.test(req.path || '');
     const canCache = isStaticAsset && !/text\/html/i.test(ct);
     const etag = String(res.getHeader('ETag') || res.getHeader('Last-Modified') || '');
@@ -276,14 +537,14 @@ function auth(required = true) {
       return res.status(401).json({ error: 'برای دسترسی ابتدا وارد شوید.' });
     }
     const now = Date.now();
-    db.sessions = db.sessions.filter((s) => s.expiresAt > now);
-    const session = db.sessions.find((s) => s.token === token);
+    sqlite.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now);
+    const session = sqlite.prepare('SELECT token, user_id, expires_at FROM sessions WHERE token = ?').get(token);
     if (!session) {
       if (!required) return next();
       return res.status(401).json({ error: 'نشست منقضی شده است؛ دوباره وارد شوید.' });
     }
-    const user = db.users.find((u) => u.id === session.userId);
-    if (!user || user.active === false) {
+    const user = rowToUser(sqlite.prepare('SELECT * FROM users WHERE id = ?').get(session.user_id));
+    if (!user || !user.active) {
       if (!required) return next();
       return res.status(401).json({ error: 'حساب کاربری غیرفعال است.' });
     }
@@ -311,35 +572,129 @@ const wrap = (fn) => (req, res) => {
 
 /* ---------------------------- health ------------------------------ */
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'atifarzam-cms', time: new Date().toISOString() }));
+app.get('/api/health', wrap((_req, res) => {
+  res.json({
+    ok: true,
+    name: 'atifarzam-cms',
+    db: 'sqlite',
+    needsSetup: needsSetup(),
+    time: new Date().toISOString(),
+  });
+}));
+
+/* ---------------------- one-time bootstrap setup ------------------ */
+
+app.get('/api/auth/setup-status', wrap((_req, res) => {
+  res.json({ needsSetup: needsSetup() });
+}));
+
+app.post('/api/auth/verify-setup-key', wrap((req, res) => {
+  if (!needsSetup()) {
+    return res.status(403).json({ error: 'راه‌اندازی اولیه قبلاً انجام شده است.' });
+  }
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const rl = checkSetupRateLimit(ip);
+  if (!rl.allowed) {
+    return res.status(429).json({
+      error: `تعداد تلاش‌های ناموفق زیاد است. لطفاً ${rl.retryAfterSec} ثانیه دیگر دوباره تلاش کنید.`,
+    });
+  }
+  const { setupKey } = req.body || {};
+  if (!verifySetupKey(setupKey)) {
+    recordSetupFailure(ip);
+    return res.status(401).json({ error: 'کلید راه‌اندازی اولیه نامعتبر است.' });
+  }
+  clearSetupFailures(ip);
+  res.json({ valid: true });
+}));
+
+app.post('/api/auth/setup', wrap((req, res) => {
+  if (!needsSetup()) {
+    return res.status(403).json({ error: 'راه‌اندازی اولیه قبلاً انجام شده است و این مسیر بسته است.' });
+  }
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const rl = checkSetupRateLimit(ip);
+  if (!rl.allowed) {
+    return res.status(429).json({
+      error: `تعداد تلاش‌های ناموفق زیاد است. لطفاً ${rl.retryAfterSec} ثانیه دیگر دوباره تلاش کنید.`,
+    });
+  }
+  const { setupKey, name, email, password } = req.body || {};
+  if (!verifySetupKey(setupKey)) {
+    recordSetupFailure(ip);
+    return res.status(401).json({ error: 'کلید راه‌اندازی اولیه نامعتبر است.' });
+  }
+  const cleanName = String(name || '').trim();
+  const cleanEmail = String(email || '').toLowerCase().trim();
+  if (cleanName.length < 2) return res.status(400).json({ error: 'لطفاً نام مدیر اصلی را وارد کنید.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return res.status(400).json({ error: 'آدرس ایمیل معتبر نیست.' });
+  if (!isStrongPassword(password)) {
+    return res.status(400).json({ error: 'رمز عبور باید حداقل ۸ کاراکتر و شامل حروف انگلیسی و عدد باشد.' });
+  }
+
+  sqlite.exec('BEGIN IMMEDIATE');
+  try {
+    if (userCount() > 0) {
+      sqlite.exec('ROLLBACK');
+      return res.status(403).json({ error: 'راه‌اندازی اولیه قبلاً انجام شده است.' });
+    }
+    const admin = createUser({
+      name: cleanName,
+      email: cleanEmail,
+      role: 'admin',
+      password,
+      active: true,
+    });
+    const nowIso = new Date().toISOString();
+    sqlite.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').run(nowIso, admin.id);
+    admin.lastLoginAt = nowIso;
+
+    // Permanently invalidate setup key after first admin is created
+    deleteMeta('setupKeyHash');
+    deleteMeta('setupKeySalt');
+    setMeta('setupCompletedAt', nowIso);
+    touchUpdatedAt();
+    logActivity(admin, 'create', 'auth', 'راه‌اندازی اولیه سرور و ایجاد مدیر اصلی');
+    const token = createSession(admin.id);
+    sqlite.exec('COMMIT');
+    clearSetupFailures(ip);
+    res.status(201).json({ token, user: publicUser(admin) });
+  } catch (err) {
+    try { sqlite.exec('ROLLBACK'); } catch { /* ignore */ }
+    throw err;
+  }
+}));
 
 /* ---------------------------- auth -------------------------------- */
 
 app.post('/api/auth/login', wrap((req, res) => {
+  if (needsSetup()) {
+    return res.status(409).json({
+      error: 'ابتدا باید با کلید راه‌اندازی اولیه، حساب مدیر اصلی را بسازید.',
+      needsSetup: true,
+    });
+  }
   const { email, password } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: 'ایمیل و رمز عبور الزامی است.' });
-  const user = db.users.find((u) => u.email === String(email).toLowerCase().trim());
+  const user = rowToUser(
+    sqlite.prepare('SELECT * FROM users WHERE email = ?').get(String(email).toLowerCase().trim())
+  );
   if (!user || !verifyPassword(password, user)) {
     return res.status(401).json({ error: 'ایمیل یا رمز عبور اشتباه است.' });
   }
-  if (user.active === false) return res.status(403).json({ error: 'حساب کاربری شما غیرفعال شده است.' });
-  const token = crypto.randomBytes(32).toString('hex');
-  db.sessions.push({
-    token,
-    userId: user.id,
-    createdAt: Date.now(),
-    expiresAt: Date.now() + SESSION_TTL_MS,
-  });
-  user.lastLoginAt = new Date().toISOString();
+  if (!user.active) return res.status(403).json({ error: 'حساب کاربری شما غیرفعال شده است.' });
+  const token = createSession(user.id);
+  const nowIso = new Date().toISOString();
+  sqlite.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').run(nowIso, user.id);
+  user.lastLoginAt = nowIso;
   logActivity(user, 'login', 'auth', 'ورود به پنل مدیریت');
-  saveDb();
+  touchUpdatedAt();
   res.json({ token, user: publicUser(user) });
 }));
 
 app.post('/api/auth/logout', auth(false), wrap((req, res) => {
   if (req.token) {
-    db.sessions = db.sessions.filter((s) => s.token !== req.token);
-    saveDb();
+    sqlite.prepare('DELETE FROM sessions WHERE token = ?').run(req.token);
   }
   res.json({ ok: true });
 }));
@@ -351,39 +706,44 @@ app.get('/api/auth/me', auth(true), wrap((req, res) => {
 app.post('/api/auth/password', auth(true), wrap((req, res) => {
   const { currentPassword, newPassword } = req.body || {};
   if (!currentPassword || !newPassword) return res.status(400).json({ error: 'رمز فعلی و رمز جدید الزامی است.' });
-  if (String(newPassword).length < 8) return res.status(400).json({ error: 'رمز جدید باید حداقل ۸ کاراکتر باشد.' });
+  if (!isStrongPassword(newPassword)) {
+    return res.status(400).json({ error: 'رمز جدید باید حداقل ۸ کاراکتر و شامل حروف انگلیسی و عدد باشد.' });
+  }
   if (!verifyPassword(currentPassword, req.user)) return res.status(400).json({ error: 'رمز فعلی اشتباه است.' });
-  const { salt, hash } = hashPassword(newPassword);
-  req.user.passwordSalt = salt;
-  req.user.passwordHash = hash;
-  // invalidate other sessions
-  db.sessions = db.sessions.filter((s) => s.userId !== req.user.id || s.token === req.token);
+  const { salt, hash } = hashSecret(newPassword);
+  sqlite.prepare('UPDATE users SET password_salt = ?, password_hash = ? WHERE id = ?').run(salt, hash, req.user.id);
+  sqlite.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ?').run(req.user.id, req.token);
   logActivity(req.user, 'update', 'auth', 'تغییر رمز عبور شخصی');
-  saveDb();
+  touchUpdatedAt();
   res.json({ ok: true });
 }));
 
 /* --------------------------- content ------------------------------ */
 
 app.get('/api/content', wrap((_req, res) => {
-  res.json({ content: db.content, updatedAt: db.meta.updatedAt });
+  const { content, updatedAt } = getContent();
+  res.json({ content, updatedAt });
 }));
 
 app.put('/api/content', auth(true), wrap((req, res) => {
   const next = req.body?.content;
   if (!next || typeof next !== 'object') return res.status(400).json({ error: 'ساختار محتوا نامعتبر است.' });
   if (req.user.role !== 'admin') {
-    const a = JSON.stringify(db.content?.global ?? {});
+    const current = getContent().content;
+    const a = JSON.stringify(current?.global ?? {});
     const b = JSON.stringify(next.global ?? {});
     if (a !== b) {
       return res.status(403).json({ error: 'ویرایش تنظیمات کلی سایت فقط برای مدیر سیستم مجاز است.' });
     }
   }
-  db.content = next;
-  db.meta.updatedAt = new Date().toISOString();
+  const updatedAt = touchUpdatedAt();
+  sqlite
+    .prepare(
+      'INSERT INTO content (id, json, updated_at) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at'
+    )
+    .run(JSON.stringify(next), updatedAt);
   logActivity(req.user, 'update', 'content', 'به‌روزرسانی محتوای سایت');
-  saveDb();
-  res.json({ ok: true, updatedAt: db.meta.updatedAt });
+  res.json({ ok: true, updatedAt });
 }));
 
 /* ---------------------------- media ------------------------------- */
@@ -400,7 +760,8 @@ const MIME_EXT = {
 };
 
 app.get('/api/media', auth(true), wrap((_req, res) => {
-  res.json({ items: db.media });
+  const rows = sqlite.prepare('SELECT * FROM media ORDER BY created_at DESC').all();
+  res.json({ items: rows.map(rowToMedia) });
 }));
 
 app.post('/api/media', auth(true), wrap((req, res) => {
@@ -426,32 +787,40 @@ app.post('/api/media', auth(true), wrap((req, res) => {
     createdAt: new Date().toISOString(),
     uploadedBy: req.user.name,
   };
-  db.media.unshift(item);
+  sqlite
+    .prepare(
+      `INSERT INTO media (id, filename, original_name, url, mime, size, alt, created_at, uploaded_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .run(item.id, item.filename, item.originalName, item.url, item.mime, item.size, item.alt, item.createdAt, item.uploadedBy);
   logActivity(req.user, 'create', 'media', `آپلود رسانه: ${item.originalName}`);
-  saveDb();
+  touchUpdatedAt();
   res.status(201).json({ item });
 }));
 
 app.patch('/api/media/:id', auth(true), wrap((req, res) => {
-  const item = db.media.find((m) => m.id === req.params.id);
-  if (!item) return res.status(404).json({ error: 'رسانه پیدا نشد.' });
-  if (typeof req.body?.alt === 'string') item.alt = req.body.alt.slice(0, 240);
-  if (typeof req.body?.originalName === 'string' && req.body.originalName.trim()) {
-    item.originalName = req.body.originalName.trim().slice(0, 160);
-  }
-  logActivity(req.user, 'update', 'media', `ویرایش رسانه: ${item.originalName}`);
-  saveDb();
-  res.json({ item });
+  const row = sqlite.prepare('SELECT * FROM media WHERE id = ?').get(req.params.id);
+  if (!row) return res.status(404).json({ error: 'رسانه پیدا نشد.' });
+  const alt = typeof req.body?.alt === 'string' ? req.body.alt.slice(0, 240) : row.alt;
+  const originalName =
+    typeof req.body?.originalName === 'string' && req.body.originalName.trim()
+      ? req.body.originalName.trim().slice(0, 160)
+      : row.original_name;
+  sqlite.prepare('UPDATE media SET alt = ?, original_name = ? WHERE id = ?').run(alt, originalName, row.id);
+  logActivity(req.user, 'update', 'media', `ویرایش رسانه: ${originalName}`);
+  touchUpdatedAt();
+  const updated = sqlite.prepare('SELECT * FROM media WHERE id = ?').get(row.id);
+  res.json({ item: rowToMedia(updated) });
 }));
 
 app.delete('/api/media/:id', auth(true), wrap((req, res) => {
-  const idx = db.media.findIndex((m) => m.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'رسانه پیدا نشد.' });
-  const [item] = db.media.splice(idx, 1);
-  const file = path.join(UPLOAD_DIR, item.filename);
+  const row = sqlite.prepare('SELECT * FROM media WHERE id = ?').get(req.params.id);
+  if (!row) return res.status(404).json({ error: 'رسانه پیدا نشد.' });
+  sqlite.prepare('DELETE FROM media WHERE id = ?').run(row.id);
+  const file = path.join(UPLOAD_DIR, row.filename);
   if (fs.existsSync(file)) fs.unlinkSync(file);
-  logActivity(req.user, 'delete', 'media', `حذف رسانه: ${item.originalName}`);
-  saveDb();
+  logActivity(req.user, 'delete', 'media', `حذف رسانه: ${row.original_name}`);
+  touchUpdatedAt();
   res.json({ ok: true });
 }));
 
@@ -472,110 +841,145 @@ app.post('/api/messages', wrap((req, res) => {
     if (!name) return res.status(400).json({ error: 'نام و نام خانوادگی الزامی است.' });
     if (!phone && !email) return res.status(400).json({ error: 'شماره تماس یا ایمیل الزامی است.' });
   }
-  const item = {
-    id: 'msg_' + crypto.randomBytes(6).toString('hex'),
-    type,
-    status: 'new',
-    name: name || 'مشترک خبرنامه',
-    org: String(b.org || '').trim().slice(0, 160),
-    phone,
-    email,
-    message: String(b.message || '').trim().slice(0, 4000),
-    meta: b.meta && typeof b.meta === 'object' ? b.meta : {},
-    createdAt: new Date().toISOString(),
-  };
-  db.messages.unshift(item);
-  logActivity(null, 'create', 'message', `پیام جدید (${type === 'newsletter' ? 'خبرنامه' : type === 'demo' ? 'درخواست دمو' : 'تماس'}): ${item.name}`);
-  saveDb();
-  res.status(201).json({ ok: true, id: item.id });
+  const id = 'msg_' + crypto.randomBytes(6).toString('hex');
+  const finalName = name || 'مشترک خبرنامه';
+  sqlite
+    .prepare(
+      `INSERT INTO messages (id, type, status, name, org, phone, email, message, note, meta_json, created_at)
+       VALUES (?, ?, 'new', ?, ?, ?, ?, ?, '', ?, ?)`
+    )
+    .run(
+      id,
+      type,
+      finalName,
+      String(b.org || '').trim().slice(0, 160),
+      phone,
+      email,
+      String(b.message || '').trim().slice(0, 4000),
+      JSON.stringify(b.meta && typeof b.meta === 'object' ? b.meta : {}),
+      new Date().toISOString()
+    );
+  logActivity(
+    null,
+    'create',
+    'message',
+    `پیام جدید (${type === 'newsletter' ? 'خبرنامه' : type === 'demo' ? 'درخواست دمو' : 'تماس'}): ${finalName}`
+  );
+  touchUpdatedAt();
+  res.status(201).json({ ok: true, id });
 }));
 
 app.get('/api/messages', auth(true), wrap((req, res) => {
   const { status, type } = req.query || {};
-  let items = db.messages;
-  if (status && MESSAGE_STATUSES.includes(String(status))) items = items.filter((m) => m.status === status);
-  if (type && MESSAGE_TYPES.includes(String(type))) items = items.filter((m) => m.type === type);
-  res.json({ items });
+  const clauses = [];
+  const params = [];
+  if (status && MESSAGE_STATUSES.includes(String(status))) {
+    clauses.push('status = ?');
+    params.push(String(status));
+  }
+  if (type && MESSAGE_TYPES.includes(String(type))) {
+    clauses.push('type = ?');
+    params.push(String(type));
+  }
+  const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const rows = sqlite.prepare(`SELECT * FROM messages ${where} ORDER BY created_at DESC`).all(...params);
+  res.json({ items: rows.map(rowToMessage) });
 }));
 
 app.patch('/api/messages/:id', auth(true), wrap((req, res) => {
-  const item = db.messages.find((m) => m.id === req.params.id);
-  if (!item) return res.status(404).json({ error: 'پیام پیدا نشد.' });
-  if (req.body?.status && MESSAGE_STATUSES.includes(req.body.status)) item.status = req.body.status;
-  if (typeof req.body?.note === 'string') item.note = req.body.note.slice(0, 1000);
-  saveDb();
-  res.json({ item });
+  const row = sqlite.prepare('SELECT * FROM messages WHERE id = ?').get(req.params.id);
+  if (!row) return res.status(404).json({ error: 'پیام پیدا نشد.' });
+  const status = req.body?.status && MESSAGE_STATUSES.includes(req.body.status) ? req.body.status : row.status;
+  const note = typeof req.body?.note === 'string' ? req.body.note.slice(0, 1000) : row.note;
+  sqlite.prepare('UPDATE messages SET status = ?, note = ? WHERE id = ?').run(status, note, row.id);
+  touchUpdatedAt();
+  const updated = sqlite.prepare('SELECT * FROM messages WHERE id = ?').get(row.id);
+  res.json({ item: rowToMessage(updated) });
 }));
 
 app.delete('/api/messages/:id', auth(true), wrap((req, res) => {
-  const idx = db.messages.findIndex((m) => m.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'پیام پیدا نشد.' });
-  const [item] = db.messages.splice(idx, 1);
-  logActivity(req.user, 'delete', 'message', `حذف پیام: ${item.name}`);
-  saveDb();
+  const row = sqlite.prepare('SELECT * FROM messages WHERE id = ?').get(req.params.id);
+  if (!row) return res.status(404).json({ error: 'پیام پیدا نشد.' });
+  sqlite.prepare('DELETE FROM messages WHERE id = ?').run(row.id);
+  logActivity(req.user, 'delete', 'message', `حذف پیام: ${row.name}`);
+  touchUpdatedAt();
   res.json({ ok: true });
 }));
 
 /* ---------------------------- users ------------------------------- */
 
 app.get('/api/users', auth(true), requireAdmin, wrap((_req, res) => {
-  res.json({ items: db.users.map(publicUser) });
+  const rows = sqlite.prepare('SELECT * FROM users ORDER BY created_at ASC').all();
+  res.json({ items: rows.map((r) => publicUser(rowToUser(r))) });
 }));
 
 app.post('/api/users', auth(true), requireAdmin, wrap((req, res) => {
   const { name, email, role, password } = req.body || {};
   if (!name || !email || !password) return res.status(400).json({ error: 'نام، ایمیل و رمز عبور الزامی است.' });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'ایمیل معتبر نیست.' });
-  if (String(password).length < 8) return res.status(400).json({ error: 'رمز عبور باید حداقل ۸ کاراکتر باشد.' });
-  if (db.users.some((u) => u.email === String(email).toLowerCase().trim())) {
-    return res.status(409).json({ error: 'این ایمیل قبلاً ثبت شده است.' });
+  if (!isStrongPassword(password)) {
+    return res.status(400).json({ error: 'رمز عبور باید حداقل ۸ کاراکتر و شامل حروف انگلیسی و عدد باشد.' });
   }
-  const user = makeUser({ name: String(name).trim().slice(0, 120), email, role, password });
-  db.users.push(user);
+  const cleanEmail = String(email).toLowerCase().trim();
+  const existing = sqlite.prepare('SELECT id FROM users WHERE email = ?').get(cleanEmail);
+  if (existing) return res.status(409).json({ error: 'این ایمیل قبلاً ثبت شده است.' });
+  const user = createUser({ name, email: cleanEmail, role, password });
   logActivity(req.user, 'create', 'user', `ایجاد کاربر: ${user.name} (${user.role})`);
-  saveDb();
+  touchUpdatedAt();
   res.status(201).json({ item: publicUser(user) });
 }));
 
 app.patch('/api/users/:id', auth(true), requireAdmin, wrap((req, res) => {
-  const user = db.users.find((u) => u.id === req.params.id);
+  const user = rowToUser(sqlite.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id));
   if (!user) return res.status(404).json({ error: 'کاربر پیدا نشد.' });
   const { name, role, active, password } = req.body || {};
-  const activeAdmins = db.users.filter((u) => u.role === 'admin' && u.active !== false);
-  const isLastAdmin = user.role === 'admin' && activeAdmins.length <= 1;
+  const activeAdmins = Number(
+    sqlite.prepare("SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin' AND active = 1").get()?.cnt || 0
+  );
+  const isLastAdmin = user.role === 'admin' && user.active && activeAdmins <= 1;
   if (role && role !== 'admin' && isLastAdmin) return res.status(400).json({ error: 'حداقل یک مدیر فعال باید باقی بماند.' });
   if (active === false && isLastAdmin) return res.status(400).json({ error: 'حداقل یک مدیر فعال باید باقی بماند.' });
-  if (typeof name === 'string' && name.trim()) user.name = name.trim().slice(0, 120);
-  if (role === 'admin' || role === 'editor') user.role = role;
-  if (typeof active === 'boolean') {
-    user.active = active;
-    if (!active) db.sessions = db.sessions.filter((s) => s.userId !== user.id);
-  }
+
+  const nextName = typeof name === 'string' && name.trim() ? name.trim().slice(0, 120) : user.name;
+  const nextRole = role === 'admin' || role === 'editor' ? role : user.role;
+  const nextActive = typeof active === 'boolean' ? active : user.active;
+  let nextSalt = user.passwordSalt;
+  let nextHash = user.passwordHash;
   if (typeof password === 'string' && password) {
-    if (password.length < 8) return res.status(400).json({ error: 'رمز عبور باید حداقل ۸ کاراکتر باشد.' });
-    const { salt, hash } = hashPassword(password);
-    user.passwordSalt = salt;
-    user.passwordHash = hash;
-    db.sessions = db.sessions.filter((s) => s.userId !== user.id);
+    if (!isStrongPassword(password)) {
+      return res.status(400).json({ error: 'رمز عبور باید حداقل ۸ کاراکتر و شامل حروف انگلیسی و عدد باشد.' });
+    }
+    const hashed = hashSecret(password);
+    nextSalt = hashed.salt;
+    nextHash = hashed.hash;
+    sqlite.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.id);
   }
-  logActivity(req.user, 'update', 'user', `ویرایش کاربر: ${user.name}`);
-  saveDb();
-  res.json({ item: publicUser(user) });
+  if (!nextActive) {
+    sqlite.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.id);
+  }
+  sqlite
+    .prepare('UPDATE users SET name = ?, role = ?, active = ?, password_salt = ?, password_hash = ? WHERE id = ?')
+    .run(nextName, nextRole, nextActive ? 1 : 0, nextSalt, nextHash, user.id);
+  logActivity(req.user, 'update', 'user', `ویرایش کاربر: ${nextName}`);
+  touchUpdatedAt();
+  const updated = rowToUser(sqlite.prepare('SELECT * FROM users WHERE id = ?').get(user.id));
+  res.json({ item: publicUser(updated) });
 }));
 
 app.delete('/api/users/:id', auth(true), requireAdmin, wrap((req, res) => {
   if (req.params.id === req.user.id) return res.status(400).json({ error: 'نمی‌توانید حساب خودتان را حذف کنید.' });
-  const idx = db.users.findIndex((u) => u.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'کاربر پیدا نشد.' });
-  const [user] = db.users.splice(idx, 1);
-  const activeAdmins = db.users.filter((u) => u.role === 'admin' && u.active !== false);
-  if (user.role === 'admin' && activeAdmins.length === 0) {
-    db.users.splice(idx, 0, user);
+  const user = rowToUser(sqlite.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id));
+  if (!user) return res.status(404).json({ error: 'کاربر پیدا نشد.' });
+  const activeAdmins = Number(
+    sqlite.prepare("SELECT COUNT(*) AS cnt FROM users WHERE role = 'admin' AND active = 1").get()?.cnt || 0
+  );
+  if (user.role === 'admin' && user.active && activeAdmins <= 1) {
     return res.status(400).json({ error: 'حداقل یک مدیر فعال باید باقی بماند.' });
   }
-  db.sessions = db.sessions.filter((s) => s.userId !== user.id);
+  sqlite.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.id);
+  sqlite.prepare('DELETE FROM users WHERE id = ?').run(user.id);
   logActivity(req.user, 'delete', 'user', `حذف کاربر: ${user.name}`);
-  saveDb();
+  touchUpdatedAt();
   res.json({ ok: true });
 }));
 
@@ -583,35 +987,56 @@ app.delete('/api/users/:id', auth(true), requireAdmin, wrap((req, res) => {
 
 app.get('/api/activity', auth(true), wrap((req, res) => {
   const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
-  res.json({ items: db.activity.slice(0, limit) });
+  const rows = sqlite.prepare('SELECT * FROM activity ORDER BY at DESC LIMIT ?').all(limit);
+  res.json({
+    items: rows.map((r) => ({
+      id: r.id,
+      at: r.at,
+      userId: r.user_id,
+      userName: r.user_name,
+      action: r.action,
+      entity: r.entity,
+      summary: r.summary,
+    })),
+  });
 }));
 
 app.get('/api/stats', auth(true), wrap((_req, res) => {
+  const { content, updatedAt } = getContent();
+  const msgTotal = Number(sqlite.prepare('SELECT COUNT(*) AS cnt FROM messages').get()?.cnt || 0);
+  const msgNew = Number(sqlite.prepare("SELECT COUNT(*) AS cnt FROM messages WHERE status = 'new'").get()?.cnt || 0);
+  const msgDemo = Number(sqlite.prepare("SELECT COUNT(*) AS cnt FROM messages WHERE type = 'demo'").get()?.cnt || 0);
+  const msgNews = Number(sqlite.prepare("SELECT COUNT(*) AS cnt FROM messages WHERE type = 'newsletter'").get()?.cnt || 0);
+  const mediaRow = sqlite.prepare('SELECT COUNT(*) AS cnt, COALESCE(SUM(size), 0) AS bytes FROM media').get();
   res.json({
-    messages: {
-      total: db.messages.length,
-      new: db.messages.filter((m) => m.status === 'new').length,
-      demo: db.messages.filter((m) => m.type === 'demo').length,
-      newsletter: db.messages.filter((m) => m.type === 'newsletter').length,
-    },
-    media: db.media.length,
-    users: db.users.length,
-    heroSlides: db.content?.home?.hero?.slides?.length || 0,
-    hardwareModels: db.content?.hardware?.models?.length || 0,
-    reports: db.content?.software?.showcase?.reports?.length || 0,
-    updatedAt: db.meta.updatedAt,
-    storageBytes: db.media.reduce((sum, m) => sum + (m.size || 0), 0),
+    messages: { total: msgTotal, new: msgNew, demo: msgDemo, newsletter: msgNews },
+    media: Number(mediaRow?.cnt || 0),
+    users: userCount(),
+    heroSlides: content?.home?.hero?.slides?.length || 0,
+    hardwareModels: content?.hardware?.models?.length || 0,
+    reports: content?.software?.showcase?.reports?.length || 0,
+    updatedAt,
+    storageBytes: Number(mediaRow?.bytes || 0),
+    dbEngine: 'sqlite',
   });
 }));
 
 app.get('/api/backup', auth(true), requireAdmin, wrap((_req, res) => {
-  res.setHeader('Content-Disposition', `attachment; filename="atifarzam-cms-backup-${new Date().toISOString().slice(0, 10)}.json"`);
+  const { content } = getContent();
+  const media = sqlite.prepare('SELECT * FROM media ORDER BY created_at DESC').all().map(rowToMedia);
+  const messages = sqlite.prepare('SELECT * FROM messages ORDER BY created_at DESC').all().map(rowToMessage);
+  const users = sqlite.prepare('SELECT * FROM users ORDER BY created_at ASC').all().map((r) => publicUser(rowToUser(r)));
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="atifarzam-cms-backup-${new Date().toISOString().slice(0, 10)}.json"`
+  );
   res.json({
     exportedAt: new Date().toISOString(),
-    content: db.content,
-    media: db.media,
-    messages: db.messages,
-    users: db.users.map(publicUser),
+    dbEngine: 'sqlite',
+    content,
+    media,
+    messages,
+    users,
   });
 }));
 
@@ -646,8 +1071,9 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'خطای داخلی سرور.' });
 });
 
-loadDb();
+initDb();
 app.listen(PORT, HOST, () => {
   console.log(`[cms] API server ready on http://${HOST}:${PORT}`);
-  console.log(`[cms] data file: ${DB_FILE}`);
+  console.log(`[cms] SQLite DB: ${DB_FILE}`);
+  console.log(`[cms] Uploads dir: ${UPLOAD_DIR}`);
 });
