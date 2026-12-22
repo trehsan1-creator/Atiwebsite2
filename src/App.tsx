@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useLayoutEffect, useState, useTransition } from 'react';
 import { ArrowLeft, LogIn } from 'lucide-react';
 import {
   CurvedHeroSection,
@@ -79,6 +79,8 @@ export default function App() {
 
   const [modalMode, setModalMode] = useState<ModalMode>(null);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const [isPagePending, startPageTransition] = useTransition();
+  const [scrollRequest, setScrollRequest] = useState<{ anchor?: string; smooth: boolean } | null>(null);
 
   // Prefill parameters when navigating to ContactPage or SoftwarePage
   const [contactModelPrefill, setContactModelPrefill] = useState<string | null>(null);
@@ -104,14 +106,16 @@ export default function App() {
         window.location.search,
         window.location.hash
       );
-      setActivePage(resolved);
-      setSelectedHardwareProductId(
-        resolveHardwareProductFromLocation(
-          window.location.pathname,
-          window.location.search,
-          window.location.hash
-        )
+      const productId = resolveHardwareProductFromLocation(
+        window.location.pathname,
+        window.location.search,
+        window.location.hash
       );
+      startPageTransition(() => {
+        setActivePage(resolved);
+        setSelectedHardwareProductId(productId);
+        setScrollRequest(null);
+      });
     };
 
     const handleScroll = () => {
@@ -124,25 +128,45 @@ export default function App() {
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('scroll', handleScroll);
     };
-  }, []);
+  }, [startPageTransition]);
+
+  useLayoutEffect(() => {
+    if (!scrollRequest) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior = scrollRequest.smooth && !reduceMotion ? 'smooth' : 'instant';
+    const target = scrollRequest.anchor ? document.getElementById(scrollRequest.anchor) : null;
+
+    if (target) {
+      target.scrollIntoView({ behavior });
+    } else {
+      window.scrollTo({ top: 0, behavior });
+    }
+    setIsScrolled(window.scrollY > 440);
+  }, [scrollRequest]);
 
   const handleNavigatePage = (
     page: SitePageId,
     opts?: { model?: string; service?: string; softwareTab?: string; anchor?: string; productId?: string }
   ) => {
-    if (opts?.model !== undefined) {
-      setContactModelPrefill(opts.model);
-    }
-    if (opts?.service !== undefined) {
-      setContactServicePrefill(opts.service);
-    }
-    if (opts?.softwareTab === 'mon' || opts?.softwareTab === 'rep') {
-      setSoftwareTabPrefill(opts.softwareTab);
-    }
-
     const nextProductId = page === 'hardware' && opts?.productId ? opts.productId : null;
-    setSelectedHardwareProductId(nextProductId);
-    setActivePage(page);
+    startPageTransition(() => {
+      if (opts?.model !== undefined) {
+        setContactModelPrefill(opts.model);
+      }
+      if (opts?.service !== undefined) {
+        setContactServicePrefill(opts.service);
+      }
+      if (opts?.softwareTab === 'mon' || opts?.softwareTab === 'rep') {
+        setSoftwareTabPrefill(opts.softwareTab);
+      }
+      setSelectedHardwareProductId(nextProductId);
+      setActivePage(page);
+      setScrollRequest({
+        anchor: opts?.anchor,
+        smooth: page === activePage && nextProductId === selectedHardwareProductId,
+      });
+    });
 
     if (typeof window !== 'undefined') {
       const targetPath =
@@ -155,17 +179,6 @@ export default function App() {
         // Fallback if pushState is restricted in sandboxed iframe
       }
     }
-
-    setTimeout(() => {
-      if (opts?.anchor) {
-        const el = document.getElementById(opts.anchor);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-          return;
-        }
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 30);
   };
 
 
@@ -263,38 +276,48 @@ export default function App() {
       )}
 
       {/* Main Website Content Area */}
-      <main className="relative z-10 flex-1 overflow-x-hidden">
-        <div>
-          {/* PAGE 1: خانه (index.html) */}
-          {activePage === 'home' && (
-            <>
-              {/* 1. Signature 3D Curved Hero Container with Top-Right Inverted Cutout Notch */}
-              <CurvedHeroSection
-                heroCurveConfig={PRODUCTION_HERO_CURVE}
-                showCadOverlay={false}
-                activePage="home"
-                onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
-                onOpenModal={(mode) => setModalMode(mode)}
-              />
+      <main className="relative z-10 flex-1 overflow-x-hidden" aria-busy={isPagePending}>
+        <Suspense
+          fallback={
+            <div role="status" className="grid min-h-screen place-items-center text-sm font-bold text-slate-600">
+              در حال بارگذاری صفحه…
+            </div>
+          }
+        >
+          <div
+            key={activePage === 'hardware' ? `hardware/${selectedHardwareProductId ?? ''}` : activePage}
+            data-site-page={activePage}
+            className="site-page-enter"
+          >
+            {/* PAGE 1: خانه (index.html) */}
+            {activePage === 'home' && (
+              <>
+                {/* 1. Signature 3D Curved Hero Container with Top-Right Inverted Cutout Notch */}
+                <CurvedHeroSection
+                  heroCurveConfig={PRODUCTION_HERO_CURVE}
+                  showCadOverlay={false}
+                  activePage="home"
+                  onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
+                  onOpenModal={(mode) => setModalMode(mode)}
+                />
 
-              {/* 2. Signature 5-Item Feature Bar + 3-Column "همه چیز تحت کنترل شماست" with Laptop/Phone Mockups */}
-              <div id="capabilities-section">
-                <ControlSectionMockups onOpenModal={(mode) => setModalMode(mode)} />
-              </div>
+                {/* 2. Signature 5-Item Feature Bar + 3-Column "همه چیز تحت کنترل شماست" with Laptop/Phone Mockups */}
+                <div id="capabilities-section">
+                  <ControlSectionMockups onOpenModal={(mode) => setModalMode(mode)} />
+                </div>
 
-              {/* 3. Exact Reference Home Page Sections (index.html: 01 Three Pillars, 02 MyFarzam 4-Step Showcase, 03 Roles & Target Industries, #contact CTA) */}
-              <HomePageContent
-                showCadOverlay={false}
-                onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
-              />
+                {/* 3. Exact Reference Home Page Sections (index.html: 01 Three Pillars, 02 MyFarzam 4-Step Showcase, 03 Roles & Target Industries, #contact CTA) */}
+                <HomePageContent
+                  showCadOverlay={false}
+                  onNavigatePage={(page, opts) => handleNavigatePage(page, opts)}
+                />
 
-              {/* 4. Clients & Partners Showcase (shared with Company page) */}
-              <ClientsShowcaseSection />
-            </>
-          )}
+                {/* 4. Clients & Partners Showcase (shared with Company page) */}
+                <ClientsShowcaseSection />
+              </>
+            )}
 
-          {/* PAGE 2: سخت‌افزار (hardware.html) یا صفحه اختصاصی هر محصول */}
-          <Suspense fallback={<div className="min-h-[60vh]" aria-hidden="true" />}>
+            {/* PAGE 2: سخت‌افزار (hardware.html) یا صفحه اختصاصی هر محصول */}
             {activePage === 'hardware' &&
               (selectedHardwareProductId && selectedHardwareProductId in HARDWARE_PRODUCTS ? (
                 <ProductDetailPage
@@ -346,32 +369,30 @@ export default function App() {
                 initialService={contactServicePrefill}
               />
             )}
-          </Suspense>
-
-
-
-          {/* Shared Stepped S-Curve Footer across all pages */}
-          <div id="stats-section">
-            <StatsAndSteppedFooter
-              footerCurveConfig={PRODUCTION_FOOTER_CURVE}
-              showCadOverlay={false}
-              showStatsBanner={activePage === 'home'}
-              onOpenContactModal={() => handleNavigatePage('contact')}
-              onNavClick={(sectionId) => {
-                if (
-                  sectionId === 'home' ||
-                  sectionId === 'hardware' ||
-                  sectionId === 'software' ||
-                  sectionId === 'company' ||
-                  sectionId === 'contact'
-                ) {
-                  handleNavigatePage(sectionId);
-                } else {
-                  handleNavigatePage('home');
-                }
-              }}
-            />
           </div>
+        </Suspense>
+
+        {/* Shared Stepped S-Curve Footer across all pages */}
+        <div id="stats-section">
+          <StatsAndSteppedFooter
+            footerCurveConfig={PRODUCTION_FOOTER_CURVE}
+            showCadOverlay={false}
+            showStatsBanner={activePage === 'home'}
+            onOpenContactModal={() => handleNavigatePage('contact')}
+            onNavClick={(sectionId) => {
+              if (
+                sectionId === 'home' ||
+                sectionId === 'hardware' ||
+                sectionId === 'software' ||
+                sectionId === 'company' ||
+                sectionId === 'contact'
+              ) {
+                handleNavigatePage(sectionId);
+              } else {
+                handleNavigatePage('home');
+              }
+            }}
+          />
         </div>
       </main>
 

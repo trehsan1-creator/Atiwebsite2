@@ -116,6 +116,17 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .site-page-enter {
+    animation: site-page-enter 180ms ease-out;
+  }
+}
+
+@keyframes site-page-enter {
+  from { opacity: 0.9; }
+  to { opacity: 1; }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
