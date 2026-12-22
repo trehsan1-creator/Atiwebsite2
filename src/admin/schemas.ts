@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-export type FieldType = 'text' | 'textarea' | 'icon' | 'image' | 'select' | 'tags' | 'kpis' | 'specs' | 'toggle';
+export type FieldType = 'text' | 'textarea' | 'icon' | 'image' | 'image-transform' | 'select' | 'tags' | 'kpis' | 'specs' | 'toggle';
 
 export interface FieldDef {
   key: string;
@@ -70,6 +70,12 @@ export const CONTENT_GROUPS: GroupDef[] = [
           { key: 'titleLine2', label: 'ادامهٔ خط دوم', type: 'text' },
           { key: 'image', label: 'تصویر اسلاید', type: 'image' },
           { key: 'imageAlt', label: 'متن جایگزین تصویر (alt)', type: 'text' },
+          {
+            key: '__imageTransform',
+            label: 'تنظیمات نمایش تصویر (سایز، زاویه، موقعیت و پیش‌نمایش زنده)',
+            type: 'image-transform',
+            hint: 'تغییرات را به‌صورت زنده روی پیش‌نمایش ببینید و در پایان دکمهٔ ذخیره را بزنید.',
+          },
           { key: 'description', label: 'توضیح اسلاید', type: 'textarea' },
         ],
       },
@@ -150,6 +156,29 @@ export const CONTENT_GROUPS: GroupDef[] = [
           { key: 'value', label: 'عدد / مقدار', type: 'text' },
           { key: 'label1', label: 'خط اول برچسب', type: 'text' },
           { key: 'label2', label: 'خط دوم برچسب', type: 'text' },
+        ],
+      },
+      {
+        path: 'clients',
+        label: 'عنوان بخش مشتریان و سازمان‌های همکار',
+        description: 'این بخش مشترک بین صفحهٔ اصلی و صفحهٔ شرکت است؛ با ذخیره کردن، در هر دو صفحه به‌روزرسانی می‌شود.',
+        kind: 'fields',
+        fields: [
+          { key: 'kicker', label: 'برچسب بالای تیتر', type: 'text' },
+          { key: 'title', label: 'تیتر بخش', type: 'text' },
+        ],
+      },
+      {
+        path: 'clients.items',
+        label: 'لیست مشتریان و همراهان آتی‌فرزام',
+        description: 'تغییرات این لیست همزمان در صفحهٔ اصلی (Landing) و صفحهٔ شرکت (/company) نمایش داده می‌شود.',
+        kind: 'list',
+        itemTitleKey: 'name',
+        itemSubtitleKey: 'logoSrc',
+        addLabel: 'افزودن مشتری / همکار',
+        fields: [
+          { key: 'name', label: 'نام سازمان / شرکت', type: 'text' },
+          { key: 'logoSrc', label: 'لوگوی سازمان (SVG / PNG / WebP)', type: 'image' },
         ],
       },
     ],
@@ -312,6 +341,29 @@ export const CONTENT_GROUPS: GroupDef[] = [
         fields: [
           { key: 'q', label: 'پرسش', type: 'text' },
           { key: 'a', label: 'پاسخ', type: 'textarea' },
+        ],
+      },
+      {
+        path: 'clients',
+        label: 'عنوان بخش مشتریان و سازمان‌های همکار',
+        description: 'این بخش مشترک بین صفحهٔ شرکت و صفحهٔ اصلی است؛ با ذخیره کردن، در هر دو صفحه به‌روزرسانی می‌شود.',
+        kind: 'fields',
+        fields: [
+          { key: 'kicker', label: 'برچسب بالای تیتر', type: 'text' },
+          { key: 'title', label: 'تیتر بخش', type: 'text' },
+        ],
+      },
+      {
+        path: 'clients.items',
+        label: 'لیست مشتریان و همراهان آتی‌فرزام',
+        description: 'تغییرات این لیست همزمان در صفحهٔ شرکت (/company) و صفحهٔ اصلی (Landing) نمایش داده می‌شود.',
+        kind: 'list',
+        itemTitleKey: 'name',
+        itemSubtitleKey: 'logoSrc',
+        addLabel: 'افزودن مشتری / همکار',
+        fields: [
+          { key: 'name', label: 'نام سازمان / شرکت', type: 'text' },
+          { key: 'logoSrc', label: 'لوگوی سازمان (SVG / PNG / WebP)', type: 'image' },
         ],
       },
     ],

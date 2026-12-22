@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
 import { IsometricHeroDashboard } from './IsometricHeroDashboard';
 import { generateHeroNotchPath, HeroNotchParams } from '../utils/curveGeometry';
+import { useSiteContent } from '../lib/content';
 
 export type SitePageId = 'home' | 'hardware' | 'software' | 'company' | 'contact';
 
@@ -103,6 +104,10 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
   onNavigatePage,
   onOpenModal,
 }) => {
+  const siteContent = useSiteContent();
+  const cmsSlides = siteContent?.home?.hero?.slides;
+  const heroSlides = Array.isArray(cmsSlides) && cmsSlides.length > 0 ? cmsSlides : HERO_SLIDES;
+
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>({
     width: 1340,
@@ -110,20 +115,28 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
   });
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
+  // Keep active index within bounds if slides are added/removed in CMS
+  useEffect(() => {
+    if (activeSlideIndex >= heroSlides.length) {
+      setActiveSlideIndex(0);
+    }
+  }, [activeSlideIndex, heroSlides.length]);
+
   // Auto-advance slides every SLIDE_DURATION_MS (resets after manual navigation)
   useEffect(() => {
+    if (heroSlides.length <= 1) return;
     const timer = setTimeout(() => {
-      setActiveSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+      setActiveSlideIndex((prev) => (prev + 1) % heroSlides.length);
     }, SLIDE_DURATION_MS);
     return () => clearTimeout(timer);
-  }, [activeSlideIndex]);
+  }, [activeSlideIndex, heroSlides.length]);
 
   const handlePrevSlide = () => {
-    setActiveSlideIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+    setActiveSlideIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
   };
 
   const handleNextSlide = () => {
-    setActiveSlideIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    setActiveSlideIndex((prev) => (prev + 1) % heroSlides.length);
   };
 
   useEffect(() => {
@@ -166,7 +179,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
     notchRadius: effectiveNotchRadius,
   });
 
-  const currentSlide = HERO_SLIDES[activeSlideIndex] || HERO_SLIDES[0];
+  const currentSlide = heroSlides[activeSlideIndex] || heroSlides[0];
 
   const xNotchStart = dimensions.width - effectiveNotchWidth;
 
@@ -455,7 +468,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
               role="tablist"
               aria-label="اسلایدهای معرفی"
             >
-              {HERO_SLIDES.map((slide, idx) => {
+              {heroSlides.map((slide, idx) => {
                 const isCurrent = idx === activeSlideIndex;
                 return (
                   <button
@@ -529,6 +542,11 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
               imageAlt={currentSlide.imageAlt}
               imageRotate={'imageRotate' in currentSlide && typeof currentSlide.imageRotate === 'number' ? currentSlide.imageRotate : 0}
               imageScale={'imageScale' in currentSlide && typeof currentSlide.imageScale === 'number' ? currentSlide.imageScale : 1}
+              imageOffsetX={'imageOffsetX' in currentSlide && typeof currentSlide.imageOffsetX === 'number' ? currentSlide.imageOffsetX : 0}
+              imageOffsetY={'imageOffsetY' in currentSlide && typeof currentSlide.imageOffsetY === 'number' ? currentSlide.imageOffsetY : 0}
+              imageOpacity={'imageOpacity' in currentSlide && typeof currentSlide.imageOpacity === 'number' ? currentSlide.imageOpacity : 1}
+              imageFlipX={'imageFlipX' in currentSlide ? Boolean(currentSlide.imageFlipX) : false}
+              imageFit={'imageFit' in currentSlide && currentSlide.imageFit === 'cover' ? 'cover' : 'contain'}
             />
 
             {/* Mobile Slider Controls (< sm): Prev / Dots / Next */}
@@ -550,7 +568,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                 role="tablist"
                 aria-label="اسلایدهای معرفی"
               >
-                {HERO_SLIDES.map((slide, idx) => {
+                {heroSlides.map((slide, idx) => {
                   const isCurrent = idx === activeSlideIndex;
                   return (
                     <button

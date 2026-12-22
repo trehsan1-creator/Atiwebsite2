@@ -15,6 +15,7 @@ import {
   Layers,
   PhoneCall,
   ChevronDown,
+  Info,
 } from 'lucide-react';
 import { SitePageId } from './CurvedHeroSection';
 import { HeroNotchParams } from '../utils/curveGeometry';
@@ -1409,22 +1410,58 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         </section>
 
         <section id="product-specs" aria-labelledby="product-specs-title" className="scroll-mt-24">
-          <div className="mb-4 sm:mb-5">
-            <h2 id="product-specs-title" className="text-xl font-black text-[#102333] sm:text-2xl">مشخصات فنی</h2>
-            <p className="mt-1 text-sm font-semibold text-[#526574]"><bdi dir="ltr">{product.seriesCode}</bdi></p>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#F26422]/10 px-3 py-1 text-xs font-extrabold text-[#D95114] mb-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F26422]" aria-hidden="true" />
+                <span>جدول مشخصات فنی</span>
+              </div>
+              <h2 id="product-specs-title" className="text-xl font-black text-[#102333] sm:text-2xl">
+                مشخصات فنی
+              </h2>
+            </div>
+            <div className="flex items-center gap-2">
+              <bdi dir="ltr" className="inline-flex items-center rounded-xl border border-[#DDE5ED] bg-white px-3.5 py-1.5 text-xs sm:text-sm font-extrabold text-[#102333] shadow-sm">
+                {product.seriesCode}
+              </bdi>
+              <span className="inline-flex items-center rounded-xl bg-[#102333]/5 px-3 py-1.5 text-xs font-bold text-[#526574] tabular-nums">
+                {specSections.length.toLocaleString('fa-IR')} بخش
+              </span>
+            </div>
           </div>
-          <div className="grid items-start gap-4 lg:grid-cols-2">
+
+          {/* Balanced 2-column masonry so cards pack cleanly with zero awkward vertical gaps */}
+          <div className="columns-1 lg:columns-2 gap-4 sm:gap-5 space-y-4 sm:space-y-5">
             {specSections.map((section) => (
-              <div key={section.title} className="overflow-hidden rounded-[20px] border border-[#DDE5ED] bg-white/95 shadow-sm">
-                <h3 className="border-b border-[#DDE5ED] bg-[#102333] px-4 py-3 text-sm font-extrabold text-white sm:px-5">
-                  {section.title}
-                </h3>
-                <table aria-label={section.title} className="w-full table-fixed border-collapse text-right text-xs leading-6 sm:text-sm">
+              <div
+                key={section.title}
+                className="break-inside-avoid overflow-hidden rounded-[22px] border border-[#DDE5ED] bg-white/95 shadow-[0_8px_24px_rgba(16,35,51,0.05)]"
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-[#DDE5ED] bg-gradient-to-l from-[#142C3F] to-[#0D1E2C] px-4 py-3.5 sm:px-5">
+                  <h3 className="flex items-center gap-2.5 text-sm font-extrabold text-white">
+                    <span className="h-4 w-1 rounded-full bg-[#F26422] shrink-0" aria-hidden="true" />
+                    <span>{section.title}</span>
+                  </h3>
+                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10.5px] font-bold text-slate-200 tabular-nums shrink-0">
+                    {section.rows.length.toLocaleString('fa-IR')} مورد
+                  </span>
+                </div>
+                <table aria-label={section.title} className="w-full table-fixed border-collapse text-right text-xs leading-6 sm:text-[13.5px]">
                   <tbody>
                     {section.rows.map(({ label, value }, i) => (
-                      <tr key={i} className="border-b border-[#E6ECF1] last:border-0 even:bg-[#F6F8FB]">
-                        <th scope="row" className="w-[36%] break-words px-3 py-2.5 align-top font-bold text-[#102333] sm:px-5">{renderBiDiSafeText(label)}</th>
-                        <td className="break-words px-3 py-2.5 text-[#526574] sm:px-5">{renderBiDiSafeText(value)}</td>
+                      <tr
+                        key={i}
+                        className="border-b border-[#E8EDF2] last:border-0 even:bg-[#F7F9FC] transition-colors hover:bg-[#F26422]/[0.03]"
+                      >
+                        <th
+                          scope="row"
+                          className="w-[38%] break-words border-l border-[#E8EDF2]/80 px-3.5 py-2.5 align-top font-bold text-[#102333] sm:px-5 sm:py-3"
+                        >
+                          {renderBiDiSafeText(label)}
+                        </th>
+                        <td className="break-words px-3.5 py-2.5 align-top font-medium text-[#334756] tabular-nums sm:px-5 sm:py-3">
+                          {renderBiDiSafeText(value)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -1432,31 +1469,102 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               </div>
             ))}
           </div>
+
           {product.wiringTable && (
-            <div className="mt-4 overflow-hidden rounded-[20px] border border-[#DDE5ED] bg-white/95 shadow-sm">
-              <h3 id="product-wiring-title" className="bg-[#102333] px-4 py-3 text-sm font-extrabold text-white sm:px-5">{product.wiringTable.title}</h3>
+            <div className="mt-5 overflow-hidden rounded-[22px] border border-[#DDE5ED] bg-white/95 shadow-[0_8px_24px_rgba(16,35,51,0.05)]">
+              <div className="flex items-center justify-between gap-2 bg-gradient-to-l from-[#142C3F] to-[#0D1E2C] px-4 py-3.5 sm:px-5">
+                <h3 id="product-wiring-title" className="flex items-center gap-2.5 text-sm font-extrabold text-white">
+                  <span className="h-4 w-1 rounded-full bg-[#F26422] shrink-0" aria-hidden="true" />
+                  <span>{product.wiringTable.title}</span>
+                </h3>
+                <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10.5px] font-bold text-slate-200 tabular-nums shrink-0">
+                  {product.wiringTable.rows.length.toLocaleString('fa-IR')} رشته
+                </span>
+              </div>
               <div className="overflow-x-auto">
-                <table aria-labelledby="product-wiring-title" className="w-full min-w-[380px] border-collapse text-right text-xs leading-6 sm:text-sm">
+                <table aria-labelledby="product-wiring-title" className="w-full min-w-[420px] border-collapse text-right text-xs leading-6 sm:text-[13.5px]">
                   <thead>
                     <tr className="border-b border-[#DDE5ED] bg-[#EFF3F7]">
-                      {product.wiringTable.headers.map((header, i) => <th key={i} scope="col" className="px-4 py-2.5 font-black text-[#102333]">{header}</th>)}
+                      {product.wiringTable.headers.map((header, i) => (
+                        <th
+                          key={i}
+                          scope="col"
+                          className={`px-4 py-2.5 font-black text-[#102333] ${i === 0 ? 'w-16 text-center' : ''}`}
+                        >
+                          {header}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {product.wiringTable.rows.map((row, i) => (
-                      <tr key={i} className="border-b border-[#E6ECF1] last:border-0 even:bg-[#F6F8FB]">
-                        {row.map((cell, j) => <td key={j} className="px-4 py-2.5 text-[#526574]">{renderBiDiSafeText(cell)}</td>)}
-                      </tr>
-                    ))}
+                    {product.wiringTable.rows.map((row, i) => {
+                      const WIRE_COLOR_MAP: Record<string, string> = {
+                        'قرمز': '#DC2626',
+                        'مشکی': '#111827',
+                        'زرد': '#EAB308',
+                        'زرد پررنگ': '#EAB308',
+                        'زرد کمرنگ': '#FEF08A',
+                        'سفید': '#FFFFFF',
+                        'سبز': '#16A34A',
+                        'سبز تیره': '#15803D',
+                        'سبز روشن': '#4ADE80',
+                        'آبی': '#2563EB',
+                        'آبی تیره': '#1D4ED8',
+                        'آبی روشن': '#60A5FA',
+                        'خاکستری': '#6B7280',
+                        'قهوه‌ای': '#92400E',
+                        'بنفش': '#9333EA',
+                        'صورتی': '#EC4899',
+                        'نارنجی': '#F97316',
+                        'فیروزه‌ای': '#06B6D4',
+                      };
+                      return (
+                        <tr key={i} className="border-b border-[#E8EDF2] last:border-0 even:bg-[#F7F9FC] transition-colors hover:bg-[#F26422]/[0.03]">
+                          {row.map((cell, j) => {
+                            const swatch = WIRE_COLOR_MAP[cell.trim()];
+                            return (
+                              <td
+                                key={j}
+                                className={`px-4 py-2.5 text-[#334756] tabular-nums ${
+                                  j === 0 ? 'text-center font-bold text-[#102333]' : 'font-medium'
+                                }`}
+                              >
+                                {swatch ? (
+                                  <span className="inline-flex items-center gap-2">
+                                    <span
+                                      aria-hidden="true"
+                                      className="h-3.5 w-3.5 rounded-full border border-slate-400/50 shadow-inner shrink-0"
+                                      style={{ backgroundColor: swatch }}
+                                    />
+                                    <span>{renderBiDiSafeText(cell)}</span>
+                                  </span>
+                                ) : (
+                                  renderBiDiSafeText(cell)
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             </div>
           )}
+
           {!!product.footnotes?.length && (
-            <ul className="mt-4 list-disc space-y-1 ps-5 text-xs leading-6 text-[#526574]">
-              {product.footnotes.map((note) => <li key={note}>{note}</li>)}
-            </ul>
+            <div className="mt-5 rounded-2xl border border-[#DDE5ED] bg-[#F7F9FC] p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[#102333] mb-2">
+                <Info className="w-4 h-4 text-[#D95114] shrink-0" />
+                <span>نکات و منابع فنی</span>
+              </div>
+              <ul className="list-disc space-y-1.5 ps-5 text-xs leading-6 text-[#526574]">
+                {product.footnotes.map((note) => (
+                  <li key={note}>{renderBiDiSafeText(note)}</li>
+                ))}
+              </ul>
+            </div>
           )}
         </section>
 

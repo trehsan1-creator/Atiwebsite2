@@ -53,6 +53,13 @@
           "titleLine2": "",
           "image": "/assets/aistudio/hero_glass_isometric_dashboard.webp",
           "imageAlt": "داشبورد سه‌بعدی شیشه‌ای مدیریت هوشمند ناوگان و ردیابی GPS آتی‌فرزام",
+          "imageScale": 0.66,
+          "imageRotate": 0,
+          "imageOffsetX": 0,
+          "imageOffsetY": 0,
+          "imageOpacity": 1,
+          "imageFlipX": false,
+          "imageFit": "contain",
           "description": "زنجیرهٔ کامل تله‌متری ناوگان سازمانی و خودروهای شخصی؛ از تأمین ردیاب‌های صنعتی و داشبورد زنده تا ۹ گزارش تحلیلی با خروجی Excel و توسعهٔ نرم‌افزار اختصاصی متناسب با فرآیندهای سازمان شما."
         },
         {
@@ -64,6 +71,13 @@
           "titleLine2": "مدیریتی",
           "image": "/assets/aistudio/hero_slide_reports_3d.webp",
           "imageAlt": "نمای سه‌بعدی ۹ گزارش تحلیلی آماده و داشبورد مدیریتی MyFarzam",
+          "imageScale": 0.78,
+          "imageRotate": 0,
+          "imageOffsetX": 0,
+          "imageOffsetY": 0,
+          "imageOpacity": 1,
+          "imageFlipX": false,
+          "imageFit": "contain",
           "description": "گزارش‌های پیمایش، رویداد، روزانه، عملکرد چنددستگاهی، توقف، سفر، محدوده، نقشه حرارتی و دما با خروجی استاندارد Excel و اتصال دوطرفه API به ERP."
         },
         {
@@ -75,8 +89,13 @@
           "titleLine2": "داخلی و خارجی",
           "image": "/assets/aistudio/hero_slide_hardware_3d.webp",
           "imageAlt": "تجهیزات و سخت‌افزارهای تخصصی ردیابی ناوگان آتی‌فرزام",
-          "imageRotate": -6,
+          "imageRotate": 0,
           "imageScale": 0.9,
+          "imageOffsetX": 0,
+          "imageOffsetY": 0,
+          "imageOpacity": 1,
+          "imageFlipX": false,
+          "imageFit": "contain",
           "description": "تأمین مدل‌های متنوع ردیاب GPS برای ناوگان سبک، سنگین و زنجیره سرد با ورودی‌های سوئیچ (ACC)، سنسور دما، سنسور سوخت و تله‌متری ولتاژ نقطه."
         },
         {
@@ -89,6 +108,12 @@
           "image": "/assets/aistudio/hero_slide_security_3d.webp",
           "imageAlt": "سامانه امنیت هوشمند و هشدارهای لحظه‌ای ناوگان",
           "imageScale": 0.68,
+          "imageRotate": 0,
+          "imageOffsetX": 0,
+          "imageOffsetY": 0,
+          "imageOpacity": 1,
+          "imageFlipX": false,
+          "imageFit": "contain",
           "description": "تشخیص فوری سرقت، بازشدن غیرمجاز درب، قطع برق، افت ولتاژ باطری و عبور از محدوده مجاز جغرافیایی با اعلان آنی."
         },
         {
@@ -101,6 +126,12 @@
           "image": "/assets/aistudio/hero_slide_tracking_3d.webp",
           "imageAlt": "ردیابی دقیق و موقعیت‌یابی پیوسته ناوگان",
           "imageScale": 0.68,
+          "imageRotate": 0,
+          "imageOffsetX": 0,
+          "imageOffsetY": 0,
+          "imageOpacity": 1,
+          "imageFlipX": false,
+          "imageFit": "contain",
           "description": "پایداری کامل ارتباط در جاده‌های کشور با دقت موقعیت‌یابی زیر ۲.۵ متر و ثبت بدون وقفهٔ داده‌ها در حافظه داخلی حتی در نقاط کور."
         }
       ]
@@ -796,6 +827,47 @@
       "تست گزارش پیمایش با «حذف اختلال GPS» و خروجی مستقیم Excel",
       "بررسی گزارش مقایسه‌ای دما/سوخت چند دستگاه روی یک نمودار",
       "پیشنهاد فنی مدل سخت‌افزار متناسب با نوع خودروهای سازمان شما"
+    ]
+  },
+  "clients": {
+    "kicker": "مشتریان و سازمان‌های همکار",
+    "title": "همراهان آتی‌فرزام",
+    "items": [
+      {
+        "id": "sherkat-gaz",
+        "name": "شرکت گاز",
+        "logoSrc": "/assets/partners/sherkat-gaz.svg"
+      },
+      {
+        "id": "rahdari",
+        "name": "راهداری",
+        "logoSrc": "/assets/partners/rahdari.svg"
+      },
+      {
+        "id": "seda-sima",
+        "name": "صدا و سیما",
+        "logoSrc": "/assets/partners/seda-sima.svg"
+      },
+      {
+        "id": "abfa-ostan",
+        "name": "آب و فاضلاب استان",
+        "logoSrc": "/assets/partners/abfa-ostan.svg"
+      },
+      {
+        "id": "ab-mantaqei",
+        "name": "آب منطقه‌ای",
+        "logoSrc": "/assets/partners/ab-mantaqei.svg"
+      },
+      {
+        "id": "chasb-samed",
+        "name": "چسب سامد مشهد",
+        "logoSrc": "/assets/partners/chasb-samed.svg"
+      },
+      {
+        "id": "mofid-darou",
+        "name": "مفید دارو",
+        "logoSrc": "/assets/partners/mofid-darou.svg"
+      }
     ]
   }
 }

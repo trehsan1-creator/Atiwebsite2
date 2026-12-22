@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import defaultContent from '../../shared/default-content.json';
 
-type SiteContent = typeof defaultContent;
+export type SiteContent = typeof defaultContent;
 
 /** Deep merge stored content over the defaults: objects merge, arrays/primitives replace. */
 function deepMerge<T = unknown>(base: unknown, override: unknown): T {
@@ -23,4 +24,54 @@ function deepMerge<T = unknown>(base: unknown, override: unknown): T {
 
 export function mergeContent(stored: unknown): SiteContent {
   return deepMerge<SiteContent>(defaultContent, stored || {});
+}
+
+let cachedContent: SiteContent | null = null;
+let inflightPromise: Promise<SiteContent> | null = null;
+const listeners = new Set<(c: SiteContent) => void>();
+
+export function setSiteContentCache(next: unknown) {
+  cachedContent = mergeContent(next);
+  listeners.forEach((cb) => cb(cachedContent!));
+}
+
+function fetchSiteContentOnce(): Promise<SiteContent> {
+  if (cachedContent) return Promise.resolve(cachedContent);
+  if (inflightPromise) return inflightPromise;
+  inflightPromise = fetch('/api/content', { headers: { Accept: 'application/json' } })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      const merged = mergeContent(data?.content);
+      cachedContent = merged;
+      listeners.forEach((cb) => cb(merged));
+      return merged;
+    })
+    .catch(() => {
+      cachedContent = mergeContent(null);
+      return cachedContent;
+    })
+    .finally(() => {
+      inflightPromise = null;
+    });
+  return inflightPromise;
+}
+
+/** Shared hook that starts with bundled defaults and hydrates once from /api/content. */
+export function useSiteContent(): SiteContent {
+  const [content, setContent] = useState<SiteContent>(() => cachedContent || mergeContent(null));
+
+  useEffect(() => {
+    const onUpdate = (next: SiteContent) => setContent(next);
+    listeners.add(onUpdate);
+    if (!cachedContent) {
+      void fetchSiteContentOnce();
+    } else {
+      setContent(cachedContent);
+    }
+    return () => {
+      listeners.delete(onUpdate);
+    };
+  }, []);
+
+  return content;
 }

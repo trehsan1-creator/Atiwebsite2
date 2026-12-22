@@ -12,12 +12,15 @@ import {
   Upload,
   ChevronDown,
   X,
+  FlipHorizontal2,
+  Crosshair,
 } from 'lucide-react';
 import type { FieldDef, GroupDef, SectionDef } from './schemas';
 import { Button, Field, inputCls, useToast, ConfirmDialog, Badge, getPath, setPath, clone, Toggle } from './ui';
 import { api } from './api';
 import { MediaPicker, uploadMediaFile } from './MediaPicker';
 import { CONTENT_ICON_NAMES, CONTENT_ICONS } from '../lib/icons';
+import { setSiteContentCache } from '../lib/content';
 import { HARDWARE_PRODUCTS, type ProductGalleryEntry, type ProductGalleryImage } from '../lib/products';
 
 type PickImage = (cb: (url: string) => void) => void;
@@ -251,12 +254,172 @@ const SpecsField: React.FC<{ value: any[]; onChange: (v: any[]) => void }> = ({ 
   );
 };
 
+const ImageTransformEditor: React.FC<{
+  item: any;
+  onPatchItem: (patch: Record<string, any>) => void;
+}> = ({ item, onPatchItem }) => {
+  const [showGrid, setShowGrid] = useState(true);
+  const src = item?.image || '';
+  const scale = typeof item?.imageScale === 'number' && Number.isFinite(item.imageScale) ? item.imageScale : 0.78;
+  const rotate = typeof item?.imageRotate === 'number' && Number.isFinite(item.imageRotate) ? item.imageRotate : 0;
+  const offsetX = typeof item?.imageOffsetX === 'number' && Number.isFinite(item.imageOffsetX) ? item.imageOffsetX : 0;
+  const offsetY = typeof item?.imageOffsetY === 'number' && Number.isFinite(item.imageOffsetY) ? item.imageOffsetY : 0;
+  const opacity = typeof item?.imageOpacity === 'number' && Number.isFinite(item.imageOpacity) ? item.imageOpacity : 1;
+  const flipX = Boolean(item?.imageFlipX);
+  const fit: 'contain' | 'cover' = item?.imageFit === 'cover' ? 'cover' : 'contain';
+
+  const resetTransform = () =>
+    onPatchItem({
+      imageScale: 0.78,
+      imageRotate: 0,
+      imageOffsetX: 0,
+      imageOffsetY: 0,
+      imageOpacity: 1,
+      imageFlipX: false,
+      imageFit: 'contain',
+    });
+
+  return (
+    <div className="rounded-xl border border-[#0E1F2A]/12 bg-[#F7F9FB] p-3.5 sm:p-4 space-y-4">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
+        {/* Live Hero Stage Preview */}
+        <div className="xl:col-span-6">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11.5px] font-medium text-[#526574]">پیش‌نمایش زنده در صحنه هیرو</span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowGrid((g) => !g)}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
+                  showGrid
+                    ? 'bg-[#102333] text-white border-[#102333]'
+                    : 'bg-white text-[#526574] border-[#0E1F2A]/15 hover:bg-[#EFF3F7]'
+                }`}
+              >
+                <Crosshair className="w-3 h-3" />
+                شبکه راهنما
+              </button>
+              <button
+                type="button"
+                onClick={resetTransform}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-white text-[#526574] border border-[#0E1F2A]/15 hover:text-[#B42318] hover:border-[#B42318]/30 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                بازنشانی
+              </button>
+            </div>
+          </div>
+
+          <div
+            className="relative w-full h-[220px] sm:h-[260px] rounded-2xl overflow-hidden flex items-center justify-center border border-white/15 shadow-[inset_0_4px_18px_rgba(0,0,0,0.45)]"
+            style={{
+              background: 'linear-gradient(135deg, #1E3F52 0%, #102333 48%, #08131C 100%)',
+            }}
+          >
+            {showGrid && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none opacity-35"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px)',
+                  backgroundSize: '28px 28px',
+                }}
+              >
+                <div className="absolute inset-y-0 left-1/2 w-px bg-[#F26422]/70" />
+                <div className="absolute inset-x-0 top-1/2 h-px bg-[#F26422]/70" />
+              </div>
+            )}
+
+            {src ? (
+              <img
+                src={src}
+                alt={item?.imageAlt || 'پیش‌نمایش تصویر اسلاید'}
+                className={`relative z-10 max-w-[90%] max-h-[90%] pointer-events-none select-none transition-transform duration-100 drop-shadow-[0_18px_36px_rgba(4,10,16,0.8)] ${
+                  fit === 'cover' ? 'w-full h-full object-cover rounded-xl' : 'object-contain'
+                }`}
+                style={{
+                  opacity,
+                  transform: `translate(${offsetX * 0.6}px, ${offsetY * 0.6}px) scale(${flipX ? -scale : scale}, ${scale}) rotate(${rotate}deg)`,
+                }}
+              />
+            ) : (
+              <span className="text-xs text-slate-300">ابتدا یک تصویر برای اسلاید انتخاب کنید</span>
+            )}
+          </div>
+        </div>
+
+        {/* Precision Sliders */}
+        <div className="xl:col-span-6 space-y-3" dir="rtl">
+          {[
+            { key: 'imageScale', label: 'سایز (مقیاس)', val: scale, min: 0.3, max: 1.8, step: 0.02, unit: '×', display: scale.toFixed(2) },
+            { key: 'imageRotate', label: 'زاویه چرخش', val: rotate, min: -180, max: 180, step: 1, unit: '°', display: `${rotate}` },
+            { key: 'imageOffsetX', label: 'جابه‌جایی افقی (X)', val: offsetX, min: -160, max: 160, step: 1, unit: 'px', display: `${offsetX}` },
+            { key: 'imageOffsetY', label: 'جابه‌جایی عمودی (Y)', val: offsetY, min: -160, max: 160, step: 1, unit: 'px', display: `${offsetY}` },
+            { key: 'imageOpacity', label: 'شفافیت', val: opacity, min: 0.1, max: 1, step: 0.05, unit: '%', display: `${Math.round(opacity * 100)}` },
+          ].map((ctrl) => (
+            <div key={ctrl.key} className="space-y-1">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-medium text-[#0E1F2A]">{ctrl.label}</span>
+                <bdi dir="ltr" className="font-mono text-[11.5px] font-semibold text-[#F26422] bg-white px-2 py-0.5 rounded-md border border-[#0E1F2A]/10 tabular-nums">
+                  {ctrl.display}{ctrl.unit}
+                </bdi>
+              </div>
+              <input
+                type="range"
+                min={ctrl.min}
+                max={ctrl.max}
+                step={ctrl.step}
+                value={ctrl.val}
+                onChange={(e) => onPatchItem({ [ctrl.key]: Number(e.target.value) })}
+                className="w-full accent-[#F26422] cursor-pointer h-1.5 rounded-lg bg-[#DCE3EA]"
+              />
+            </div>
+          ))}
+
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#0E1F2A]/8">
+            <button
+              type="button"
+              onClick={() => onPatchItem({ imageFlipX: !flipX })}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium border transition-colors cursor-pointer ${
+                flipX
+                  ? 'bg-[#F26422] text-white border-[#F26422]'
+                  : 'bg-white text-[#0E1F2A] border-[#0E1F2A]/15 hover:bg-[#EFF3F7]'
+              }`}
+            >
+              <FlipHorizontal2 className="w-3.5 h-3.5" />
+              آینه‌ای افقی
+            </button>
+
+            <div className="inline-flex rounded-lg border border-[#0E1F2A]/15 bg-white p-0.5">
+              {(['contain', 'cover'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => onPatchItem({ imageFit: mode })}
+                  className={`px-3 py-1 rounded-md text-[11.5px] font-medium transition-colors cursor-pointer ${
+                    fit === mode ? 'bg-[#102333] text-white' : 'text-[#526574] hover:text-[#0E1F2A]'
+                  }`}
+                >
+                  {mode === 'contain' ? 'کامل (Contain)' : 'پرکننده (Cover)'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const FieldRenderer: React.FC<{
   field: FieldDef;
   value: any;
   onChange: (v: any) => void;
   onPickImage: PickImage;
-}> = ({ field, value, onChange, onPickImage }) => {
+  item?: any;
+  onPatchItem?: (patch: Record<string, any>) => void;
+}> = ({ field, value, onChange, onPickImage, item, onPatchItem }) => {
   switch (field.type) {
     case 'textarea':
       return (
@@ -274,6 +437,15 @@ const FieldRenderer: React.FC<{
       return (
         <Field label={field.label} hint={field.hint}>
           <ImageField value={value || ''} onChange={onChange} onPickImage={onPickImage} />
+        </Field>
+      );
+    case 'image-transform':
+      return (
+        <Field label={field.label} hint={field.hint}>
+          <ImageTransformEditor
+            item={item || {}}
+            onPatchItem={(patch) => onPatchItem?.(patch)}
+          />
         </Field>
       );
     case 'select':
@@ -373,6 +545,8 @@ function emptyItem(fields: FieldDef[], template?: any): any {
           { label: '', value: '', icon: 'ShieldCheck' },
           { label: '', value: '', icon: 'Radio' },
         ];
+        break;
+      case 'image-transform':
         break;
       case 'toggle':
         item[f.key] = false;
@@ -562,11 +736,13 @@ const SectionEditor: React.FC<{
                 <div className="px-3 pb-4 pt-1 border-t border-[#0E1F2A]/8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                     {fields.map((f) => (
-                      <div key={f.key} className={f.type === 'textarea' || f.type === 'image' || f.type === 'specs' || f.type === 'kpis' ? 'md:col-span-2' : ''}>
+                      <div key={f.key} className={f.type === 'textarea' || f.type === 'image' || f.type === 'image-transform' || f.type === 'specs' || f.type === 'kpis' ? 'md:col-span-2' : ''}>
                         <FieldRenderer
                           field={f}
                           value={item?.[f.key]}
+                          item={item}
                           onChange={(v) => onUpdate(section.path, list.map((it, idx) => (idx === i ? { ...it, [f.key]: v } : it)))}
+                          onPatchItem={(patch) => onUpdate(section.path, list.map((it, idx) => (idx === i ? { ...it, ...patch } : it)))}
                           onPickImage={onPickImage}
                         />
                       </div>
@@ -671,6 +847,7 @@ export const ContentEditor: React.FC<{
     setSaving(true);
     try {
       await api('/api/content', { method: 'PUT', body: { content: draft } });
+      setSiteContentCache(draft);
       setDirty(false);
       onSaved(draft);
       toast('تغییرات با موفقیت ذخیره شد.');

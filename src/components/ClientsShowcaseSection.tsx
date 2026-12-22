@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { BrandWedgeIcon } from './BrandWedgeIcon';
+import { useSiteContent } from '../lib/content';
 
 export interface ClientPartnerItem {
   id: string;
@@ -62,13 +63,41 @@ const getInitialItemWidth = () => {
 };
 
 export const ClientsShowcaseSection: React.FC = () => {
-  // Start with 'راهداری' centered in the middle set (index 15)
-  const [virtualIndex, setVirtualIndex] = useState<number>(MID_BASE_INDEX + 1);
+  const siteContent = useSiteContent();
+  const cmsClients = siteContent?.clients;
+  const partners: ClientPartnerItem[] = useMemo(() => {
+    const raw = cmsClients?.items;
+    if (Array.isArray(raw) && raw.length > 0) {
+      return raw
+        .filter((it) => it && typeof it.name === 'string' && it.name.trim())
+        .map((it, idx) => ({
+          id: it.id || `partner-${idx}`,
+          name: it.name,
+          logoSrc: it.logoSrc || '',
+        }));
+    }
+    return CLIENT_PARTNERS;
+  }, [cmsClients?.items]);
+
+  const totalSingle = Math.max(partners.length, 1);
+  const repeatSets = totalSingle <= 3 ? 9 : 5;
+  const extendedPartners = useMemo(
+    () => Array.from({ length: repeatSets }, () => partners).flat(),
+    [partners, repeatSets]
+  );
+  const midBaseIndex = totalSingle * Math.floor(repeatSets / 2);
+
+  const [virtualIndex, setVirtualIndex] = useState<number>(midBaseIndex + (totalSingle > 1 ? 1 : 0));
   const [isInstant, setIsInstant] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [itemWidth, setItemWidth] = useState<number>(getInitialItemWidth);
 
   const isMobile = itemWidth <= 130;
+
+  // Reset center cleanly if the partner count changes in Admin
+  useEffect(() => {
+    setVirtualIndex(midBaseIndex + (totalSingle > 1 ? 1 : 0));
+  }, [midBaseIndex, totalSingle]);
 
   // Responsive slot width calculation
   useEffect(() => {
@@ -79,18 +108,17 @@ export const ClientsShowcaseSection: React.FC = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Auto-play timer: Smoothly slides every 3 seconds (3000ms), pauses on hover
+  // Auto-play timer: Smoothly slides every 2 seconds, pauses on hover
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || totalSingle <= 1) return;
 
     const interval = setInterval(() => {
       setVirtualIndex((prev) => {
         const next = prev + 1;
-        // When we reach the 4th set (>= 28), schedule a silent instant reset to 2nd set
-        if (next >= MID_BASE_INDEX + TOTAL_SINGLE * 2) {
+        if (next >= midBaseIndex + totalSingle * 2) {
           setTimeout(() => {
             setIsInstant(true);
-            setVirtualIndex((curr) => curr - TOTAL_SINGLE);
+            setVirtualIndex((curr) => curr - totalSingle);
             setTimeout(() => setIsInstant(false), 60);
           }, 800);
         }
@@ -99,7 +127,10 @@ export const ClientsShowcaseSection: React.FC = () => {
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [isPaused]);
+  }, [isPaused, midBaseIndex, totalSingle]);
+
+  const sectionKicker = cmsClients?.kicker || 'مشتریان و سازمان‌های همکار';
+  const sectionTitle = cmsClients?.title || 'همراهان آتی‌فرزام';
 
   // Silky-smooth sliding transition (Apple-grade cubic-bezier decelerating glide)
   const transitionConfig = isInstant
@@ -120,11 +151,11 @@ export const ClientsShowcaseSection: React.FC = () => {
       <div className="text-center max-w-3xl mx-auto space-y-3 mb-10 sm:mb-14 relative z-10">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full ds-recessed-well text-xs font-extrabold text-[#F26422] shadow-[inset_0_1px_2px_rgba(16,35,51,0.08)]">
           <BrandWedgeIcon className="w-2.5 h-2.5" />
-          <span>مشتریان و سازمان‌های همکار</span>
+          <span>{sectionKicker}</span>
         </div>
 
         <h2 className="ds-text-debossed text-2xl sm:text-3xl lg:text-[34px] font-black tracking-tight leading-snug">
-          همراهان آتی‌فرزام
+          {sectionTitle}
         </h2>
       </div>
 
@@ -140,7 +171,7 @@ export const ClientsShowcaseSection: React.FC = () => {
               'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
           }}
         >
-          {EXTENDED_PARTNERS.map((item, idx) => {
+          {extendedPartners.map((item, idx) => {
             const diff = idx - virtualIndex;
             // Only render items within visible viewport distance (-4 to +4) for peak 60fps performance
             if (Math.abs(diff) > 4) return null;
