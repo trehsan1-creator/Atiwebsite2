@@ -1,0 +1,84 @@
+name: Backup previous version branch
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backup-version-branch
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create backup branch for previous main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PREV_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${PREV_SHA}" ] || [ "${PREV_SHA}" = "0000000000000000000000000000000000000000" ]; then
+            echo "No previous commit to back up."
+            exit 0
+          fi
+
+          REFS_JSON=$(curl -sfL \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${REPO}/git/matching-refs/heads/v")
+
+          # Skip if PREV_SHA is already backed up as a vX.XX.XX branch
+          EXISTING=$(echo "${REFS_JSON}" | jq -r --arg sha "${PREV_SHA}" '
+            map(select(.ref | test("^refs/heads/v[0-9]+\\.[0-9]+\\.[0-9]+$")))
+            | map(select(.object.sha == $sha))
+            | .[0].ref // empty
+          ')
+
+          if [ -n "${EXISTING}" ]; then
+            echo "Commit ${PREV_SHA} is already backed up as ${EXISTING}. Skipping."
+            exit 0
+          fi
+
+          # Find highest existing vX.XX.XX branch
+          LATEST=$(echo "${REFS_JSON}" | jq -r '
+            [ .[].ref
+              | select(test("^refs/heads/v[0-9]+\\.[0-9]+\\.[0-9]+$"))
+              | sub("^refs/heads/v"; "")
+            ]
+            | map(split(".") | map(tonumber))
+            | sort
+            | last
+            | if . == null then "" else "\(.[0]).\(.[1]).\(.[2])" end
+          ')
+
+          if [ -z "${LATEST}" ]; then
+            NEXT_VERSION="v1.00.00"
+          else
+            IFS='.' read -r MAJOR MINOR PATCH <<< "${LATEST}"
+            PATCH=$((PATCH + 1))
+            if [ "${PATCH}" -ge 100 ]; then
+              PATCH=0
+              MINOR=$((MINOR + 1))
+            fi
+            if [ "${MINOR}" -ge 100 ]; then
+              MINOR=0
+              MAJOR=$((MAJOR + 1))
+            fi
+            NEXT_VERSION=$(printf "v%d.%02d.%02d" "${MAJOR}" "${MINOR}" "${PATCH}")
+          fi
+
+          echo "Backing up previous commit ${PREV_SHA} to branch ${NEXT_VERSION}"
+
+          curl -sfL -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${REPO}/git/refs" \
+            -d "$(jq -n --arg ref "refs/heads/${NEXT_VERSION}" --arg sha "${PREV_SHA}" '{ref: $ref, sha: $sha}')" \
+            | jq '{ref: .ref, sha: .object.sha}'
