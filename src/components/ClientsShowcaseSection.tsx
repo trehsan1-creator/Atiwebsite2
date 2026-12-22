@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BrandWedgeIcon } from './BrandWedgeIcon';
 import { useSiteContent } from '../lib/content';
 
@@ -108,26 +109,40 @@ export const ClientsShowcaseSection: React.FC = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Auto-play timer: Smoothly slides every 2 seconds, pauses on hover
-  useEffect(() => {
-    if (isPaused || totalSingle <= 1) return;
-
-    const interval = setInterval(() => {
+  const stepSlide = useCallback(
+    (delta: 1 | -1) => {
+      if (totalSingle <= 1) return;
       setVirtualIndex((prev) => {
-        const next = prev + 1;
+        const next = prev + delta;
         if (next >= midBaseIndex + totalSingle * 2) {
           setTimeout(() => {
             setIsInstant(true);
             setVirtualIndex((curr) => curr - totalSingle);
             setTimeout(() => setIsInstant(false), 60);
           }, 800);
+        } else if (next <= midBaseIndex - totalSingle) {
+          setTimeout(() => {
+            setIsInstant(true);
+            setVirtualIndex((curr) => curr + totalSingle);
+            setTimeout(() => setIsInstant(false), 60);
+          }, 800);
         }
         return next;
       });
+    },
+    [midBaseIndex, totalSingle]
+  );
+
+  // Auto-play timer: Smoothly slides every 2 seconds, pauses on hover
+  useEffect(() => {
+    if (isPaused || totalSingle <= 1) return;
+
+    const interval = setInterval(() => {
+      stepSlide(1);
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [isPaused, midBaseIndex, totalSingle]);
+  }, [isPaused, totalSingle, stepSlide]);
 
   const sectionKicker = cmsClients?.kicker || 'مشتریان و سازمان‌های همکار';
   const sectionTitle = cmsClients?.title || 'همراهان آتی‌فرزام';
@@ -161,6 +176,28 @@ export const ClientsShowcaseSection: React.FC = () => {
 
       {/* 2. Bare Sliding Carousel Track (Directly over main page backdrop) */}
       <div className="relative w-full py-6 sm:py-10">
+        {/* Tiny Minimal Left / Right Controls */}
+        {totalSingle > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => stepSlide(-1)}
+              aria-label="مشتری قبلی"
+              className="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-40 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/80 hover:bg-white border border-[#0E1F2A]/10 hover:border-[#F26422]/40 text-[#526574] hover:text-[#F26422] shadow-[0_4px_12px_rgba(14,31,42,0.08)] backdrop-blur-sm flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer opacity-75 hover:opacity-100"
+            >
+              <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => stepSlide(1)}
+              aria-label="مشتری بعدی"
+              className="absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-40 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/80 hover:bg-white border border-[#0E1F2A]/10 hover:border-[#F26422]/40 text-[#526574] hover:text-[#F26422] shadow-[0_4px_12px_rgba(14,31,42,0.08)] backdrop-blur-sm flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer opacity-75 hover:opacity-100"
+            >
+              <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            </button>
+          </>
+        )}
+
         {/* 3. True Sliding Carousel Track with Continuous Horizontal Motion */}
         <div
           className="relative z-10 w-full overflow-hidden py-4 flex items-center justify-center h-[180px] sm:h-[210px]"
