@@ -54,9 +54,30 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="/fonts/Peyda-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/Peyda-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      .af-init-loader { position: fixed; inset: 0; display: grid; place-items: center; background: #EFF2F6; }
+      .af-init-loader svg { width: 58px; height: 58px; animation: af-ib 2.4s ease-in-out infinite; }
+      .af-init-loader .q { transform-box: fill-box; transform-origin: center; animation: af-ip 1.3s ease-in-out infinite; }
+      .af-init-loader .q1 { animation-delay: 0s; }
+      .af-init-loader .q2 { animation-delay: 0.16s; }
+      .af-init-loader .q3 { animation-delay: 0.32s; }
+      .af-init-loader .q4 { animation-delay: 0.48s; }
+      @keyframes af-ip { 0%, 100% { opacity: 0.24; transform: scale(0.84); } 42% { opacity: 1; transform: scale(1); } }
+      @keyframes af-ib { 0%, 100% { transform: scale(0.96); } 50% { transform: scale(1.04); } }
+      @media (prefers-reduced-motion: reduce) { .af-init-loader svg, .af-init-loader .q { animation: none; opacity: 1; } }
+    </style>
   </head>
   <body class="bg-[#EFF2F6] text-[#0E1F2A] antialiased selection:bg-[#F26422] selection:text-white overflow-x-hidden">
-    <div id="root"></div>
+    <div id="root">
+      <div class="af-init-loader" role="status" aria-label="در حال بارگذاری">
+        <svg viewBox="0 0 316 316" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g class="q q1"><path transform="translate(150,0) scale(-1,1)" fill="#0E1F2A" d="M20 0L31 1L37 2L42 3L50 5L54 6L62 9L67 11L81 18L86 21L89 23L92 25L96 28L100 31L108 38L112 42L119 50L122 54L125 58L127 61L129 64L132 69L135 75L140 85L143 93L144 96L147 107L148 112L149 119L150 129L150 140L149 142L148 144L145 147L143 148L141 149L10 149L8 148L6 147L3 144L2 142L1 140L1 9L2 6L6 2L8 1L10 0Z"/></g>
+          <g class="q q2"><path transform="translate(166,0)" fill="#0E1F2A" d="M20 0L31 1L37 2L42 3L50 5L54 6L62 9L67 11L81 18L86 21L89 23L92 25L96 28L100 31L108 38L112 42L119 50L122 54L125 58L127 61L129 64L132 69L135 75L140 85L143 93L144 96L147 107L148 112L149 119L150 129L150 140L149 142L148 144L145 147L143 148L141 149L10 149L8 148L6 147L3 144L2 142L1 140L1 9L2 6L6 2L8 1L10 0Z"/></g>
+          <g class="q q3"><path transform="translate(166,316) scale(1,-1)" fill="#0E1F2A" d="M20 0L31 1L37 2L42 3L50 5L54 6L62 9L67 11L81 18L86 21L89 23L92 25L96 28L100 31L108 38L112 42L119 50L122 54L125 58L127 61L129 64L132 69L135 75L140 85L143 93L144 96L147 107L148 112L149 119L150 129L150 140L149 142L148 144L145 147L143 148L141 149L10 149L8 148L6 147L3 144L2 142L1 140L1 9L2 6L6 2L8 1L10 0Z"/></g>
+          <g class="q q4"><path transform="translate(150,316) scale(-1,-1)" fill="#0E1F2A" d="M20 0L31 1L37 2L42 3L50 5L54 6L62 9L67 11L81 18L86 21L89 23L92 25L96 28L100 31L108 38L112 42L119 50L122 54L125 58L127 61L129 64L132 69L135 75L140 85L143 93L144 96L147 107L148 112L149 119L150 129L150 140L149 142L148 144L145 147L143 148L141 149L10 149L8 148L6 147L3 144L2 142L1 140L1 9L2 6L6 2L8 1L10 0Z"/></g>
+        </svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

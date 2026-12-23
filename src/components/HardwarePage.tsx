@@ -255,7 +255,7 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
                     openProductPage(card.id);
                   }
                 }}
-                className="relative rounded-[20px] sm:rounded-[28px] overflow-hidden text-white p-3 sm:p-6 backdrop-blur-2xl transition-all duration-300 flex flex-col justify-between group cursor-pointer bg-gradient-to-br from-[#0B1E2E]/65 via-[#06121B]/60 to-[#121A20]/65 border border-white/15 hover:border-[#F26422]/60 shadow-[0_12px_35px_rgba(0,0,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.22)] hover:shadow-[0_18px_45px_rgba(242,100,34,0.22),inset_0_1px_1px_rgba(255,255,255,0.28)] hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-[#F26422]/60"
+                className="relative rounded-[20px] sm:rounded-[28px] overflow-hidden text-white p-3 sm:p-6 transition-transform duration-300 flex flex-col justify-between group cursor-pointer bg-gradient-to-br from-[#0B1E2E]/92 via-[#06121B]/90 to-[#121A20]/92 border border-white/15 hover:border-[#F26422]/60 shadow-[0_12px_35px_rgba(0,0,0,0.22),inset_0_1px_1px_rgba(255,255,255,0.22)] hover:shadow-[0_18px_45px_rgba(242,100,34,0.22),inset_0_1px_1px_rgba(255,255,255,0.28)] hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-[#F26422]/60"
               >
                 {/* Subtle Navy & Orange Ambient Gradient Lighting */}
                 <div
@@ -270,14 +270,14 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
                     }}
                   />
                   <div
-                    className="absolute -top-16 -right-16 w-64 h-64 rounded-full blur-3xl opacity-40 group-hover:opacity-55 transition-opacity"
+                    className="absolute -top-16 -right-16 w-64 h-64 rounded-full opacity-40 group-hover:opacity-55 transition-opacity"
                     style={{
                       background:
                         'radial-gradient(circle, rgba(30,85,135,0.7) 0%, rgba(14,35,53,0.3) 50%, transparent 75%)',
                     }}
                   />
                   <div
-                    className="absolute -bottom-16 -left-16 w-60 h-60 rounded-full blur-3xl opacity-22 group-hover:opacity-35 transition-opacity"
+                    className="absolute -bottom-16 -left-16 w-60 h-60 rounded-full opacity-22 group-hover:opacity-35 transition-opacity"
                     style={{
                       background:
                         'radial-gradient(circle, rgba(242,100,34,0.4) 0%, rgba(255,123,61,0.18) 40%, transparent 70%)',
@@ -288,8 +288,10 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
                 {/* 3D Device Image Showcase */}
                 <div className="relative h-24 sm:h-48 flex items-center justify-center my-1 sm:my-2">
                   <div
-                    className="absolute inset-3 sm:inset-6 rounded-full blur-2xl opacity-25 pointer-events-none transition-opacity duration-300 group-hover:opacity-45"
-                    style={{ backgroundColor: card.accentHex }}
+                    className="absolute inset-3 sm:inset-6 rounded-full opacity-25 pointer-events-none transition-opacity duration-300 group-hover:opacity-45"
+                    style={{
+                      background: `radial-gradient(circle, ${card.accentHex} 0%, transparent 70%)`,
+                    }}
                   />
                   <img
                     src={card.image}

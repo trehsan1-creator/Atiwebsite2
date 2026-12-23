@@ -17,6 +17,7 @@ import type { SoftwareTabId } from './components/SoftwarePage';
 import { StatsAndSteppedFooter } from './components/StatsAndSteppedFooter';
 import type { ModalMode } from './components/InteractiveActionModal';
 import { BrandLogo } from './components/BrandLogo';
+import { BrandLoader } from './components/BrandLoader';
 import { HARDWARE_PRODUCTS } from './lib/products';
 import {
   HeroNotchParams,
@@ -26,24 +27,44 @@ import {
   resolveHardwareProductFromLocation,
 } from './utils/curveGeometry';
 
+const loadHardwarePage = () => import('./components/HardwarePage');
+const loadProductDetailPage = () => import('./components/ProductDetailPage');
+const loadSoftwarePage = () => import('./components/SoftwarePage');
+const loadCompanyPage = () => import('./components/CompanyPage');
+const loadContactPage = () => import('./components/ContactPage');
+const loadInteractiveActionModal = () => import('./components/InteractiveActionModal');
+
 const HardwarePage = React.lazy(() =>
-  import('./components/HardwarePage').then((m) => ({ default: m.HardwarePage }))
+  loadHardwarePage().then((m) => ({ default: m.HardwarePage }))
 );
 const ProductDetailPage = React.lazy(() =>
-  import('./components/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+  loadProductDetailPage().then((m) => ({ default: m.ProductDetailPage }))
 );
 const SoftwarePage = React.lazy(() =>
-  import('./components/SoftwarePage').then((m) => ({ default: m.SoftwarePage }))
+  loadSoftwarePage().then((m) => ({ default: m.SoftwarePage }))
 );
 const CompanyPage = React.lazy(() =>
-  import('./components/CompanyPage').then((m) => ({ default: m.CompanyPage }))
+  loadCompanyPage().then((m) => ({ default: m.CompanyPage }))
 );
 const ContactPage = React.lazy(() =>
-  import('./components/ContactPage').then((m) => ({ default: m.ContactPage }))
+  loadContactPage().then((m) => ({ default: m.ContactPage }))
 );
 const InteractiveActionModal = React.lazy(() =>
-  import('./components/InteractiveActionModal').then((m) => ({ default: m.InteractiveActionModal }))
+  loadInteractiveActionModal().then((m) => ({ default: m.InteractiveActionModal }))
 );
+
+const prefetchPageChunk = (page: SitePageId) => {
+  if (page === 'hardware') {
+    void loadHardwarePage();
+    void loadProductDetailPage();
+  } else if (page === 'software') {
+    void loadSoftwarePage();
+  } else if (page === 'company') {
+    void loadCompanyPage();
+  } else if (page === 'contact') {
+    void loadContactPage();
+  }
+};
 const DevAnnotator = import.meta.env.DEV
   ? React.lazy(() =>
       import('./components/DevAnnotator').then((m) => ({ default: m.DevAnnotator }))
@@ -130,6 +151,27 @@ export default function App() {
     };
   }, [startPageTransition]);
 
+  // Preload lazy route chunks during browser idle time so page switching is instant
+  useEffect(() => {
+    const warm = () => {
+      void loadHardwarePage();
+      void loadProductDetailPage();
+      void loadSoftwarePage();
+      void loadCompanyPage();
+      void loadContactPage();
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(warm, { timeout: 1200 });
+      return () => win.cancelIdleCallback?.(id);
+    }
+    const timer = win.setTimeout(warm, 500);
+    return () => win.clearTimeout(timer);
+  }, []);
+
   useLayoutEffect(() => {
     if (!scrollRequest) return;
 
@@ -184,20 +226,17 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#EFF2F6] text-[#102333] flex flex-col justify-between overflow-x-hidden">
-      {/* Global Architectural World Map SVG Backdrop across the Light Canvas */}
+      {/* Global Architectural World Map SVG Backdrop (pre-tinted, zero runtime CSS filter) */}
       <div
-        className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none"
+        className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none transform-gpu will-change-transform"
         aria-hidden="true"
       >
         <img
-          src="/assets/aistudio/Asset_2_9ec3f5fc.svg"
+          src="/assets/aistudio/world_map_bg.svg"
           alt=""
           decoding="async"
           referrerPolicy="no-referrer"
-          className="w-[135%] max-w-none h-auto object-cover -translate-x-[12%] translate-y-[6%] opacity-[0.58]"
-          style={{
-            filter: 'sepia(0.32) hue-rotate(168deg) saturate(2.1) contrast(2.2) brightness(0.88)',
-          }}
+          className="w-[135%] max-w-none h-auto object-cover -translate-x-[12%] translate-y-[6%] opacity-[0.82]"
         />
         <div
           className="absolute inset-0"
@@ -238,6 +277,8 @@ export default function App() {
                   <button
                     key={item.id}
                     type="button"
+                    onPointerEnter={() => prefetchPageChunk(item.id)}
+                    onFocus={() => prefetchPageChunk(item.id)}
                     onClick={() => handleNavigatePage(item.id)}
                     className={`px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10.5px] sm:text-xs font-bold sm:font-extrabold text-center transition-all cursor-pointer whitespace-nowrap flex-1 sm:flex-initial ${
                       isActive
@@ -277,17 +318,10 @@ export default function App() {
 
       {/* Main Website Content Area */}
       <main className="relative z-10 flex-1 overflow-x-hidden" aria-busy={isPagePending}>
-        <Suspense
-          fallback={
-            <div role="status" className="grid min-h-screen place-items-center text-sm font-bold text-slate-600">
-              در حال بارگذاری صفحه…
-            </div>
-          }
-        >
+        <Suspense fallback={<BrandLoader />}>
           <div
             key={activePage === 'hardware' ? `hardware/${selectedHardwareProductId ?? ''}` : activePage}
             data-site-page={activePage}
-            className="site-page-enter"
           >
             {/* PAGE 1: خانه (index.html) */}
             {activePage === 'home' && (

@@ -104,15 +104,15 @@ export const SoftwareShowcaseSection: React.FC = () => {
 
   return (
     <div className="relative group/showcase">
-      {/* Subtle Ambient Navy & Orange Radiant Glow underneath the Glass Card */}
+      {/* Subtle Ambient Navy & Orange Radiant Glow underneath the Glass Card (pure radial gradients, zero blur filter) */}
       <div
-        className="absolute -inset-4 sm:-inset-8 pointer-events-none rounded-[44px] -z-10 blur-2xl sm:blur-3xl opacity-60 select-none transition-opacity duration-500"
+        className="absolute -inset-4 sm:-inset-8 pointer-events-none rounded-[44px] -z-10 opacity-60 select-none transition-opacity duration-500"
         aria-hidden="true"
       >
         {/* Deep Navy/Petrol Ambient Glow on Right & Center */}
-        <div className="absolute -top-10 right-0 w-3/4 h-3/4 rounded-full bg-gradient-to-br from-[#142B3B] via-[#102333] to-[#0A161E] opacity-75" />
+        <div className="absolute -top-10 right-0 w-3/4 h-3/4 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(20,43,59,0.75)_0%,rgba(10,22,30,0.35)_45%,transparent_72%)]" />
         {/* Subtle Warm Brand Orange Ambient Glow on Left & Bottom */}
-        <div className="absolute -bottom-8 -left-4 w-1/2 h-3/5 rounded-full bg-gradient-to-tr from-[#F26422] to-[#FF7B3D] opacity-40 blur-xl" />
+        <div className="absolute -bottom-8 -left-4 w-1/2 h-3/5 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(242,100,34,0.38)_0%,rgba(255,123,61,0.16)_42%,transparent_72%)]" />
       </div>
 
       <section
@@ -126,12 +126,12 @@ export const SoftwareShowcaseSection: React.FC = () => {
         />
         {/* Soft Orange Corner Flare in Bottom-Left under glass */}
         <div
-          className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-gradient-to-tr from-[#F26422]/20 via-[#FF7B3D]/10 to-transparent blur-2xl pointer-events-none z-0"
+          className="absolute -bottom-20 -left-20 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(242,100,34,0.22)_0%,rgba(255,123,61,0.10)_45%,transparent_72%)] pointer-events-none z-0"
           aria-hidden="true"
         />
         {/* Soft Petrol-Navy Radial Flare in Top-Right under glass */}
         <div
-          className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-gradient-to-bl from-[#1E435E]/30 via-[#102333]/20 to-transparent blur-2xl pointer-events-none z-0"
+          className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(30,67,94,0.32)_0%,rgba(16,35,51,0.18)_45%,transparent_72%)] pointer-events-none z-0"
           aria-hidden="true"
         />
 

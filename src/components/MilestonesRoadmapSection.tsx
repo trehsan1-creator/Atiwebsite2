@@ -183,7 +183,16 @@ export const MilestonesRoadmapSection: React.FC = () => {
     counters();
     layout();
 
-    window.addEventListener('scroll', update, { passive: true });
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        update();
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', layout);
 
     const timer1 = setTimeout(layout, 150);
@@ -194,7 +203,8 @@ export const MilestonesRoadmapSection: React.FC = () => {
     }
 
     return () => {
-      window.removeEventListener('scroll', update);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', layout);
       clearTimeout(timer1);
       clearTimeout(timer2);

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, LogIn } from 'lucide-react';
 import { motion } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
@@ -50,21 +50,27 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
   parentBreadcrumb,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [dimensions, setDimensions] = useState<{ width: number; height: number }>({
-    width: 1340,
-    height: 420,
+  const [dimensions, setDimensions] = useState<{ width: number; height: number }>(() => {
+    if (typeof window !== 'undefined') {
+      const vw = window.innerWidth;
+      const pad = vw >= 640 ? 48 : 32;
+      return {
+        width: Math.max(300, Math.min(1380, vw) - pad),
+        height: vw >= 920 ? 420 : 370,
+      };
+    }
+    return { width: 1340, height: 420 };
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
     const updateSize = () => {
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        setDimensions({
-          width: Math.round(rect.width),
-          height: Math.round(rect.height),
-        });
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        setDimensions((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
       }
     };
     updateSize();
@@ -184,32 +190,26 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
               height={dimensions.height}
               fill={`url(#subHeroGlow-${activePage})`}
             />
-            {/* Layer 1: Debossed Dark Shadow Map for 3D Relief */}
+            {/* Layer 1: Debossed Dark Shadow Map (pre-tinted, zero CSS filter) */}
             <image
-              href="/assets/aistudio/Asset_2_9ec3f5fc.svg"
+              href="/assets/aistudio/world_map_shadow.svg"
               x={Math.round(dimensions.width * 0.04) + 3}
               y={-22}
               width={Math.round(dimensions.width * 0.84)}
               height={Math.round(dimensions.height * 1.15)}
               preserveAspectRatio="xMidYMid slice"
-              style={{
-                filter: 'brightness(0.1)',
-                opacity: 0.1,
-              }}
+              opacity={0.1}
             />
 
-            {/* Layer 2: Sharp Steel-Teal Official World Map (Clean Vector, Matching Home Page Opacity) */}
+            {/* Layer 2: Sharp Steel-Teal Official World Map (pre-tinted, zero CSS filter) */}
             <image
-              href="/assets/aistudio/Asset_2_9ec3f5fc.svg"
+              href="/assets/aistudio/world_map_teal.svg"
               x={Math.round(dimensions.width * 0.04)}
               y={-25}
               width={Math.round(dimensions.width * 0.84)}
               height={Math.round(dimensions.height * 1.15)}
               preserveAspectRatio="xMidYMid slice"
-              style={{
-                filter: 'invert(1) sepia(0.6) saturate(1.8) hue-rotate(165deg) brightness(1.1)',
-                opacity: 0.16,
-              }}
+              opacity={0.16}
             />
           </g>
 
@@ -430,12 +430,12 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
               >
                 {(activePage === 'hardware' || activePage === 'software' || activePage === 'company' || activePage === 'contact') && (
                   <div
-                    className={`absolute inset-0 -z-10 rounded-full blur-3xl pointer-events-none scale-125 ${
+                    className={`absolute inset-0 -z-10 rounded-full pointer-events-none scale-125 ${
                       activePage === 'company'
-                        ? 'bg-cyan-500/20'
+                        ? 'bg-[radial-gradient(circle,rgba(6,182,212,0.22)_0%,transparent_68%)]'
                         : activePage === 'contact'
-                        ? 'bg-[#1E3F52]/30'
-                        : 'bg-[#1E3F52]/35'
+                        ? 'bg-[radial-gradient(circle,rgba(30,63,82,0.34)_0%,transparent_68%)]'
+                        : 'bg-[radial-gradient(circle,rgba(30,63,82,0.38)_0%,transparent_68%)]'
                     }`}
                     aria-hidden="true"
                   />

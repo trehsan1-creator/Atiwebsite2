@@ -1,0 +1,42 @@
+import React from 'react';
+
+const WEDGE_PATH =
+  'M 20 0 L 31 1 L 37 2 L 42 3 L 50 5 L 54 6 L 62 9 L 67 11 L 81 18 L 86 21 L 89 23 L 92 25 L 96 28 L 100 31 L 108 38 L 112 42 L 119 50 L 122 54 L 125 58 L 127 61 L 129 64 L 132 69 L 135 75 L 140 85 L 143 93 L 144 96 L 147 107 L 148 112 L 149 119 L 150 129 L 150 140 L 149 142 L 148 144 L 145 147 L 143 148 L 141 149 L 10 149 L 8 148 L 6 147 L 3 144 L 2 142 L 1 140 L 1 9 L 2 6 L 6 2 L 8 1 L 10 0 Z';
+
+interface BrandLoaderProps {
+  className?: string;
+  size?: number;
+}
+
+export const BrandLoader: React.FC<BrandLoaderProps> = ({
+  className = 'min-h-screen',
+  size = 58,
+}) => (
+  <div
+    role="status"
+    aria-label="در حال بارگذاری"
+    className={`grid place-items-center ${className}`}
+  >
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 316 316"
+      xmlns="http://www.w3.org/2000/svg"
+      className="af-loader"
+      aria-hidden="true"
+    >
+      <g className="af-loader-q af-loader-q1">
+        <path d={WEDGE_PATH} transform="translate(150, 0) scale(-1, 1)" fill="#0E1F2A" />
+      </g>
+      <g className="af-loader-q af-loader-q2">
+        <path d={WEDGE_PATH} transform="translate(166, 0)" fill="#0E1F2A" />
+      </g>
+      <g className="af-loader-q af-loader-q3">
+        <path d={WEDGE_PATH} transform="translate(166, 316) scale(1, -1)" fill="#0E1F2A" />
+      </g>
+      <g className="af-loader-q af-loader-q4">
+        <path d={WEDGE_PATH} transform="translate(150, 316) scale(-1, -1)" fill="#0E1F2A" />
+      </g>
+    </svg>
+  </div>
+);

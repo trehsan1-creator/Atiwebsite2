@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, LogIn } from 'lucide-react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeft, LogIn } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
 import { IsometricHeroDashboard } from './IsometricHeroDashboard';
@@ -96,6 +96,78 @@ export const SITE_NAV_ITEMS: { id: SitePageId; label: string }[] = [
 ];
 
 const SLIDE_DURATION_MS = 5000;
+const WEDGE_PATH =
+  'M 20 0 L 31 1 L 37 2 L 42 3 L 50 5 L 54 6 L 62 9 L 67 11 L 81 18 L 86 21 L 89 23 L 92 25 L 96 28 L 100 31 L 108 38 L 112 42 L 119 50 L 122 54 L 125 58 L 127 61 L 129 64 L 132 69 L 135 75 L 140 85 L 143 93 L 144 96 L 147 107 L 148 112 L 149 119 L 150 129 L 150 140 L 149 142 L 148 144 L 145 147 L 143 148 L 141 149 L 10 149 L 8 148 L 6 147 L 3 144 L 2 142 L 1 140 L 1 9 L 2 6 L 6 2 L 8 1 L 10 0 Z';
+
+interface SlideArrowWedgeProps {
+  direction: 'left' | 'right';
+  fillActive?: boolean;
+  fillKey?: number;
+  durationMs?: number;
+}
+
+const SlideArrowWedge: React.FC<SlideArrowWedgeProps> = ({
+  direction,
+  fillActive = false,
+  fillKey = 0,
+  durationMs = SLIDE_DURATION_MS,
+}) => {
+  const isLeft = direction === 'left';
+  const clipId = `hero-wedge-clip-${direction}`;
+  const gradId = `hero-wedge-glow-${direction}`;
+  const pathTransform = isLeft
+    ? 'translate(100, 100) rotate(45) translate(-75, -75)'
+    : 'translate(100, 100) scale(-1, 1) rotate(45) translate(-75, -75)';
+
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="-8 -8 216 216"
+      xmlns="http://www.w3.org/2000/svg"
+      className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] transition-transform duration-150 group-active:scale-90"
+      aria-hidden="true"
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <path d={WEDGE_PATH} transform={pathTransform} />
+        </clipPath>
+        <linearGradient
+          id={gradId}
+          x1={isLeft ? '0%' : '100%'}
+          y1="0%"
+          x2={isLeft ? '100%' : '0%'}
+          y2="0%"
+        >
+          <stop offset="0%" stopColor="#FF9E5E" stopOpacity="0" />
+          <stop offset="16%" stopColor="#FFD2B0" stopOpacity="0.85" />
+          <stop offset="30%" stopColor="#FF7B3D" stopOpacity="1" />
+          <stop offset="62%" stopColor="#F26422" stopOpacity="1" />
+          <stop offset="100%" stopColor="#D94F12" stopOpacity="1" />
+        </linearGradient>
+      </defs>
+
+      {/* Crisp solid white base wedge */}
+      <path d={WEDGE_PATH} transform={pathTransform} fill="#FFFFFF" />
+
+      {/* Smooth horizontal luminous orange light-gradient sweeping toward the arrow tip */}
+      {fillActive && (
+        <g clipPath={`url(#${clipId})`}>
+          <rect
+            key={fillKey}
+            x={isLeft ? -20 : -100}
+            y="-20"
+            width="320"
+            height="240"
+            fill={`url(#${gradId})`}
+            className={isLeft ? 'hero-wedge-light-fill-left' : 'hero-wedge-light-fill-right'}
+            style={{ animationDuration: `${durationMs}ms` }}
+          />
+        </g>
+      )}
+    </svg>
+  );
+};
 
 export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
   heroCurveConfig,
@@ -110,9 +182,16 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
-  const [dimensions, setDimensions] = useState<{ width: number; height: number }>({
-    width: 1340,
-    height: 560,
+  const [dimensions, setDimensions] = useState<{ width: number; height: number }>(() => {
+    if (typeof window !== 'undefined') {
+      const vw = window.innerWidth;
+      const pad = vw >= 640 ? 48 : 32;
+      return {
+        width: Math.max(300, Math.min(1380, vw) - pad),
+        height: vw >= 920 ? 560 : 520,
+      };
+    }
+    return { width: 1340, height: 560 };
   });
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
@@ -159,17 +238,16 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
     else handlePrevSlide();
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
 
     const updateSize = () => {
       const rect = el.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        setDimensions({
-          width: Math.round(rect.width),
-          height: Math.round(rect.height),
-        });
+        const w = Math.round(rect.width);
+        const h = Math.round(rect.height);
+        setDimensions((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
       }
     };
 
@@ -296,32 +374,26 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
               fill="url(#heroLeftSpotlight)"
             />
 
-            {/* Layer 1: Debossed Dark Shadow Map for 3D Relief */}
+            {/* Layer 1: Debossed Dark Shadow Map (pre-tinted, zero CSS filter) */}
             <image
-              href="/assets/aistudio/Asset_2_9ec3f5fc.svg"
+              href="/assets/aistudio/world_map_shadow.svg"
               x={Math.round(dimensions.width * 0.04) + 3}
               y={-22}
               width={Math.round(dimensions.width * 0.84)}
               height={Math.round(dimensions.height * 1.15)}
               preserveAspectRatio="xMidYMid slice"
-              style={{
-                filter: 'brightness(0.1)',
-                opacity: 0.1,
-              }}
+              opacity={0.1}
             />
 
-            {/* Layer 2: Sharp Steel-Teal Official World Map (Clean Vector, Reduced Opacity, No Blur) */}
+            {/* Layer 2: Sharp Steel-Teal Official World Map (pre-tinted, zero CSS filter) */}
             <image
-              href="/assets/aistudio/Asset_2_9ec3f5fc.svg"
+              href="/assets/aistudio/world_map_teal.svg"
               x={Math.round(dimensions.width * 0.04)}
               y={-25}
               width={Math.round(dimensions.width * 0.84)}
               height={Math.round(dimensions.height * 1.15)}
               preserveAspectRatio="xMidYMid slice"
-              style={{
-                filter: 'invert(1) sepia(0.6) saturate(1.8) hue-rotate(165deg) brightness(1.1)',
-                opacity: 0.16,
-              }}
+              opacity={0.16}
             />
           </g>
 
@@ -483,18 +555,6 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
           onTouchEnd={handleTouchEnd}
           onTouchCancel={() => { touchStart.current = null; }}
         >
-          {heroSlides.length > 1 && (
-            <>
-              <button type="button" onClick={handleNextSlide} aria-label="اسلاید بعدی"
-                className="absolute left-0 top-1/2 z-30 flex h-28 w-10 -translate-y-1/2 items-center justify-start rounded-r-full bg-gradient-to-r from-[#5AA5C8]/25 to-transparent pl-1 text-white/70 sm:hidden">
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-              <button type="button" onClick={handlePrevSlide} aria-label="اسلاید قبلی"
-                className="absolute right-0 top-1/2 z-30 flex h-28 w-10 -translate-y-1/2 items-center justify-end rounded-l-full bg-gradient-to-l from-[#5AA5C8]/25 to-transparent pr-1 text-white/70 sm:hidden">
-                <ChevronRight className="h-5 w-5" />
-              </button>
-            </>
-          )}
           {/* Right Column in RTL (5 cols): Display Headline, Subtitle, Primary CTA & Recessed Vertical Carousel Dots */}
           <div className="lg:col-span-5 flex items-center justify-start gap-5 pr-1 lg:pr-2">
             {/* Vertical Pagination Dots inside a Sunken Dark Capsule Trench */}
@@ -571,6 +631,36 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
 
           {/* Left Column in RTL (7 cols): Protruding 3D Isometric GPS Dashboard Platform */}
           <div className="lg:col-span-7 relative flex flex-col items-center justify-center gap-3">
+            {heroSlides.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleNextSlide}
+                  aria-label="اسلاید بعدی"
+                  className="group absolute -left-2.5 top-1/2 z-30 flex h-16 w-11 -translate-y-1/2 items-center justify-center bg-transparent p-0 cursor-pointer focus:outline-none sm:hidden"
+                >
+                  <SlideArrowWedge
+                    direction="left"
+                    fillActive
+                    fillKey={activeSlideIndex}
+                    durationMs={SLIDE_DURATION_MS}
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrevSlide}
+                  aria-label="اسلاید قبلی"
+                  className="group absolute -right-2.5 top-1/2 z-30 flex h-16 w-11 -translate-y-1/2 items-center justify-center bg-transparent p-0 cursor-pointer focus:outline-none sm:hidden"
+                >
+                  <SlideArrowWedge
+                    direction="right"
+                    fillActive
+                    fillKey={activeSlideIndex}
+                    durationMs={SLIDE_DURATION_MS}
+                  />
+                </button>
+              </>
+            )}
             <IsometricHeroDashboard
               showCadOverlay={showCadOverlay}
               imageSrc={currentSlide.image}

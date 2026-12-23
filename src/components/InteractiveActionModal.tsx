@@ -2,6 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, AlertCircle, Play, ShieldCheck, PhoneCall, Cpu } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { AfProductItem } from '../utils/curveGeometry';
+import { ThemedSelect } from './ThemedSelect';
+
+const FLEET_SCALE_OPTIONS = [
+  '۱ تا ۵ دستگاه (شخصی / کسب‌وکار کوچک)',
+  '۶ تا ۳۰ دستگاه (ناوگان متوسط)',
+  '۳۱ تا ۱۰۰ دستگاه (ناوگان سازمانی)',
+  'بیش از ۱۰۰ دستگاه (ناوگان بزرگ / سازمانی)',
+] as const;
 
 export type ModalMode = 'demo' | 'consultation' | 'login' | 'video' | 'features' | 'product-order' | null;
 
@@ -310,25 +318,14 @@ export const InteractiveActionModal: React.FC<InteractiveActionModalProps> = ({
                   >
                     تعداد خودروها / مقیاس ناوگان
                   </label>
-                  <select
+                  <ThemedSelect
                     id="modal-fleet-size"
                     value={fleetSize}
-                    onChange={(e) => setFleetSize(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs text-[#0E1F2A] bg-white focus:outline-none focus:border-[#F26422]"
-                  >
-                    <option value="۱ تا ۵ دستگاه (شخصی / کسب‌وکار کوچک)">
-                      ۱ تا ۵ دستگاه (شخصی / کسب‌وکار کوچک)
-                    </option>
-                    <option value="۶ تا ۳۰ دستگاه (ناوگان متوسط)">
-                      ۶ تا ۳۰ دستگاه (ناوگان متوسط)
-                    </option>
-                    <option value="۳۱ تا ۱۰۰ دستگاه (ناوگان سازمانی)">
-                      ۳۱ تا ۱۰۰ دستگاه (ناوگان سازمانی)
-                    </option>
-                    <option value="بیش از ۱۰۰ دستگاه (ناوگان بزرگ / سازمانی)">
-                      بیش از ۱۰۰ دستگاه (ناوگان بزرگ / سازمانی)
-                    </option>
-                  </select>
+                    onChange={setFleetSize}
+                    options={FLEET_SCALE_OPTIONS}
+                    variant="bordered"
+                    ariaLabel="تعداد خودروها / مقیاس ناوگان"
+                  />
                 </div>
               )}
 

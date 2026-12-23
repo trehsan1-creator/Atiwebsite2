@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Clock,
   Truck,
@@ -33,37 +33,35 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
 }) => {
   const statsRef = useRef<HTMLDivElement | null>(null);
   const footerRef = useRef<HTMLDivElement | null>(null);
-  const [statsSize, setStatsSize] = useState<{ width: number; height: number }>({
-    width: 1340,
-    height: 192,
+  const [statsSize, setStatsSize] = useState<{ width: number; height: number }>(() => {
+    const w = typeof window !== 'undefined' ? Math.max(300, Math.min(1380, window.innerWidth) - (window.innerWidth >= 640 ? 48 : 32)) : 1340;
+    return { width: w, height: 192 };
   });
-  const [footerSize, setFooterSize] = useState<{ width: number; height: number }>({
-    width: 1340,
-    height: 168,
+  const [footerSize, setFooterSize] = useState<{ width: number; height: number }>(() => {
+    const w = typeof window !== 'undefined' ? Math.max(300, Math.min(1380, window.innerWidth) - (window.innerWidth >= 640 ? 48 : 32)) : 1340;
+    return { width: w, height: 168 };
   });
 
   const [email, setEmail] = useState('');
   const [emailStatus, setEmailStatus] = useState<'idle' | 'error' | 'failed' | 'success'>('idle');
   const [submittingEmail, setSubmittingEmail] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const updateDimensions = () => {
       if (statsRef.current) {
         const sRect = statsRef.current.getBoundingClientRect();
         if (sRect.width > 0 && sRect.height > 0) {
-          setStatsSize({
-            width: Math.round(sRect.width),
-            height: Math.round(sRect.height),
-          });
+          const w = Math.round(sRect.width);
+          const h = Math.round(sRect.height);
+          setStatsSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
         }
       }
       if (footerRef.current) {
         const fRect = footerRef.current.getBoundingClientRect();
         if (fRect.width > 0 && fRect.height > 0) {
-          setFooterSize({
-            width: Math.round(fRect.width),
-            height: Math.round(fRect.height),
-          });
+          const w = Math.round(fRect.width);
+          const h = Math.round(fRect.height);
+          setFooterSize((prev) => (prev.width === w && prev.height === h ? prev : { width: w, height: h }));
         }
       }
     };
@@ -172,13 +170,13 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
 
             {/* Subtle Official World Map SVG Watermark across the Dark KPI Banner */}
             <image
-              href="/assets/aistudio/Asset_2_9ec3f5fc.svg"
+              href="/assets/aistudio/world_map_shadow.svg"
               x="0"
               y="-60"
               width={statsSize.width * 0.72}
               height={statsSize.height * 1.8}
               preserveAspectRatio="xMidYMid slice"
-              opacity="0.16"
+              opacity="0.22"
             />
 
             {/* Rightmost Commercial Fleet Truck Dusk Photo + Seamless Left-to-Right Navy Gradient */}

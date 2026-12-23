@@ -12,6 +12,14 @@ import {
 import { HeroNotchParams } from '../utils/curveGeometry';
 import { SitePageId } from './CurvedHeroSection';
 import { SubPageCurvedHeader } from './SubPageCurvedHeader';
+import { ThemedSelect } from './ThemedSelect';
+
+const FLEET_SCALE_OPTIONS = [
+  '۱ تا ۵ دستگاه (شخصی / کسب‌وکار کوچک)',
+  '۶ تا ۳۰ دستگاه (ناوگان متوسط)',
+  '۳۱ تا ۱۰۰ دستگاه (ناوگان سازمانی)',
+  'بیش از ۱۰۰ دستگاه (ناوگان بزرگ / سازمانی)',
+] as const;
 
 interface ContactPageProps {
   heroCurveConfig: Omit<HeroNotchParams, 'width' | 'height'>;
@@ -310,26 +318,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   >
                     تعداد خودروها / مقیاس ناوگان
                   </label>
-                  <select
+                  <ThemedSelect
                     id="contact-fleet"
                     name="fleet"
                     value={fleetScale}
-                    onChange={(e) => setFleetScale(e.target.value)}
-                    className="w-full rounded-xl ds-recessed-well px-3.5 py-2.5 text-xs font-bold text-[#0E1F2A] focus:outline-none focus:ring-2 focus:ring-[#F26422]"
-                  >
-                    <option value="۱ تا ۵ دستگاه (شخصی / کسب‌وکار کوچک)">
-                      ۱ تا ۵ دستگاه (شخصی / کسب‌وکار کوچک)
-                    </option>
-                    <option value="۶ تا ۳۰ دستگاه (ناوگان متوسط)">
-                      ۶ تا ۳۰ دستگاه (ناوگان متوسط)
-                    </option>
-                    <option value="۳۱ تا ۱۰۰ دستگاه (ناوگان سازمانی)">
-                      ۳۱ تا ۱۰۰ دستگاه (ناوگان سازمانی)
-                    </option>
-                    <option value="بیش از ۱۰۰ دستگاه (ناوگان بزرگ / سازمانی)">
-                      بیش از ۱۰۰ دستگاه (ناوگان بزرگ / سازمانی)
-                    </option>
-                  </select>
+                    onChange={setFleetScale}
+                    options={FLEET_SCALE_OPTIONS}
+                    ariaLabel="تعداد خودروها / مقیاس ناوگان"
+                  />
                 </div>
               )}
 
