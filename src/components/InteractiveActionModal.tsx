@@ -25,6 +25,7 @@ export const InteractiveActionModal: React.FC<InteractiveActionModalProps> = ({
   const [fleetSize, setFleetSize] = useState('۶ تا ۳۰ دستگاه (ناوگان متوسط)');
   const [errorMsg, setErrorMsg] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     setSubmitted(false);
@@ -33,8 +34,9 @@ export const InteractiveActionModal: React.FC<InteractiveActionModalProps> = ({
 
   if (!mode) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!fullName.trim() || fullName.trim().length < 3) {
       setErrorMsg(
         mode === 'login'
@@ -52,7 +54,29 @@ export const InteractiveActionModal: React.FC<InteractiveActionModalProps> = ({
       return;
     }
     setErrorMsg('');
-    setSubmitted(true);
+    if (mode === 'login') {
+      setSubmitted(true);
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const response = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'demo',
+          name: fullName,
+          phone,
+          meta: { fleetScale: fleetSize, model: selectedProduct?.name, request: mode },
+        }),
+      });
+      if (!response.ok) throw new Error('Request failed');
+      setSubmitted(true);
+    } catch {
+      setErrorMsg('ثبت درخواست انجام نشد. لطفاً دوباره تلاش کنید.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resetAndClose = () => {
@@ -328,6 +352,7 @@ export const InteractiveActionModal: React.FC<InteractiveActionModalProps> = ({
                 )}
                 <button
                   type="submit"
+                  disabled={submitting}
                   className="inline-flex items-center gap-2 rounded-full bg-gradient-to-l from-[#FF7B3D] to-[#F26422] hover:from-[#F26422] hover:to-[#D95114] text-white font-extrabold text-xs px-6 py-2.5 shadow-md cursor-pointer"
                 >
                   <PhoneCall className="w-3.5 h-3.5" />

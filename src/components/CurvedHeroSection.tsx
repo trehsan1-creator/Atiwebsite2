@@ -109,6 +109,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
   const heroSlides = Array.isArray(cmsSlides) && cmsSlides.length > 0 ? cmsSlides : HERO_SLIDES;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>({
     width: 1340,
     height: 560,
@@ -137,6 +138,25 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
 
   const handleNextSlide = () => {
     setActiveSlideIndex((prev) => (prev + 1) % heroSlides.length);
+  };
+
+  const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length !== 1) {
+      touchStart.current = null;
+      return;
+    }
+    touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || event.changedTouches.length !== 1 || window.matchMedia('(min-width: 640px)').matches) return;
+    const deltaX = event.changedTouches[0].clientX - start.x;
+    const deltaY = event.changedTouches[0].clientY - start.y;
+    if (Math.abs(deltaX) < 50 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    if (deltaX < 0) handleNextSlide();
+    else handlePrevSlide();
   };
 
   useEffect(() => {
@@ -459,7 +479,22 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
         <div
           className="relative z-20 grid grid-cols-1 lg:grid-cols-12 items-center gap-5 px-4 sm:px-10 pb-5 pt-6 sm:pt-7 lg:pt-0 flex-1"
           dir="rtl"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={() => { touchStart.current = null; }}
         >
+          {heroSlides.length > 1 && (
+            <>
+              <button type="button" onClick={handleNextSlide} aria-label="اسلاید بعدی"
+                className="absolute left-0 top-1/2 z-30 flex h-28 w-10 -translate-y-1/2 items-center justify-start rounded-r-full bg-gradient-to-r from-[#5AA5C8]/25 to-transparent pl-1 text-white/70 sm:hidden">
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+              <button type="button" onClick={handlePrevSlide} aria-label="اسلاید قبلی"
+                className="absolute right-0 top-1/2 z-30 flex h-28 w-10 -translate-y-1/2 items-center justify-end rounded-l-full bg-gradient-to-l from-[#5AA5C8]/25 to-transparent pr-1 text-white/70 sm:hidden">
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </>
+          )}
           {/* Right Column in RTL (5 cols): Display Headline, Subtitle, Primary CTA & Recessed Vertical Carousel Dots */}
           <div className="lg:col-span-5 flex items-center justify-start gap-5 pr-1 lg:pr-2">
             {/* Vertical Pagination Dots inside a Sunken Dark Capsule Trench */}
@@ -549,66 +584,6 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
               imageFit={'imageFit' in currentSlide && currentSlide.imageFit === 'cover' ? 'cover' : 'contain'}
             />
 
-            {/* Mobile Slider Controls (< sm): Prev / Dots / Next */}
-            <div
-              className="ds-dark-recessed-well flex sm:hidden items-center justify-center gap-2 px-2.5 py-1.5 rounded-full border border-white/10 backdrop-blur-md"
-              dir="rtl"
-            >
-              <button
-                type="button"
-                onClick={handlePrevSlide}
-                aria-label="اسلاید قبلی"
-                className="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/15 active:scale-95 text-slate-200 transition-all cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-
-              <div
-                className="flex items-center gap-2 px-1"
-                role="tablist"
-                aria-label="اسلایدهای معرفی"
-              >
-                {heroSlides.map((slide, idx) => {
-                  const isCurrent = idx === activeSlideIndex;
-                  return (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isCurrent}
-                      aria-label={`اسلاید ${idx + 1}: ${slide.titleLine1}`}
-                      onClick={() => setActiveSlideIndex(idx)}
-                      className={`relative h-2 rounded-full transition-all duration-300 cursor-pointer overflow-hidden ${
-                        isCurrent
-                          ? 'w-9 bg-white/15 shadow-[inset_0_1px_2px_rgba(0,0,0,0.45),0_0_10px_rgba(242,100,34,0.28)] ring-1 ring-[#F26422]/40'
-                          : 'w-2 bg-slate-500/60 hover:bg-slate-400'
-                      }`}
-                    >
-                      {isCurrent && (
-                        <motion.span
-                          key={`mob-fill-${activeSlideIndex}`}
-                          aria-hidden="true"
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{ duration: SLIDE_DURATION_MS / 1000, ease: 'linear' }}
-                          style={{ transformOrigin: 'right center' }}
-                          className="absolute inset-0 rounded-full bg-gradient-to-l from-[#FF9A5C] via-[#F26422] to-[#D95114] shadow-[0_0_12px_#F26422]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleNextSlide}
-                aria-label="اسلاید بعدی"
-                className="w-7 h-7 rounded-full flex items-center justify-center bg-white/5 hover:bg-white/15 active:scale-95 text-slate-200 transition-all cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-            </div>
           </div>
         </div>
       </div>

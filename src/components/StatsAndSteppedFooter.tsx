@@ -43,7 +43,8 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
   });
 
   const [email, setEmail] = useState('');
-  const [emailStatus, setEmailStatus] = useState<'idle' | 'error' | 'success'>('idle');
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'error' | 'failed' | 'success'>('idle');
+  const [submittingEmail, setSubmittingEmail] = useState(false);
 
   useEffect(() => {
     const updateDimensions = () => {
@@ -104,15 +105,29 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
     tension: footerCurveConfig.tension,
   });
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingEmail) return;
     const trimmed = email.trim();
     if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       setEmailStatus('error');
       return;
     }
-    setEmailStatus('success');
-    setEmail('');
+    setSubmittingEmail(true);
+    try {
+      const response = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'newsletter', email: trimmed }),
+      });
+      if (!response.ok) throw new Error('Request failed');
+      setEmailStatus('success');
+      setEmail('');
+    } catch {
+      setEmailStatus('failed');
+    } finally {
+      setSubmittingEmail(false);
+    }
   };
 
   return (
@@ -359,6 +374,7 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
               >
                 <button
                   type="submit"
+                  disabled={submittingEmail}
                   aria-label="ثبت ایمیل"
                   className="w-8 h-8 rounded-full ds-protruding-pill text-white flex items-center justify-center shrink-0 transition-transform hover:scale-105 cursor-pointer"
                 >
@@ -440,7 +456,7 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
               ) : (
                 <span className="text-amber-400 flex items-center gap-1">
                   <AlertCircle className="w-3.5 h-3.5" />
-                  لطفاً یک آدرس ایمیل معتبر وارد نمایید.
+                  {emailStatus === 'failed' ? 'ثبت ایمیل انجام نشد. لطفاً دوباره تلاش کنید.' : 'لطفاً یک آدرس ایمیل معتبر وارد نمایید.'}
                 </span>
               )}
             </div>

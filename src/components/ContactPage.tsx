@@ -55,6 +55,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const [notes, setNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   // Sync URL/prop prefill from hardware product card (`model`) or plan/custom CTA (`service`)
@@ -93,8 +94,9 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     setTimeout(() => setCopiedEmail(false), 1800);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!name.trim()) {
       setErrorMsg('لطفاً نام و نام خانوادگی را وارد نمایید.');
       return;
@@ -104,7 +106,28 @@ export const ContactPage: React.FC<ContactPageProps> = ({
       return;
     }
     setErrorMsg('');
-    setSubmitted(true);
+    setSubmitted(false);
+    setSubmitting(true);
+    try {
+      const response = await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'demo',
+          name,
+          org: kind === 'personal' ? '' : org,
+          phone,
+          message: notes,
+          meta: { kind, fleetScale, sensors: selectedSensors, model: initialModel },
+        }),
+      });
+      if (!response.ok) throw new Error('Request failed');
+      setSubmitted(true);
+    } catch {
+      setErrorMsg('ثبت درخواست انجام نشد. لطفاً دوباره تلاش کنید.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const isPersonal = kind === 'personal';
@@ -361,6 +384,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 
               <button
                 type="submit"
+                disabled={submitting}
                 className="w-full ds-protruding-pill inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-l from-[#FF7B3D] to-[#F26422] hover:from-[#F26422] hover:to-[#D95114] text-white font-extrabold text-xs sm:text-sm py-3.5 px-6 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
