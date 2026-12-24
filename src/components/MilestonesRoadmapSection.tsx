@@ -220,23 +220,18 @@ export const MilestonesRoadmapSection: React.FC = () => {
     >
       <style>{`
         .scale-showcase {
-          --bg: #102333;
-          --bg2: #173149;
-          --ink: #eaf9ff;
-          --mute: #8fb0c2;
-          --cyan: #ff7a1a;
-          --rib: rgba(255, 122, 26, 0.16);
-          background:
-            radial-gradient(900px 600px at 88% 4%, rgba(255, 122, 26, 0.30), transparent 70%),
-            radial-gradient(800px 700px at 2% 58%, rgba(255, 122, 26, 0.16), transparent 70%),
-            linear-gradient(180deg, transparent 60%, rgba(255, 122, 26, 0.22) 100%),
-            #102333;
+          --bg: #EFF2F6;
+          --bg2: #DCE5ED;
+          --ink: #102333;
+          --mute: #102333;
+          --cyan: #102333;
+          --rib: rgba(16, 35, 51, 0.16);
+          background: transparent;
           color: var(--ink);
           font-family: 'Peyda', Tahoma, system-ui, sans-serif;
           overflow-x: hidden;
-          border-radius: 34px;
-          border: 1px solid rgba(255, 122, 26, 0.22);
-          box-shadow: 0 20px 45px -12px rgba(16, 35, 51, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+          border: none;
+          box-shadow: none;
         }
         .scale-showcase[data-theme="light"] {
           --bg: #fff7f0;
@@ -321,10 +316,10 @@ export const MilestonesRoadmapSection: React.FC = () => {
         }
         .scale-showcase .scale-n {
           font-family: 'Peyda', Tahoma, system-ui, sans-serif;
-          font-weight: 200;
+          font-weight: 700;
           font-size: clamp(52px, 8.5vw, 130px);
           line-height: 1.05;
-          color: var(--cyan);
+          color: #F26422;
           opacity: 0.28;
           transition: opacity 0.8s, text-shadow 0.8s;
           white-space: nowrap;
@@ -333,6 +328,7 @@ export const MilestonesRoadmapSection: React.FC = () => {
           font-size: 0.32em;
           margin-right: 0.15em;
           font-weight: 300;
+          color: var(--ink);
         }
         .scale-showcase .scale-n i {
           font-style: normal;
@@ -340,7 +336,7 @@ export const MilestonesRoadmapSection: React.FC = () => {
         }
         .scale-showcase .scale-row.on .scale-n {
           opacity: 1;
-          text-shadow: 0 0 40px color-mix(in srgb, var(--cyan) 45%, transparent);
+          text-shadow: none;
         }
         .scale-showcase .scale-l {
           margin: 10px 0 0;
@@ -423,8 +419,10 @@ export const MilestonesRoadmapSection: React.FC = () => {
               />
             </mask>
             <radialGradient id="scale-g">
-              <stop offset="0" stopColor="var(--cyan)" />
-              <stop offset="1" stopColor="var(--cyan)" stopOpacity="0" />
+              <stop offset="0%" stopColor="var(--cyan)" stopOpacity="0.52" />
+              <stop offset="32%" stopColor="var(--cyan)" stopOpacity="0.22" />
+              <stop offset="68%" stopColor="var(--cyan)" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="var(--cyan)" stopOpacity="0" />
             </radialGradient>
           </defs>
           <path
@@ -445,7 +443,7 @@ export const MilestonesRoadmapSection: React.FC = () => {
             mask="url(#scale-m)"
           />
           <g id="scale-nodes" ref={nodesRef}></g>
-          <circle id="scale-orb" ref={orbRef} r="26" fill="url(#scale-g)" />
+          <circle id="scale-orb" ref={orbRef} r="34" fill="url(#scale-g)" />
         </svg>
 
         <section className="scale-row a">

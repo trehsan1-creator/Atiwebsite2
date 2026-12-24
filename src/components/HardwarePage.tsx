@@ -288,9 +288,10 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
                 {/* 3D Device Image Showcase */}
                 <div className="relative h-24 sm:h-48 flex items-center justify-center my-1 sm:my-2">
                   <div
-                    className="absolute inset-3 sm:inset-6 rounded-full opacity-25 pointer-events-none transition-opacity duration-300 group-hover:opacity-45"
+                    className="absolute -inset-4 pointer-events-none opacity-50 transition-opacity duration-300 group-hover:opacity-75"
                     style={{
-                      background: `radial-gradient(circle, ${card.accentHex} 0%, transparent 70%)`,
+                      background:
+                        'radial-gradient(ellipse 58% 48% at 50% 50%, rgba(242, 100, 34, 0.55) 0%, rgba(242, 100, 34, 0.24) 42%, rgba(242, 100, 34, 0.06) 72%, transparent 100%)',
                     }}
                   />
                   <img

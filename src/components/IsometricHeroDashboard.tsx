@@ -66,8 +66,8 @@ export const IsometricHeroDashboard: React.FC<IsometricHeroDashboardProps> = ({
             decoding="async"
             initial={{
               opacity: 0,
-              x: safeX,
-              y: safeY + 10,
+              x: safeX + 54,
+              y: safeY,
               scaleX: scaleX * 0.96,
               scaleY: safeScale * 0.96,
               rotate: safeRotate,
@@ -82,13 +82,13 @@ export const IsometricHeroDashboard: React.FC<IsometricHeroDashboardProps> = ({
             }}
             exit={{
               opacity: 0,
-              x: safeX,
-              y: safeY - 10,
+              x: safeX - 54,
+              y: safeY,
               scaleX: scaleX * 0.96,
               scaleY: safeScale * 0.96,
               rotate: safeRotate,
             }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
             className={`w-full max-w-[510px] xl:max-w-[560px] max-h-[360px] xl:max-h-[395px] h-auto ${
               imageFit === 'cover' ? 'object-cover rounded-2xl' : 'object-contain'
             } pointer-events-none filter drop-shadow-[0_24px_48px_rgba(4,10,16,0.85)] drop-shadow-[0_0_24px_rgba(16,35,51,0.7)] drop-shadow-[0_0_18px_rgba(56,189,248,0.18)]`}

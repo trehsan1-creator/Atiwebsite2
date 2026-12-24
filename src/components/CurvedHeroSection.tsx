@@ -534,13 +534,19 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigatePage(item.id)}
-                  className={`flex-1 py-1 px-2 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'bg-[#F26422] text-white shadow-sm'
-                      : 'text-slate-300 hover:text-white'
+                  className={`relative flex-1 py-1 px-2 rounded-xl text-[11px] font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                    isActive ? 'text-white' : 'text-slate-300 hover:text-white'
                   }`}
                 >
-                  {item.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="mobile-nav-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.8 }}
+                      className="absolute inset-0 rounded-xl bg-[#F26422] shadow-sm -z-10"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </button>
               );
             })}
@@ -601,10 +607,10 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                 <motion.div
                   key={currentSlide.id}
                   style={{ paddingBottom: '0px' }}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35, ease: 'easeInOut' }}
                 >
                   {/* Reference Eyebrow Tag */}
                   <div className="ds-dark-recessed-well inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 rounded-full text-[9.5px] sm:text-[10.5px] font-bold text-slate-300 mb-2 sm:mb-2.5 border border-white/10">

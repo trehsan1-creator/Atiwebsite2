@@ -4,6 +4,7 @@
  */
 
 import React, { Suspense, useEffect, useLayoutEffect, useState, useTransition } from 'react';
+import { motion } from 'motion/react';
 import { ArrowLeft, LogIn } from 'lucide-react';
 import {
   CurvedHeroSection,
@@ -280,13 +281,19 @@ export default function App() {
                     onPointerEnter={() => prefetchPageChunk(item.id)}
                     onFocus={() => prefetchPageChunk(item.id)}
                     onClick={() => handleNavigatePage(item.id)}
-                    className={`px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10.5px] sm:text-xs font-bold sm:font-extrabold text-center transition-all cursor-pointer whitespace-nowrap flex-1 sm:flex-initial ${
-                      isActive
-                        ? 'bg-[#F26422] text-white shadow-[0_2px_8px_rgba(242,100,34,0.4)]'
-                        : 'text-slate-200 hover:text-white hover:bg-white/12'
+                    className={`relative px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10.5px] sm:text-xs font-bold sm:font-extrabold text-center transition-colors cursor-pointer whitespace-nowrap flex-1 sm:flex-initial ${
+                      isActive ? 'text-white' : 'text-slate-200 hover:text-white hover:bg-white/10'
                     }`}
                   >
-                    {item.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="sticky-nav-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.8 }}
+                        className="absolute inset-0 rounded-full bg-[#F26422] shadow-[0_2px_8px_rgba(242,100,34,0.4)] -z-10"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
                   </button>
                 );
               })}

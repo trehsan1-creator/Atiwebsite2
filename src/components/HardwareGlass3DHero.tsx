@@ -26,19 +26,19 @@ const MORPH_LAYERS: MorphLayer[] = [
   {
     id: 'bottom',
     src: '/assets/aistudio/fmb920_morph_bottom.webp',
-    alt: 'بدنه پایینی شیشه‌ای و باتری لیتیوم‌یونی ردیاب FMB920',
+    alt: 'بدنه پایینی شیشه‌ای ردیاب FMB920',
     zIndex: 10,
-    closedX: '-0.34%',
-    closedY: '-22.12%',
+    closedX: '-0.38%',
+    closedY: '-23.08%',
     fadeMode: 'handoff',
   },
   {
     id: 'pcb',
     src: '/assets/aistudio/fmb920_morph_pcb.webp',
-    alt: 'برد الکترونیکی ردیاب FMB920',
+    alt: 'برد الکترونیکی و باتری لیتیوم‌یونی ردیاب FMB920',
     zIndex: 30,
-    closedX: '0%',
-    closedY: '-2.40%',
+    closedX: '-0.38%',
+    closedY: '0.10%',
     fadeMode: 'handoff',
   },
   {
@@ -46,8 +46,8 @@ const MORPH_LAYERS: MorphLayer[] = [
     src: '/assets/aistudio/fmb920_morph_top.webp',
     alt: 'قاب شیشه‌ای بالایی ردیاب FMB920',
     zIndex: 40,
-    closedX: '-0.29%',
-    closedY: '23.56%',
+    closedX: '-0.38%',
+    closedY: '24.52%',
     fadeMode: 'handoff',
   },
 ];
@@ -64,13 +64,18 @@ export const HardwareGlass3DHero: React.FC<HardwareGlass3DHeroProps> = ({
   className = '',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const lastPointerTypeRef = useRef<string>('mouse');
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
+  const [isToggledOpen, setIsToggledOpen] = useState(false);
 
-  // Starts closed by default; opens into exploded view on hover
-  const isClosed = !isHovered;
+  // Desktop: opens on mouse hover and closes on leave.
+  // Mobile/Touch: toggles open/closed on each tap.
+  const isOpen = isHovered || isToggledOpen;
+  const isClosed = !isOpen;
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -79,24 +84,53 @@ export const HardwareGlass3DHero: React.FC<HardwareGlass3DHeroProps> = ({
     setMouseOffset({ x: xRel * 10, y: -yRel * 8 });
   };
 
-  const handleMouseEnter = () => {
-    setIsHovered(true);
+  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
+    lastPointerTypeRef.current = e.pointerType;
+    if (e.pointerType === 'mouse') {
+      setIsHovered(true);
+    }
   };
 
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    setMouseOffset({ x: 0, y: 0 });
+  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse') {
+      setIsHovered(false);
+      setMouseOffset({ x: 0, y: 0 });
+    }
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    lastPointerTypeRef.current = e.pointerType;
+  };
+
+  const handleClick = () => {
+    // Only toggle on touch / pen taps; desktop mouse already opens on hover and closes on leave.
+    if (lastPointerTypeRef.current !== 'mouse') {
+      setIsToggledOpen((prev) => !prev);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setIsToggledOpen((prev) => !prev);
+    }
   };
 
   return (
     <div
       ref={containerRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      className={`relative w-full h-full flex items-center justify-center select-none cursor-pointer ${className}`}
+      role="button"
+      tabIndex={0}
+      aria-pressed={isOpen}
+      onPointerMove={handlePointerMove}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onPointerDown={handlePointerDown}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
+      className={`relative w-full h-full flex items-center justify-center select-none cursor-pointer touch-manipulation focus:outline-none ${className}`}
       style={{ perspective: 1200 }}
-      aria-label="ردیاب سخت‌افزاری شیشه‌ای سه‌بعدی تعاملی آتی‌فرزام؛ با رفتن ماوس قطعات باز شده و با برداشتن ماوس دوباره بسته می‌شود"
+      aria-label="ردیاب سخت‌افزاری شیشه‌ای سه‌بعدی تعاملی آتی‌فرزام؛ با رفتن ماوس یا لمس در موبایل قطعات باز و بسته می‌شود"
     >
       <motion.div
         className="relative h-full max-w-full aspect-square flex items-center justify-center"
@@ -106,7 +140,7 @@ export const HardwareGlass3DHero: React.FC<HardwareGlass3DHeroProps> = ({
             'drop-shadow(0 24px 48px rgba(0,0,0,0.68)) drop-shadow(0 0 24px rgba(255,255,255,0.16)) drop-shadow(0 0 14px rgba(56,189,248,0.14))',
         }}
         animate={
-          isHovered
+          isOpen
             ? {
                 y: -4,
                 rotateY: mouseOffset.x,
@@ -122,7 +156,7 @@ export const HardwareGlass3DHero: React.FC<HardwareGlass3DHeroProps> = ({
               }
         }
         transition={
-          isHovered
+          isOpen
             ? { type: 'spring', stiffness: 260, damping: 22 }
             : {
                 y: { duration: 4.8, repeat: Infinity, ease: 'easeInOut' },

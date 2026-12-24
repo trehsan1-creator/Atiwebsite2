@@ -297,13 +297,19 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigatePage(item.id)}
-                  className={`flex-1 py-1 px-1 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer whitespace-nowrap text-center ${
-                    isActive
-                      ? 'bg-[#F26422] text-white shadow-sm'
-                      : 'text-slate-300 hover:text-[#FF7B3D]'
+                  className={`relative flex-1 py-1 px-1 rounded-xl text-[11px] font-extrabold transition-colors cursor-pointer whitespace-nowrap text-center ${
+                    isActive ? 'text-white' : 'text-slate-300 hover:text-[#FF7B3D]'
                   }`}
                 >
-                  {item.label}
+                  {isActive && (
+                    <motion.span
+                      layoutId="mobile-nav-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34, mass: 0.8 }}
+                      className="absolute inset-0 rounded-xl bg-[#F26422] shadow-sm -z-10"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </button>
               );
             })}

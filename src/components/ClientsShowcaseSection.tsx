@@ -1,7 +1,30 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'motion/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BrandWedgeIcon } from './BrandWedgeIcon';
+
+const ARROW_WEDGE_PATH =
+  'M 20 0 L 31 1 L 37 2 L 42 3 L 50 5 L 54 6 L 62 9 L 67 11 L 81 18 L 86 21 L 89 23 L 92 25 L 96 28 L 100 31 L 108 38 L 112 42 L 119 50 L 122 54 L 125 58 L 127 61 L 129 64 L 132 69 L 135 75 L 140 85 L 143 93 L 144 96 L 147 107 L 148 112 L 149 119 L 150 129 L 150 140 L 149 142 L 148 144 L 145 147 L 143 148 L 141 149 L 10 149 L 8 148 L 6 147 L 3 144 L 2 142 L 1 140 L 1 9 L 2 6 L 6 2 L 8 1 L 10 0 Z';
+
+const ClientArrowWedge: React.FC<{ direction: 'left' | 'right' }> = ({ direction }) => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="-8 -8 216 216"
+    fill="currentColor"
+    xmlns="http://www.w3.org/2000/svg"
+    className="transition-transform duration-150 group-active:scale-90"
+    aria-hidden="true"
+  >
+    <path
+      d={ARROW_WEDGE_PATH}
+      transform={
+        direction === 'left'
+          ? 'translate(100, 100) rotate(45) translate(-75, -75)'
+          : 'translate(100, 100) scale(-1, 1) rotate(45) translate(-75, -75)'
+      }
+    />
+  </svg>
+);
 import { useSiteContent } from '../lib/content';
 
 export interface ClientPartnerItem {
@@ -176,24 +199,24 @@ export const ClientsShowcaseSection: React.FC = () => {
 
       {/* 2. Bare Sliding Carousel Track (Directly over main page backdrop) */}
       <div className="relative w-full py-6 sm:py-10">
-        {/* Tiny Minimal Left / Right Controls */}
+        {/* Minimal Outward Wedge Controls (matching Hero slider arrows) */}
         {totalSingle > 1 && (
           <>
             <button
               type="button"
               onClick={() => stepSlide(-1)}
               aria-label="مشتری قبلی"
-              className="absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-40 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/80 hover:bg-white border border-[#0E1F2A]/10 hover:border-[#F26422]/40 text-[#526574] hover:text-[#F26422] shadow-[0_4px_12px_rgba(14,31,42,0.08)] backdrop-blur-sm flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer opacity-75 hover:opacity-100"
+              className="group absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-40 h-12 w-10 bg-transparent text-[#102333]/70 hover:text-[#F26422] flex items-center justify-center transition-colors duration-200 cursor-pointer focus:outline-none"
             >
-              <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <ClientArrowWedge direction="right" />
             </button>
             <button
               type="button"
               onClick={() => stepSlide(1)}
               aria-label="مشتری بعدی"
-              className="absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-40 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/80 hover:bg-white border border-[#0E1F2A]/10 hover:border-[#F26422]/40 text-[#526574] hover:text-[#F26422] shadow-[0_4px_12px_rgba(14,31,42,0.08)] backdrop-blur-sm flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer opacity-75 hover:opacity-100"
+              className="group absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-40 h-12 w-10 bg-transparent text-[#102333]/70 hover:text-[#F26422] flex items-center justify-center transition-colors duration-200 cursor-pointer focus:outline-none"
             >
-              <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <ClientArrowWedge direction="left" />
             </button>
           </>
         )}
