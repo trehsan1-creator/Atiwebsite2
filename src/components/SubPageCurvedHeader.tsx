@@ -351,7 +351,7 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
                   <button
                     type="button"
                     onClick={onSecondaryCta}
-                    className="ds-dark-recessed-well inline-flex items-center gap-1 rounded-full hover:bg-white/15 text-white font-bold text-[9.5px] sm:text-[10px] px-2.5 py-0.5 sm:py-1 border border-white/15 transition-all hover:-translate-y-0.5 cursor-pointer shadow-sm group"
+                    className="ds-dark-recessed-well inline-flex items-center gap-1 rounded-full hover:bg-white/15 text-white font-bold text-[11px] sm:text-xs px-2.5 py-0.5 sm:py-1 border border-white/15 transition-all hover:-translate-y-0.5 cursor-pointer shadow-sm group"
                   >
                     <span>{secondaryCtaLabel}</span>
                     <ArrowLeft className="w-2.5 h-2.5 text-[#38BDF8] transition-transform duration-200 group-hover:-translate-x-0.5" />

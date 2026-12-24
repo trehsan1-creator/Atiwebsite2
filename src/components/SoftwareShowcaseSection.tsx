@@ -236,7 +236,7 @@ export const SoftwareShowcaseSection: React.FC = () => {
                         </div>
                       </div>
                       <span
-                        className={`text-[10px] sm:text-xs font-bold leading-tight transition-colors text-center ${
+                        className={`text-xs font-bold leading-tight transition-colors text-center ${
                           isSelected ? 'text-[#FF7B3D]' : 'text-slate-400 group-hover:text-slate-200'
                         }`}
                       >

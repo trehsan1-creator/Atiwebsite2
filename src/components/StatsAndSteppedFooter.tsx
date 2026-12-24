@@ -224,55 +224,57 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
           {/* Rightmost 2 Columns in RTL: Dedicated visual window for the Highway Truck */}
           <div className="hidden lg:block lg:col-span-2" aria-hidden="true" />
 
-          {/* KPI Dials Cluster (6 Columns on Desktop / Compact Centered Row on Mobile): Circular & Compact */}
-          <div className="col-span-1 sm:col-span-2 lg:col-span-6 flex items-center justify-center gap-2.5 sm:gap-3.5 lg:gap-4 my-1 lg:my-0">
+          {/* KPI Dials Cluster (6 Columns on Desktop / Compact Centered Row on Mobile): Circular & Readable */}
+          <div className="col-span-1 sm:col-span-2 lg:col-span-6 flex items-center justify-center gap-2.5 sm:gap-3.5 lg:gap-4 my-1 lg:my-0 min-w-0">
             {/* KPI 1: ۹۹.۹٪ پایداری ارتباط و ثبت نقطه */}
-            <div className="relative ds-dark-recessed-well rounded-full aspect-square w-[76px] h-[76px] sm:w-[86px] sm:h-[86px] lg:w-[92px] lg:h-[92px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 hover:shadow-[0_0_16px_rgba(56,189,248,0.2)] transition-all duration-300 shrink-0">
-              <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-gradient-to-b from-[#1E3B4F] to-[#102333] border border-white/20 shadow-[0_4px_10px_rgba(0,0,0,0.5)] flex items-center justify-center text-[#38BDF8] group-hover:-translate-y-0.5 transition-transform">
-                <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+            <div className="relative ds-dark-recessed-well rounded-full aspect-square w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] lg:w-[114px] lg:h-[114px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 hover:shadow-[0_0_16px_rgba(56,189,248,0.2)] transition-all duration-300 shrink-0 px-1">
+              <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-b from-[#1E3B4F] to-[#102333] border border-white/20 shadow-[0_4px_10px_rgba(0,0,0,0.5)] flex items-center justify-center text-[#38BDF8] group-hover:-translate-y-0.5 transition-transform">
+                <Clock className="w-3 h-3" />
               </div>
-              <div className="ds-kpi-number-3d text-[11.5px] sm:text-[13.5px] font-extrabold tracking-tight tabular-nums pt-1 leading-none">
+              <div className="ds-kpi-number-3d text-[13px] sm:text-[15px] lg:text-[16px] font-extrabold tracking-tight tabular-nums pt-1 leading-none">
                 ۹۹.۹٪
               </div>
-              <div className="text-[7.5px] sm:text-[8px] font-medium text-slate-300 mt-1 leading-[1.2] text-center max-w-[62px] sm:max-w-[70px]">
+              <div className="text-[10px] sm:text-[11px] font-medium text-slate-200 mt-1.5 leading-[1.28] text-center max-w-[82px] sm:max-w-[94px]">
                 <span className="block">پایداری ارتباط</span>
-                <span className="block text-slate-400 text-[6.5px] sm:text-[7px]">و ثبت نقطه</span>
+                <span className="block text-slate-300 text-[9.5px] sm:text-[10px]">و ثبت نقطه</span>
               </div>
             </div>
 
             {/* KPI 2: ۹ گزارش تحلیلی با خروجی Excel */}
-            <div className="relative ds-dark-recessed-well rounded-full aspect-square w-[76px] h-[76px] sm:w-[86px] sm:h-[86px] lg:w-[92px] lg:h-[92px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 hover:shadow-[0_0_16px_rgba(242,100,34,0.25)] transition-all duration-300 shrink-0">
-              <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-gradient-to-b from-[#FF7B3D] to-[#F26422] border border-white/30 shadow-[0_4px_10px_rgba(242,100,34,0.45)] flex items-center justify-center text-white group-hover:-translate-y-0.5 transition-transform">
-                <Truck className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+            <div className="relative ds-dark-recessed-well rounded-full aspect-square w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] lg:w-[114px] lg:h-[114px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 hover:shadow-[0_0_16px_rgba(242,100,34,0.25)] transition-all duration-300 shrink-0 px-1">
+              <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-b from-[#FF7B3D] to-[#F26422] border border-white/30 shadow-[0_4px_10px_rgba(242,100,34,0.45)] flex items-center justify-center text-white group-hover:-translate-y-0.5 transition-transform">
+                <Truck className="w-3 h-3" />
               </div>
-              <div className="ds-kpi-number-3d text-[11.5px] sm:text-[13.5px] font-extrabold tracking-tight tabular-nums pt-1 leading-none">
+              <div className="ds-kpi-number-3d text-[13px] sm:text-[15px] lg:text-[16px] font-extrabold tracking-tight tabular-nums pt-1 leading-none">
                 ۹ گزارش
               </div>
-              <div className="text-[7.5px] sm:text-[8px] font-medium text-slate-300 mt-1 leading-[1.2] text-center max-w-[62px] sm:max-w-[70px]">
+              <div className="text-[10px] sm:text-[11px] font-medium text-slate-200 mt-1.5 leading-[1.28] text-center max-w-[82px] sm:max-w-[94px]">
                 <span className="block">تحلیلی با</span>
-                <span className="block text-slate-400 text-[6.5px] sm:text-[7px]">خروجی Excel</span>
+                <span className="block text-slate-300 text-[9.5px] sm:text-[10px]">خروجی Excel</span>
               </div>
             </div>
 
             {/* KPI 3: API اتصال دوطرفه به ERP سازمان */}
-            <div className="relative ds-dark-recessed-well rounded-full aspect-square w-[76px] h-[76px] sm:w-[86px] sm:h-[86px] lg:w-[92px] lg:h-[92px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 hover:shadow-[0_0_16px_rgba(56,189,248,0.2)] transition-all duration-300 shrink-0">
-              <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-full bg-gradient-to-b from-[#1E3B4F] to-[#102333] border border-white/20 shadow-[0_4px_10px_rgba(0,0,0,0.5)] flex items-center justify-center text-[#38BDF8] group-hover:-translate-y-0.5 transition-transform">
-                <CarFront className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+            <div className="relative ds-dark-recessed-well rounded-full aspect-square w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] lg:w-[114px] lg:h-[114px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 hover:shadow-[0_0_16px_rgba(56,189,248,0.2)] transition-all duration-300 shrink-0 px-1">
+              <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-b from-[#1E3B4F] to-[#102333] border border-white/20 shadow-[0_4px_10px_rgba(0,0,0,0.5)] flex items-center justify-center text-[#38BDF8] group-hover:-translate-y-0.5 transition-transform">
+                <CarFront className="w-3 h-3" />
               </div>
-              <div className="ds-kpi-number-3d text-[10.5px] sm:text-[12px] font-extrabold tracking-tight tabular-nums pt-1 leading-none" dir="ltr">
+              <div className="ds-kpi-number-3d text-[11.5px] sm:text-[13px] lg:text-[13.5px] font-extrabold tracking-tight tabular-nums pt-1 leading-none" dir="ltr">
                 &lt; 2m / API
               </div>
-              <div className="text-[7.5px] sm:text-[8px] font-medium text-slate-300 mt-1 leading-[1.2] text-center max-w-[62px] sm:max-w-[70px]">
+              <div className="text-[10px] sm:text-[11px] font-medium text-slate-200 mt-1.5 leading-[1.28] text-center max-w-[82px] sm:max-w-[94px]">
                 <span className="block">دقت موقعیت</span>
-                <span className="block text-slate-400 text-[6.5px] sm:text-[7px]">و اتصال ERP</span>
+                <span className="block text-slate-300 text-[9.5px] sm:text-[10px]">و اتصال ERP</span>
               </div>
             </div>
           </div>
 
           {/* Leftmost Block (4 cols): CTA Copy & 3D Protruding White Pill Button from Reference */}
-          <div className="lg:col-span-4 flex flex-col items-center text-center px-2">
-            <h3 className="ds-text-sculpted-dark text-xs sm:text-[15px] sm:leading-snug font-extrabold mb-2.5 max-w-[340px]">
-              آمادهٔ تجهیز ناوگان یا مشاهدهٔ دموی زندهٔ MyFarzam هستید؟
+          <div className="lg:col-span-4 flex flex-col items-center text-center px-2 min-w-0 w-full">
+            <h3 className="text-white text-xs sm:text-[15px] sm:leading-snug font-extrabold mb-2.5 max-w-[320px] w-full break-words">
+              آمادهٔ تجهیز ناوگان یا مشاهدهٔ دموی زندهٔ{' '}
+              <bdi dir="ltr" className="inline-block">MyFarzam</bdi>{' '}
+              هستید؟
             </h3>
             <button
               type="button"

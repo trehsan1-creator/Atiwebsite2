@@ -308,7 +308,7 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
                   <h3 className="text-[12px] sm:text-lg font-black text-white leading-tight sm:leading-snug group-hover:text-[#FF7B3D] transition-colors">
                     {card.name}
                   </h3>
-                  <bdi dir="ltr" className="block text-[10px] sm:text-xs font-semibold tracking-wide text-slate-300">{card.seriesCode}</bdi>
+                  <bdi dir="ltr" className="block text-xs font-semibold tracking-wide text-slate-300">{card.seriesCode}</bdi>
                 </div>
 
                 {/* Dedicated Page Link Affordance Bar */}

@@ -262,7 +262,7 @@ export const InteractiveActionModal: React.FC<InteractiveActionModalProps> = ({
                     </div>
                   </div>
                   <div className="text-left">
-                    <div className="text-[10px] text-[#1E88A8] font-bold">
+                    <div className="text-xs text-[#1E88A8] font-bold">
                       {selectedProduct.tag}
                     </div>
                   </div>
