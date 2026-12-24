@@ -201,6 +201,207 @@
   }
 }
 
+/* ============================================================================
+   3D Glass Logo Internal Optical Light Flow (Magnific-inspired, mask-locked)
+   Dominant luminous navy light + restrained warm orange subsurface light
+   Zero dark multiply shadows — keeps frosted crystal bright and radiant.
+   ============================================================================ */
+
+.af-glass-navy-light-a,
+.af-glass-navy-light-b,
+.af-glass-navy-glow,
+.af-glass-navy-core,
+.af-glass-orange-tint,
+.af-glass-orange-glow,
+.af-glass-sheen {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Primary #102333 brand-navy light — tints frosted crystal without muddy shadows */
+.af-glass-navy-light-a {
+  width: 120%;
+  height: 78%;
+  margin-left: -60%;
+  margin-top: -39%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 35, 51, 0.98) 0%,
+    rgba(16, 35, 51, 0.80) 36%,
+    rgba(16, 35, 51, 0.36) 66%,
+    rgba(16, 35, 51, 0) 84%
+  );
+  animation: af-glass-navy-path-a 8.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Secondary counter-drifting #102333 brand-navy light */
+.af-glass-navy-light-b {
+  width: 96%;
+  height: 64%;
+  margin-left: -48%;
+  margin-top: -32%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 35, 51, 0.86) 0%,
+    rgba(16, 35, 51, 0.50) 44%,
+    rgba(16, 35, 51, 0) 80%
+  );
+  animation: af-glass-navy-path-b 11.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Soft #102333 radiance inside the glass body */
+.af-glass-navy-glow {
+  width: 108%;
+  height: 72%;
+  margin-left: -54%;
+  margin-top: -36%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 35, 51, 0.72) 0%,
+    rgba(16, 35, 51, 0.38) 44%,
+    rgba(16, 35, 51, 0) 78%
+  );
+  animation: af-glass-navy-path-a 8.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Luminous #102333 screen core riding inside the primary navy light */
+.af-glass-navy-core {
+  width: 78%;
+  height: 54%;
+  margin-left: -39%;
+  margin-top: -27%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 35, 51, 0.48) 0%,
+    rgba(16, 35, 51, 0.22) 48%,
+    rgba(16, 35, 51, 0) 80%
+  );
+  animation: af-glass-navy-path-a 8.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Brand orange (#F26422) subsurface hue tint — lifted opacity, still secondary to #102333 */
+.af-glass-orange-tint {
+  width: 66%;
+  height: 48%;
+  margin-left: -33%;
+  margin-top: -24%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(242, 100, 34, 0.72) 0%,
+    rgba(242, 100, 34, 0.40) 42%,
+    rgba(242, 100, 34, 0) 78%
+  );
+  animation: af-glass-orange-path 9.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Brand orange (#F26422) luminous soft-light glow tracking the tint */
+.af-glass-orange-glow {
+  width: 54%;
+  height: 40%;
+  margin-left: -27%;
+  margin-top: -20%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(242, 100, 34, 0.56) 0%,
+    rgba(242, 100, 34, 0.26) 48%,
+    rgba(242, 100, 34, 0) 78%
+  );
+  animation: af-glass-orange-path 9.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Delicate cool crystal sheen chasing along the lit glass face */
+.af-glass-sheen {
+  width: 64%;
+  height: 46%;
+  margin-left: -32%;
+  margin-top: -23%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.50) 0%,
+    rgba(195, 232, 255, 0.20) 46%,
+    rgba(255, 255, 255, 0) 78%
+  );
+  animation: af-glass-sheen-path 10.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Traces the actual glass emblem: arch -> upper arm -> right shield -> left leg -> arch */
+@keyframes af-glass-navy-path-a {
+  0%, 100% {
+    transform: translate3d(-22%, -42%, 0) scale(1.04, 0.96);
+  }
+  26% {
+    transform: translate3d(26%, -46%, 0) scale(0.96, 1.06);
+  }
+  52% {
+    transform: translate3d(22%, 28%, 0) scale(1.06, 1.02);
+  }
+  78% {
+    transform: translate3d(-34%, 38%, 0) scale(0.94, 1.12);
+  }
+}
+
+/* Opposite counter-current keeping navy radiance alive across the bridge and edges */
+@keyframes af-glass-navy-path-b {
+  0%, 100% {
+    transform: translate3d(24%, 24%, 0) scale(1.0, 1.06);
+  }
+  33% {
+    transform: translate3d(-32%, 28%, 0) scale(1.08, 0.96);
+  }
+  66% {
+    transform: translate3d(-12%, -34%, 0) scale(0.94, 1.04);
+  }
+}
+
+/* Antiphase warm orange path — enters delicately across the opposite crystal face */
+@keyframes af-glass-orange-path {
+  0%, 100% {
+    transform: translate3d(24%, 26%, 0) scale(0.94);
+    opacity: 0.88;
+  }
+  28% {
+    transform: translate3d(-34%, 30%, 0) scale(0.86);
+    opacity: 0.62;
+  }
+  55% {
+    transform: translate3d(-22%, -34%, 0) scale(1.02);
+    opacity: 0.94;
+  }
+  80% {
+    transform: translate3d(30%, -44%, 0) scale(0.88);
+    opacity: 0.58;
+  }
+}
+
+/* Soft internal specular drift preserving crystal brilliance */
+@keyframes af-glass-sheen-path {
+  0%, 100% {
+    transform: translate3d(18%, -18%, 0) scale(1.05);
+  }
+  40% {
+    transform: translate3d(-24%, -10%, 0) scale(0.95);
+  }
+  72% {
+    transform: translate3d(14%, 32%, 0) scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-glass-navy-light-a,
+  .af-glass-navy-light-b,
+  .af-glass-navy-glow,
+  .af-glass-navy-core,
+  .af-glass-orange-tint,
+  .af-glass-orange-glow,
+  .af-glass-sheen {
+    animation: none;
+  }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
@@ -219,14 +420,16 @@
     0 -1px 0 rgba(255, 255, 255, 0.25);
 }
 
-/* 2. Luminous 3D Extruded Orange Highlight Word (GPS / مسیر / ژئوفنس / داشبورد) */
+/* 2. Soft Flat Orange Gradient Highlight Word (GPS / MyFarzam / مسیر / آتی‌فرزام) */
 .ds-text-orange-3d {
-  color: #FF7332;
-  text-shadow:
-    0 2px 0 #8F2F06,
-    0 4px 0 rgba(92, 28, 3, 0.75),
-    0 10px 24px rgba(242, 100, 34, 0.52),
-    0 0 16px rgba(255, 123, 61, 0.28);
+  background: linear-gradient(180deg, #FF9659 0%, #F56D2A 52%, #E05616 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 10px rgba(242, 100, 34, 0.22));
+  padding-bottom: 0.08em;
 }
 
 /* 3. Letterpress / Embossed Display Headline on Light Alabaster & Neumorphic Surfaces */
@@ -286,7 +489,8 @@
     0 2px 0 rgba(255, 255, 255, 0.95);
 }
 
-.ds-neumorphic-card {
+.ds-neumorphic-card,
+.ds-neumorphic-card-static {
   background: linear-gradient(145deg, #FFFFFF 0%, #EEF2F7 100%);
   box-shadow:
     0 12px 24px -6px rgba(16, 35, 51, 0.09),

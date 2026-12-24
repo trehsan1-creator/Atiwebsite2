@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ChevronLeft, LogIn } from 'lucide-react';
+import { ArrowLeft, LogIn } from 'lucide-react';
 import { motion } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
 import { FarzamGlass3DLogo } from './FarzamGlass3DLogo';
@@ -56,10 +56,10 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
       const pad = vw >= 640 ? 48 : 32;
       return {
         width: Math.max(300, Math.min(1380, vw) - pad),
-        height: vw >= 920 ? 420 : 370,
+        height: vw >= 1024 ? 500 : 540,
       };
     }
-    return { width: 1340, height: 420 };
+    return { width: 1340, height: 500 };
   });
 
   useLayoutEffect(() => {
@@ -107,7 +107,9 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
     >
       <div
         ref={containerRef}
-        className="relative w-full min-h-[370px] flex flex-col justify-between pb-7"
+        className={`relative w-full flex flex-col justify-between pb-5 ${
+          customVisual ? 'min-h-[540px] lg:min-h-[500px]' : 'h-[540px] lg:h-[500px]'
+        }`}
       >
         {/* 1. TOP-RIGHT OFFICIAL BRAND LOGO (Centered inside notch) */}
         <div
@@ -309,50 +311,10 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
         </header>
 
         {/* 4. PAGE HERO CONTENT SPLIT + OFFICIAL ISOMETRIC FLEET ILLUSTRATION */}
-        <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 px-4 sm:px-10 pt-4 sm:pt-6">
+        <div className="relative z-20 grid grid-cols-1 lg:grid-cols-12 items-center gap-4 sm:gap-6 px-4 sm:px-10 pt-4 sm:pt-5 flex-1 min-h-0">
           <div className={customVisual ? 'lg:col-span-6 min-w-0 text-right' : 'lg:col-span-7 text-right'}>
-            {/* Breadcrumb Trail + Section Tag — Impeccable Typeset */}
-            <nav
-              aria-label="مسیر صفحه"
-              className="flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs sm:text-[13px] text-slate-300/80 mb-3 sm:mb-4 select-none"
-            >
-              <button
-                type="button"
-                onClick={() => onNavigatePage('home')}
-                className="hover:text-white text-slate-300/80 hover:underline underline-offset-4 font-semibold transition-colors cursor-pointer"
-              >
-                خانه
-              </button>
-              <ChevronLeft
-                className="w-3.5 h-3.5 text-slate-500/80 shrink-0"
-                aria-hidden="true"
-              />
-              {parentBreadcrumb && (
-                <>
-                  <button
-                    type="button"
-                    onClick={parentBreadcrumb.onClick}
-                    className="hover:text-white text-slate-300/80 hover:underline underline-offset-4 font-semibold transition-colors cursor-pointer"
-                  >
-                    {parentBreadcrumb.label}
-                  </button>
-                  <ChevronLeft
-                    className="w-3.5 h-3.5 text-slate-500/80 shrink-0"
-                    aria-hidden="true"
-                  />
-                </>
-              )}
-              <span className="ds-dark-recessed-well inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs sm:text-[12.5px] font-extrabold text-[#FF7B3D] border border-white/10 shadow-[inset_0_1px_3px_rgba(0,0,0,0.4)]">
-                <span
-                  className="w-1.5 h-1.5 rounded-full bg-[#F26422] animate-pulse"
-                  aria-hidden="true"
-                />
-                <span>{tag}</span>
-              </span>
-            </nav>
-
             <h1
-              className="ds-text-sculpted-dark text-[19px] sm:text-2xl md:text-3xl lg:text-[29px] xl:text-[33px] font-black leading-[1.32] sm:leading-[1.28] lg:leading-[1.25] tracking-tight mb-3 sm:mb-4 break-words"
+              className="text-white text-[19px] sm:text-2xl md:text-3xl lg:text-[29px] xl:text-[33px] font-black leading-[1.32] sm:leading-[1.28] lg:leading-[1.25] tracking-tight mb-3 sm:mb-4 break-words"
               style={{ textWrap: 'balance' }}
             >
               {title}
@@ -383,10 +345,10 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
                   <button
                     type="button"
                     onClick={onSecondaryCta}
-                    className="ds-dark-recessed-well inline-flex items-center gap-2 rounded-full hover:bg-white/15 text-white font-extrabold text-xs sm:text-sm px-5 py-2.5 border border-white/15 transition-all hover:-translate-y-0.5 cursor-pointer shadow-sm group"
+                    className="ds-dark-recessed-well inline-flex items-center gap-1 rounded-full hover:bg-white/15 text-white font-bold text-[9.5px] sm:text-[10px] px-2.5 py-0.5 sm:py-1 border border-white/15 transition-all hover:-translate-y-0.5 cursor-pointer shadow-sm group"
                   >
                     <span>{secondaryCtaLabel}</span>
-                    <ArrowLeft className="w-3.5 h-3.5 text-[#38BDF8] transition-transform duration-200 group-hover:-translate-x-1" />
+                    <ArrowLeft className="w-2.5 h-2.5 text-[#38BDF8] transition-transform duration-200 group-hover:-translate-x-0.5" />
                   </button>
                 )}
               </div>
@@ -401,14 +363,14 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
               <motion.div
                 className={`relative w-full ${
                   activePage === 'hardware'
-                    ? 'max-w-[290px] sm:max-w-[360px] lg:max-w-[420px] xl:max-w-[450px] h-[250px] sm:h-[300px] lg:h-[340px] xl:h-[370px] my-1 sm:my-2'
+                    ? 'max-w-[260px] sm:max-w-[330px] lg:max-w-[380px] h-[220px] sm:h-[250px] lg:h-[320px]'
                     : activePage === 'software'
-                    ? 'max-w-[360px] sm:max-w-[460px] lg:max-w-[560px] xl:max-w-[620px] h-[290px] sm:h-[360px] lg:h-[420px] xl:h-[460px] my-0 sm:my-1'
+                    ? 'max-w-[240px] sm:max-w-[300px] lg:max-w-[370px] h-[195px] sm:h-[230px] lg:h-[295px]'
                     : activePage === 'company'
-                    ? 'max-w-[160px] sm:max-w-[210px] lg:max-w-[250px] h-[170px] sm:h-[220px] lg:h-[265px] my-1 sm:my-2'
+                    ? 'max-w-[175px] sm:max-w-[210px] lg:max-w-[250px] h-[200px] sm:h-[235px] lg:h-[275px]'
                     : activePage === 'contact'
-                    ? 'max-w-[270px] sm:max-w-[340px] lg:max-w-[440px] h-[200px] sm:h-[250px] lg:h-[310px] my-1 sm:my-2'
-                    : 'max-w-[260px] sm:max-w-[380px] h-[170px] sm:h-[250px]'
+                    ? 'max-w-[235px] sm:max-w-[300px] lg:max-w-[370px] h-[200px] sm:h-[235px] lg:h-[295px]'
+                    : 'max-w-[260px] sm:max-w-[360px] h-[195px] sm:h-[245px]'
                 } flex items-center justify-center mx-auto select-none cursor-pointer`}
                 whileHover={
                   activePage === 'contact'

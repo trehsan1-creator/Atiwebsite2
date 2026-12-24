@@ -107,7 +107,7 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
               </bdi>
               <span className="text-slate-400 font-normal select-none mr-0.5">؛</span>
             </span>
-            <span className="block mt-1 sm:mt-1.5 font-normal text-slate-200/90 text-[0.575em] tracking-normal [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]">
+            <span className="block mt-1 sm:mt-1.5 font-normal text-slate-200/90 text-[0.575em] tracking-normal">
               انتخاب بر اساس خروجی نرم‌افزاری در{' '}
               <bdi
                 dir="ltr"

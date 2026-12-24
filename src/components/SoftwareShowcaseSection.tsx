@@ -247,8 +247,8 @@ export const SoftwareShowcaseSection: React.FC = () => {
                 })}
               </div>
 
-              {/* Panel Visual Body (All 4 slides stacked in CSS grid for zero-jump silky cross-fade) */}
-              <div className="w-full bg-[#09141D] overflow-hidden relative grid grid-cols-1 grid-rows-1">
+              {/* Panel Visual Body (Locked to 1252/700 matching primary dashboard — zero dark gap, silky cross-fade) */}
+              <div className="w-full aspect-[1252/700] bg-[#09141D] overflow-hidden relative">
                 {SOFTWARE_SLIDES.map((slide, idx) => {
                   const isActive = activeSwStep === idx;
                   return (
@@ -265,14 +265,14 @@ export const SoftwareShowcaseSection: React.FC = () => {
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       aria-hidden={!isActive}
-                      className={`col-start-1 row-start-1 relative w-full overflow-hidden group will-change-[opacity,transform] ${
+                      className={`absolute inset-0 w-full h-full overflow-hidden group will-change-[opacity,transform] ${
                         isActive ? 'z-10 pointer-events-auto' : 'z-0 pointer-events-none'
                       }`}
                     >
                       <img
                         src={slide.src}
                         alt={slide.alt}
-                        className="w-full h-auto block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
+                        className="w-full h-full object-cover object-center block transition-transform duration-500 ease-out group-hover:scale-[1.01]"
                         loading="eager"
                         decoding="async"
                       />

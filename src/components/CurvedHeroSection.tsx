@@ -55,14 +55,14 @@ const HERO_SLIDES = [
     titleLine2: 'داخلی و خارجی',
     image: '/assets/aistudio/hero_slide_hardware_3d.webp',
     imageAlt: 'تجهیزات و سخت‌افزارهای تخصصی ردیابی ناوگان آتی‌فرزام',
-    imageScale: 0.9,
+    imageScale: 0.78,
     description:
       'تأمین مدل‌های متنوع ردیاب GPS برای ناوگان سبک، سنگین و زنجیره سرد با ورودی‌های سوئیچ (ACC)، سنسور دما، سنسور سوخت و تله‌متری ولتاژ نقطه.',
   },
   {
     id: 3,
     eyebrow: 'حفاظت هوشمند و هشدارهای بلادرنگ',
-    titleLine1: 'امنیت هوشمند',
+    titleLine1: 'امنیت هوشمند،',
     line2Prefix: 'در',
     highlight: 'لحظه',
     titleLine2: '',
@@ -188,10 +188,10 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
       const pad = vw >= 640 ? 48 : 32;
       return {
         width: Math.max(300, Math.min(1380, vw) - pad),
-        height: vw >= 920 ? 560 : 520,
+        height: vw >= 1024 ? 500 : 540,
       };
     }
-    return { width: 1340, height: 560 };
+    return { width: 1340, height: 500 };
   });
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
 
@@ -288,7 +288,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
     >
       <div
         ref={containerRef}
-        className="relative w-full min-h-[460px] lg:min-h-[480px] flex flex-col justify-between"
+        className="relative w-full min-h-[540px] lg:min-h-[500px] lg:h-[500px] flex flex-col justify-between"
       >
         {/* 1. TOP-RIGHT OFFICIAL BRAND LOGO (Centered exactly inside the white notch) */}
         <div
@@ -612,17 +612,36 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                   </div>
 
                   <h1
-                    className="ds-text-sculpted-dark text-xl sm:text-2xl lg:text-3xl xl:text-[38px] font-extrabold leading-snug sm:leading-[1.32] tracking-tight mb-3.5 sm:mb-5"
+                    className={`text-white font-extrabold leading-snug sm:leading-[1.32] tracking-tight mb-3.5 sm:mb-5 ${
+                      currentSlide.id === 3 || currentSlide.id === 4
+                        ? 'text-[19px] sm:text-2xl lg:text-[27px] xl:text-[33px] whitespace-nowrap'
+                        : 'text-xl sm:text-2xl lg:text-3xl xl:text-[38px]'
+                    }`}
                     style={{ textWrap: 'balance' }}
                   >
-                    <span className="block">{currentSlide.titleLine1}</span>
-                    <span className="block mt-1">
-                      {currentSlide.line2Prefix ? `${currentSlide.line2Prefix} ` : ''}
-                      <span className="ds-text-orange-3d inline-block font-black tracking-normal px-1">
-                        {currentSlide.highlight}
-                      </span>
-                      {currentSlide.titleLine2 ? ` ${currentSlide.titleLine2}` : ''}
-                    </span>
+                    {currentSlide.id === 3 || currentSlide.id === 4 ? (
+                      <>
+                        <span>{currentSlide.titleLine1}</span>{' '}
+                        <span>
+                          {currentSlide.line2Prefix ? `${currentSlide.line2Prefix} ` : ''}
+                          <span className="ds-text-orange-3d inline-block font-black tracking-normal px-1">
+                            {currentSlide.highlight}
+                          </span>
+                          {currentSlide.titleLine2 ? ` ${currentSlide.titleLine2}` : ''}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="block">{currentSlide.titleLine1}</span>
+                        <span className="block mt-1">
+                          {currentSlide.line2Prefix ? `${currentSlide.line2Prefix} ` : ''}
+                          <span className="ds-text-orange-3d inline-block font-black tracking-normal px-1">
+                            {currentSlide.highlight}
+                          </span>
+                          {currentSlide.titleLine2 ? ` ${currentSlide.titleLine2}` : ''}
+                        </span>
+                      </>
+                    )}
                   </h1>
                 </motion.div>
               </AnimatePresence>

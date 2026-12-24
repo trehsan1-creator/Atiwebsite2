@@ -90,7 +90,7 @@
           "image": "/assets/aistudio/hero_slide_hardware_3d.webp",
           "imageAlt": "تجهیزات و سخت‌افزارهای تخصصی ردیابی ناوگان آتی‌فرزام",
           "imageRotate": 0,
-          "imageScale": 0.9,
+          "imageScale": 0.78,
           "imageOffsetX": 0,
           "imageOffsetY": 0,
           "imageOpacity": 1,
@@ -101,7 +101,7 @@
         {
           "id": 3,
           "eyebrow": "حفاظت هوشمند و هشدارهای بلادرنگ",
-          "titleLine1": "امنیت هوشمند",
+          "titleLine1": "امنیت هوشمند،",
           "line2Prefix": "در",
           "highlight": "لحظه",
           "titleLine2": "",

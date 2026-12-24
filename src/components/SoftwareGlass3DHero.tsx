@@ -87,7 +87,7 @@ export const SoftwareGlass3DHero: React.FC<SoftwareGlass3DHeroProps> = ({
         <img
           src="/assets/aistudio/software_3d_glass.webp"
           alt="سامانه نرم‌افزاری مدیریت ناوگان MyFarzam و پایش زنده خودرو"
-          className="w-full h-full object-contain scale-[0.98] sm:scale-[1.05] lg:scale-[1.10] pointer-events-none filter drop-shadow-[0_24px_48px_rgba(4,10,16,0.85)] drop-shadow-[0_0_24px_rgba(16,35,51,0.7)] drop-shadow-[0_0_18px_rgba(242,100,34,0.18)]"
+          className="w-full h-full object-contain scale-[0.86] sm:scale-[0.90] lg:scale-[0.92] pointer-events-none filter drop-shadow-[0_24px_48px_rgba(4,10,16,0.85)] drop-shadow-[0_0_24px_rgba(16,35,51,0.7)] drop-shadow-[0_0_18px_rgba(242,100,34,0.18)]"
         />
       </motion.div>
     </div>

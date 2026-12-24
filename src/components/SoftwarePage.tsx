@@ -112,12 +112,12 @@ export const SoftwarePage: React.FC<SoftwarePageProps> = ({
               </bdi>
               <span className="text-slate-400 font-normal select-none mr-0.5">؛</span>
             </span>
-            <span className="block mt-1 sm:mt-1.5 font-normal text-slate-200/90 text-[0.84em] sm:text-[0.88em] tracking-normal [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]">
+            <span className="block mt-1 sm:mt-1.5 font-normal text-slate-200/90 text-[0.84em] sm:text-[0.88em] tracking-normal">
               پایش زنده و گزارش‌های تحلیلی
             </span>
           </>
         }
-        secondaryCtaLabel="مشاهدهٔ گزارش‌های تحلیلی"
+        secondaryCtaLabel="گزارش‌های تحلیلی"
         onSecondaryCta={() => {
           const el = document.getElementById('ch-reports');
           if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -159,7 +159,7 @@ export const SoftwarePage: React.FC<SoftwarePageProps> = ({
               return (
                 <div
                   key={item.title}
-                  className="ds-neumorphic-card rounded-2xl p-5 flex items-center gap-4"
+                  className="ds-neumorphic-card-static rounded-2xl p-5 flex items-center gap-4"
                 >
                   <div className="w-12 h-12 rounded-2xl ds-recessed-well flex items-center justify-center text-[#F26422] shrink-0">
                     <IconComp className="w-6 h-6" />
@@ -203,7 +203,7 @@ export const SoftwarePage: React.FC<SoftwarePageProps> = ({
             ].map((step) => (
               <li
                 key={step}
-                className="ds-neumorphic-card rounded-xl py-2.5 px-3 text-center text-xs sm:text-[13px] font-extrabold text-[#0E1F2A]"
+                className="ds-neumorphic-card-static rounded-xl py-2.5 px-3 text-center text-xs sm:text-[13px] font-extrabold text-[#0E1F2A]"
               >
                 {step}
               </li>
@@ -217,7 +217,7 @@ export const SoftwarePage: React.FC<SoftwarePageProps> = ({
               return (
                 <article
                   key={rep.title}
-                  className="ds-neumorphic-card rounded-2xl p-3.5 flex items-center justify-between gap-3 hover:-translate-y-0.5 transition-all"
+                  className="ds-neumorphic-card-static rounded-2xl p-3.5 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="w-9 h-9 rounded-xl ds-recessed-well text-[#F26422] flex items-center justify-center shrink-0">

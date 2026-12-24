@@ -5,13 +5,18 @@ interface FarzamGlass3DLogoProps {
   className?: string;
 }
 
+const GLASS_LOGO_SRC = '/assets/aistudio/farzam_3d_glass_logo.webp';
+
 /**
  * FarzamGlass3DLogo
  *
- * Renders the authentic 3D frosted white crystal glass Farzam emblem matching the hero 3D glass dashboard:
- * 1. Stationary in place at its 3/4 isometric beauty pose (no 360 auto-spin)
- * 2. Soft, luxurious organic kinetic floating / breathing motion in place
- * 3. Interactive responsive micro-tilt on mouse move with smooth return
+ * Preserves the exact 3D frosted crystal glass Farzam emblem geometry, bevels,
+ * and prismatic dispersion edges while driving two mask-locked optical layers
+ * inside the glass silhouette:
+ * 1. Dominant deep navy traveling shadow (`mix-blend-mode: multiply`) tracing
+ *    the arch, upper bar, shield, and left leg along desynchronized loops.
+ * 2. Subtle warm orange subsurface light (`mix-blend-mode: color` + whisper of
+ *    `soft-light`) moving antiphase across the opposite glass face.
  */
 export const FarzamGlass3DLogo: React.FC<FarzamGlass3DLogoProps> = ({
   className = '',
@@ -24,9 +29,8 @@ export const FarzamGlass3DLogo: React.FC<FarzamGlass3DLogoProps> = ({
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const xRel = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 to 0.5
+    const xRel = (e.clientX - rect.left) / rect.width - 0.5;
     const yRel = (e.clientY - rect.top) / rect.height - 0.5;
-    // Subtle tilt: max 8 degrees on Y, max 6 degrees on X
     setMouseOffset({ x: xRel * 12, y: -yRel * 10 });
   };
 
@@ -37,6 +41,18 @@ export const FarzamGlass3DLogo: React.FC<FarzamGlass3DLogoProps> = ({
   const handleMouseLeave = () => {
     setIsHovered(false);
     setMouseOffset({ x: 0, y: 0 });
+  };
+
+  const maskStyle: React.CSSProperties = {
+    WebkitMaskImage: `url(${GLASS_LOGO_SRC})`,
+    maskImage: `url(${GLASS_LOGO_SRC})`,
+    WebkitMaskSize: '100% 100%',
+    maskSize: '100% 100%',
+    WebkitMaskRepeat: 'no-repeat',
+    maskRepeat: 'no-repeat',
+    WebkitMaskPosition: 'center',
+    maskPosition: 'center',
+    maskMode: 'alpha',
   };
 
   return (
@@ -61,7 +77,6 @@ export const FarzamGlass3DLogo: React.FC<FarzamGlass3DLogoProps> = ({
                 scale: 1.035,
               }
             : {
-                // Soft kinetic floating / breathing in place
                 y: [-5, 5, -5],
                 rotateY: [-3, 3, -3],
                 rotateX: [2, -2, 2],
@@ -85,11 +100,59 @@ export const FarzamGlass3DLogo: React.FC<FarzamGlass3DLogoProps> = ({
           transition: { duration: 0.12 },
         }}
       >
-        <img
-          src="/assets/aistudio/farzam_3d_glass_logo.webp"
-          alt="نشان سه‌بعدی شیشه‌ای آتی‌فرزام"
-          className="w-full h-full object-contain pointer-events-none filter drop-shadow-[0_24px_48px_rgba(0,0,0,0.7)] drop-shadow-[0_0_24px_rgba(255,255,255,0.18)] drop-shadow-[0_0_12px_rgba(56,189,248,0.14)]"
-        />
+        {/* Exact 840:1167 coordinate lock so alpha mask aligns 1:1 with the 3D glass emblem */}
+        <div className="relative h-full max-w-full aspect-[840/1167] isolate drop-shadow-[0_24px_48px_rgba(0,0,0,0.7)] drop-shadow-[0_0_24px_rgba(255,255,255,0.16)] drop-shadow-[0_0_12px_rgba(56,189,248,0.14)]">
+          {/* Untouched 3D frosted crystal glass base image */}
+          <img
+            src={GLASS_LOGO_SRC}
+            alt="نشان سه‌بعدی شیشه‌ای آتی‌فرزام"
+            className="block w-full h-full pointer-events-none select-none"
+            draggable={false}
+          />
+
+          {/* Direct sibling blend layers masked to exact alpha silhouette — pure luminous lights, zero dark shadow */}
+          <div
+            className="absolute inset-0 overflow-hidden pointer-events-none mix-blend-color"
+            style={maskStyle}
+            aria-hidden="true"
+          >
+            <div className="af-glass-navy-light-a" />
+            <div className="af-glass-navy-light-b" />
+          </div>
+
+          <div
+            className="absolute inset-0 overflow-hidden pointer-events-none mix-blend-soft-light"
+            style={maskStyle}
+            aria-hidden="true"
+          >
+            <div className="af-glass-navy-glow" />
+            <div className="af-glass-orange-glow" />
+          </div>
+
+          <div
+            className="absolute inset-0 overflow-hidden pointer-events-none mix-blend-screen"
+            style={maskStyle}
+            aria-hidden="true"
+          >
+            <div className="af-glass-navy-core" />
+          </div>
+
+          <div
+            className="absolute inset-0 overflow-hidden pointer-events-none mix-blend-color"
+            style={maskStyle}
+            aria-hidden="true"
+          >
+            <div className="af-glass-orange-tint" />
+          </div>
+
+          <div
+            className="absolute inset-0 overflow-hidden pointer-events-none mix-blend-overlay"
+            style={maskStyle}
+            aria-hidden="true"
+          >
+            <div className="af-glass-sheen" />
+          </div>
+        </div>
       </motion.div>
     </div>
   );
