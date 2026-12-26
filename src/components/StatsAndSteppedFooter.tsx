@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   AlertCircle,
   MapPin,
+  Phone,
 } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import {
@@ -15,6 +16,7 @@ import {
   generateInterlockingStatsPath,
   SteppedFooterParams,
 } from '../utils/curveGeometry';
+import { useSiteContent } from '../lib/content';
 
 interface StatsAndSteppedFooterProps {
   footerCurveConfig: Omit<SteppedFooterParams, 'width' | 'height'>;
@@ -31,6 +33,33 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
   onNavClick,
   showStatsBanner = true,
 }) => {
+  const siteContent = useSiteContent();
+  const statsBgImage = siteContent?.home?.stats?.image?.trim() || '/assets/aistudio/truck-logistics-operations-dusk_copy_a79541ad.webp';
+  const statsCtaTitle = siteContent?.home?.stats?.ctaTitle?.trim();
+  const statsCtaButton = siteContent?.home?.stats?.ctaButton?.trim();
+  const footerCfg = (siteContent?.global?.footer || {}) as Record<string, any>;
+  const footerEmail = siteContent?.global?.contact?.email?.trim() || 'support@atifarzam.ir';
+  const footerTagline = (footerCfg.brandTagline || '').trim() || 'سامانه مدیریت ناوگان آتی‌فرزام (ردیاب خودرو)';
+  const footerAddress = (footerCfg.address || '').trim() || 'دفتر مرکزی: مشهد، بلوار سیدرضی، سیدرضی ۳۴، پلاک ۲۷۲، واحد ۱';
+  const footerPhone1 = typeof footerCfg.phone1 === 'string' ? footerCfg.phone1.trim() : '+98 915 109 1882';
+  const footerPhone2 = typeof footerCfg.phone2 === 'string' ? footerCfg.phone2.trim() : '+98 915 005 0160';
+  const footerPhones = [footerPhone1, footerPhone2].filter(Boolean);
+  const footerAbout = (footerCfg.about || '').trim() || 'سامانه مدیریت ناوگان آتی‌فرزام (ردیاب خودرو)';
+  const footerCopyright = (footerCfg.copyright || '').trim() || 'AtiFarzam Fleet Management System';
+  const newsletterPlaceholder = (footerCfg.newsletterPlaceholder || '').trim() || 'ایمیل سازمانی خود را وارد کنید...';
+  const newsletterSuccess = (footerCfg.newsletterSuccess || '').trim() || 'ایمیل شما با موفقیت ثبت شد.';
+  const newsletterError = (footerCfg.newsletterError || '').trim() || 'لطفاً یک آدرس ایمیل معتبر وارد نمایید.';
+  const newsletterFailed = (footerCfg.newsletterFailed || '').trim() || 'ثبت ایمیل انجام نشد. لطفاً دوباره تلاش کنید.';
+  const footerNav = Array.isArray(siteContent?.global?.nav) && siteContent.global.nav.length > 0
+    ? siteContent.global.nav.map((n: any) => ({ label: n.label, target: n.id }))
+    : [
+        { label: 'خانه', target: 'home' },
+        { label: 'سخت‌افزار', target: 'hardware' },
+        { label: 'نرم‌افزار', target: 'software' },
+        { label: 'شرکت', target: 'company' },
+        { label: 'تماس', target: 'contact' },
+      ];
+
   const statsRef = useRef<HTMLDivElement | null>(null);
   const footerRef = useRef<HTMLDivElement | null>(null);
   const [statsSize, setStatsSize] = useState<{ width: number; height: number }>(() => {
@@ -190,7 +219,7 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
               return (
                 <g transform={`translate(${truckPosX}, 0)`}>
                   <image
-                    href="/assets/aistudio/truck-logistics-operations-dusk_copy_a79541ad.webp"
+                    href={statsBgImage}
                     x="0"
                     y="0"
                     width={truckVisualWidth}
@@ -272,16 +301,22 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
           {/* Leftmost Block (4 cols): CTA Copy & 3D Protruding White Pill Button from Reference */}
           <div className="lg:col-span-4 flex flex-col items-center text-center px-2 min-w-0 w-full">
             <h3 className="text-white text-xs sm:text-[15px] sm:leading-snug font-extrabold mb-2.5 max-w-[320px] w-full break-words">
-              آمادهٔ تجهیز ناوگان یا مشاهدهٔ دموی زندهٔ{' '}
-              <bdi dir="ltr" className="inline-block">MyFarzam</bdi>{' '}
-              هستید؟
+              {statsCtaTitle ? (
+                statsCtaTitle
+              ) : (
+                <>
+                  آمادهٔ تجهیز ناوگان یا مشاهدهٔ دموی زندهٔ{' '}
+                  <bdi dir="ltr" className="inline-block">MyFarzam</bdi>{' '}
+                  هستید؟
+                </>
+              )}
             </h3>
             <button
               type="button"
               onClick={() => onNavClick('contact')}
               className="group inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-b from-white to-[#E8EFF7] hover:to-white text-[#0E1F2A] font-extrabold text-[11px] sm:text-xs pl-2.5 pr-4 py-1.5 shadow-[0_8px_16px_rgba(0,0,0,0.3),0_1.5px_0_#94A3B8] hover:-translate-y-0.5 transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span className="group-hover:text-[#F26422] transition-colors">هماهنگی دموی آنلاین و استعلام قیمت</span>
+              <span className="group-hover:text-[#F26422] transition-colors">{statsCtaButton || 'هماهنگی دموی آنلاین و استعلام قیمت'}</span>
               <span className="w-5 h-5 rounded-full ds-recessed-well flex items-center justify-center text-[#0E1F2A] group-hover:bg-[#F26422] group-hover:text-white transition-all duration-200">
                 <ArrowLeft className="w-3 h-3" />
               </span>
@@ -387,18 +422,18 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
                     setEmail(e.target.value);
                     if (emailStatus !== 'idle') setEmailStatus('idle');
                   }}
-                  placeholder="ایمیل سازمانی خود را وارد کنید..."
+                  placeholder={newsletterPlaceholder}
                   aria-label="ایمیل خود را وارد کنید"
                   className="w-full bg-transparent text-xs text-white placeholder:text-slate-400 px-3 py-1.5 focus:outline-none text-right"
                 />
               </form>
 
               <a
-                href="mailto:support@atifarzam.ir"
+                href={`mailto:${footerEmail}`}
                 dir="ltr"
                 className="px-3.5 py-2 rounded-xl ds-dark-recessed-well hover:border-[#F26422]/60 text-slate-200 hover:text-white text-xs font-mono font-bold transition-all"
               >
-                support@atifarzam.ir
+                {footerEmail}
               </a>
             </div>
 
@@ -407,14 +442,8 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
               aria-label="لینک‌های فوتر"
               className="lg:col-span-4 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-slate-300"
             >
-              {[
-                { label: 'خانه', target: 'home' },
-                { label: 'سخت‌افزار', target: 'hardware' },
-                { label: 'نرم‌افزار', target: 'software' },
-                { label: 'شرکت', target: 'company' },
-                { label: 'تماس', target: 'contact' },
-              ].map((item, idx, arr) => (
-                <React.Fragment key={item.label}>
+              {footerNav.map((item: { label: string; target: string }, idx: number, arr: { label: string; target: string }[]) => (
+                <React.Fragment key={`${item.target}-${idx}`}>
                   <button
                     type="button"
                     onClick={() => onNavClick(item.target)}
@@ -439,7 +468,7 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
               }}
             >
               <span className="text-[11px] text-slate-300/90 font-medium hidden xl:inline-block whitespace-nowrap">
-                سامانه مدیریت ناوگان آتی‌فرزام (ردیاب خودرو)
+                {footerTagline}
               </span>
               <BrandLogo variant="light" size="sm" />
             </div>
@@ -451,12 +480,12 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
               {emailStatus === 'success' ? (
                 <span className="text-emerald-400 flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  ایمیل شما با موفقیت ثبت شد.
+                  {newsletterSuccess}
                 </span>
               ) : (
                 <span className="text-amber-400 flex items-center gap-1">
                   <AlertCircle className="w-3.5 h-3.5" />
-                  {emailStatus === 'failed' ? 'ثبت ایمیل انجام نشد. لطفاً دوباره تلاش کنید.' : 'لطفاً یک آدرس ایمیل معتبر وارد نمایید.'}
+                  {emailStatus === 'failed' ? newsletterFailed : newsletterError}
                 </span>
               )}
             </div>
@@ -470,13 +499,31 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               <span className="inline-flex items-center gap-1.5 text-slate-200 font-medium">
                 <MapPin className="w-3.5 h-3.5 text-[#F26422] shrink-0" />
-                <span>دفتر مرکزی: مشهد، بلوار سیدرضی، سیدرضی ۳۴، پلاک ۲۷۲، واحد ۱</span>
+                <span>{footerAddress}</span>
               </span>
+              {footerPhones.length > 0 && (
+                <>
+                  <span className="hidden md:inline text-slate-600" aria-hidden="true">|</span>
+                  <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-200 font-medium">
+                    {footerPhones.map((num) => (
+                      <a
+                        key={num}
+                        href={`tel:${num.replace(/\s+/g, '')}`}
+                        dir="ltr"
+                        className="inline-flex items-center gap-1.5 font-mono text-[11px] hover:text-[#FF7B3D] transition-colors whitespace-nowrap"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-[#F26422] shrink-0" />
+                        <span>{num}</span>
+                      </a>
+                    ))}
+                  </span>
+                </>
+              )}
               <span className="hidden md:inline text-slate-600" aria-hidden="true">|</span>
-              <span>سامانه مدیریت ناوگان آتی‌فرزام (ردیاب خودرو)</span>
+              <span>{footerAbout}</span>
             </div>
             <span dir="ltr" className="font-mono text-slate-400/90">
-              AtiFarzam Fleet Management System
+              {footerCopyright}
             </span>
           </div>
         </div>

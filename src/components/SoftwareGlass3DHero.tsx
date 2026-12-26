@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { useSiteContent, getImageTransformCss, useIsMobile } from '../lib/content';
 
 interface SoftwareGlass3DHeroProps {
   className?: string;
@@ -16,6 +17,11 @@ interface SoftwareGlass3DHeroProps {
 export const SoftwareGlass3DHero: React.FC<SoftwareGlass3DHeroProps> = ({
   className = '',
 }) => {
+  const siteContent = useSiteContent();
+  const isMobile = useIsMobile();
+  const heroImg = siteContent?.software?.hero?.image?.trim() || '/assets/aistudio/software_3d_glass.webp';
+  const heroAlt = siteContent?.software?.hero?.imageAlt?.trim() || 'سامانه نرم‌افزاری مدیریت ناوگان MyFarzam و پایش زنده خودرو';
+  const heroImgCss = getImageTransformCss((siteContent?.software?.hero as any)?.imageTransform, isMobile);
   const containerRef = useRef<HTMLDivElement>(null);
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
@@ -85,9 +91,10 @@ export const SoftwareGlass3DHero: React.FC<SoftwareGlass3DHeroProps> = ({
         }}
       >
         <img
-          src="/assets/aistudio/software_3d_glass.webp"
-          alt="سامانه نرم‌افزاری مدیریت ناوگان MyFarzam و پایش زنده خودرو"
+          src={heroImg}
+          alt={heroAlt}
           className="w-full h-full object-contain scale-[0.86] sm:scale-[0.90] lg:scale-[0.92] pointer-events-none filter drop-shadow-[0_24px_48px_rgba(4,10,16,0.85)] drop-shadow-[0_0_24px_rgba(16,35,51,0.7)] drop-shadow-[0_0_18px_rgba(242,100,34,0.18)]"
+          style={heroImgCss}
         />
       </motion.div>
     </div>

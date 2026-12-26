@@ -14,6 +14,12 @@ import {
   X,
   FlipHorizontal2,
   Crosshair,
+  SlidersHorizontal,
+  Type,
+  Sun,
+  Moon,
+  Monitor,
+  Smartphone,
 } from 'lucide-react';
 import type { FieldDef, GroupDef, SectionDef } from './schemas';
 import { Button, Field, inputCls, useToast, ConfirmDialog, Badge, getPath, setPath, clone, Toggle } from './ui';
@@ -254,38 +260,106 @@ const SpecsField: React.FC<{ value: any[]; onChange: (v: any[]) => void }> = ({ 
   );
 };
 
+const ViewportToggle: React.FC<{
+  mode: 'desktop' | 'mobile';
+  onChange: (next: 'desktop' | 'mobile') => void;
+  hasMobileOverride?: boolean;
+}> = ({ mode, onChange, hasMobileOverride = false }) => (
+  <div className="inline-flex items-center rounded-lg border border-[#0E1F2A]/15 bg-white p-0.5 shrink-0">
+    <button
+      type="button"
+      onClick={() => onChange('desktop')}
+      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+        mode === 'desktop' ? 'bg-[#102333] text-white' : 'text-[#526574] hover:text-[#0E1F2A]'
+      }`}
+    >
+      <Monitor className="w-3 h-3" />
+      دسکتاپ
+    </button>
+    <button
+      type="button"
+      onClick={() => onChange('mobile')}
+      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+        mode === 'mobile' ? 'bg-[#F26422] text-white' : 'text-[#526574] hover:text-[#0E1F2A]'
+      }`}
+    >
+      <Smartphone className="w-3 h-3" />
+      موبایل
+      {hasMobileOverride && mode !== 'mobile' && (
+        <span className="w-1.5 h-1.5 rounded-full bg-[#F26422]" aria-hidden="true" />
+      )}
+    </button>
+  </div>
+);
+
 const ImageTransformEditor: React.FC<{
   item: any;
   onPatchItem: (patch: Record<string, any>) => void;
 }> = ({ item, onPatchItem }) => {
   const [showGrid, setShowGrid] = useState(true);
-  const src = item?.image || '';
-  const scale = typeof item?.imageScale === 'number' && Number.isFinite(item.imageScale) ? item.imageScale : 0.78;
-  const rotate = typeof item?.imageRotate === 'number' && Number.isFinite(item.imageRotate) ? item.imageRotate : 0;
-  const offsetX = typeof item?.imageOffsetX === 'number' && Number.isFinite(item.imageOffsetX) ? item.imageOffsetX : 0;
-  const offsetY = typeof item?.imageOffsetY === 'number' && Number.isFinite(item.imageOffsetY) ? item.imageOffsetY : 0;
-  const opacity = typeof item?.imageOpacity === 'number' && Number.isFinite(item.imageOpacity) ? item.imageOpacity : 1;
-  const flipX = Boolean(item?.imageFlipX);
-  const fit: 'contain' | 'cover' = item?.imageFit === 'cover' ? 'cover' : 'contain';
+  const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const src = item?.image || item?.customImage || item?.closedImage || '';
+  const defaultScale = item?.image ? 0.78 : 1;
+
+  const isMob = viewport === 'mobile';
+  const k = {
+    scale: isMob ? 'mobileImageScale' : 'imageScale',
+    rotate: isMob ? 'mobileImageRotate' : 'imageRotate',
+    offsetX: isMob ? 'mobileImageOffsetX' : 'imageOffsetX',
+    offsetY: isMob ? 'mobileImageOffsetY' : 'imageOffsetY',
+    opacity: isMob ? 'mobileImageOpacity' : 'imageOpacity',
+    flipX: isMob ? 'mobileImageFlipX' : 'imageFlipX',
+    fit: isMob ? 'mobileImageFit' : 'imageFit',
+  };
+
+  const scale = typeof item?.[k.scale] === 'number' && Number.isFinite(item[k.scale]) ? item[k.scale] : defaultScale;
+  const rotate = typeof item?.[k.rotate] === 'number' && Number.isFinite(item[k.rotate]) ? item[k.rotate] : 0;
+  const offsetX = typeof item?.[k.offsetX] === 'number' && Number.isFinite(item[k.offsetX]) ? item[k.offsetX] : 0;
+  const offsetY = typeof item?.[k.offsetY] === 'number' && Number.isFinite(item[k.offsetY]) ? item[k.offsetY] : 0;
+  const opacity = typeof item?.[k.opacity] === 'number' && Number.isFinite(item[k.opacity]) ? item[k.opacity] : 1;
+  const flipX = Boolean(item?.[k.flipX]);
+  const fit: 'contain' | 'cover' = item?.[k.fit] === 'cover' ? 'cover' : 'contain';
+
+  const hasMobileOverride =
+    (typeof item?.mobileImageScale === 'number' && item.mobileImageScale !== defaultScale) ||
+    (typeof item?.mobileImageRotate === 'number' && item.mobileImageRotate !== 0) ||
+    (typeof item?.mobileImageOffsetX === 'number' && item.mobileImageOffsetX !== 0) ||
+    (typeof item?.mobileImageOffsetY === 'number' && item.mobileImageOffsetY !== 0) ||
+    (typeof item?.mobileImageOpacity === 'number' && item.mobileImageOpacity !== 1) ||
+    Boolean(item?.mobileImageFlipX) ||
+    item?.mobileImageFit === 'cover';
 
   const resetTransform = () =>
     onPatchItem({
-      imageScale: 0.78,
-      imageRotate: 0,
-      imageOffsetX: 0,
-      imageOffsetY: 0,
-      imageOpacity: 1,
-      imageFlipX: false,
-      imageFit: 'contain',
+      [k.scale]: defaultScale,
+      [k.rotate]: 0,
+      [k.offsetX]: 0,
+      [k.offsetY]: 0,
+      [k.opacity]: 1,
+      [k.flipX]: false,
+      [k.fit]: 'contain',
     });
 
   return (
     <div className="rounded-xl border border-[#0E1F2A]/12 bg-[#F7F9FB] p-3.5 sm:p-4 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#0E1F2A]/8">
+        <ViewportToggle mode={viewport} onChange={setViewport} hasMobileOverride={hasMobileOverride} />
+        <span className="text-[11px] text-[#526574]">
+          {isMob ? (
+            <>فقط روی موبایل (<bdi dir="ltr">&lt; 768px</bdi>) اعمال می‌شود؛ دسکتاپ تغییر نمی‌کند.</>
+          ) : (
+            <>فقط روی دسکتاپ (<bdi dir="ltr">≥ 768px</bdi>) اعمال می‌شود؛ موبایل تغییر نمی‌کند.</>
+          )}
+        </span>
+      </div>
+
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
         {/* Live Hero Stage Preview */}
         <div className="xl:col-span-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11.5px] font-medium text-[#526574]">پیش‌نمایش زنده در صحنه هیرو</span>
+            <span className="text-[11.5px] font-medium text-[#526574]">
+              {isMob ? 'پیش‌نمایش زنده (موبایل)' : 'پیش‌نمایش زنده (دسکتاپ)'}
+            </span>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
@@ -305,13 +379,17 @@ const ImageTransformEditor: React.FC<{
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-white text-[#526574] border border-[#0E1F2A]/15 hover:text-[#B42318] hover:border-[#B42318]/30 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
-                بازنشانی
+                {isMob ? 'بازنشانی موبایل' : 'بازنشانی دسکتاپ'}
               </button>
             </div>
           </div>
 
           <div
-            className="relative w-full h-[220px] sm:h-[260px] rounded-2xl overflow-hidden flex items-center justify-center border border-white/15 shadow-[inset_0_4px_18px_rgba(0,0,0,0.45)]"
+            className={`relative mx-auto overflow-hidden flex items-center justify-center shadow-[inset_0_4px_18px_rgba(0,0,0,0.45)] transition-all duration-200 ${
+              isMob
+                ? 'w-[340px] max-w-full h-[260px] rounded-[28px] border-4 border-[#1E293B]'
+                : 'w-full h-[220px] sm:h-[260px] rounded-2xl border border-white/15'
+            }`}
             style={{
               background: 'linear-gradient(135deg, #1E3F52 0%, #102333 48%, #08131C 100%)',
             }}
@@ -352,11 +430,11 @@ const ImageTransformEditor: React.FC<{
         {/* Precision Sliders */}
         <div className="xl:col-span-6 space-y-3" dir="rtl">
           {[
-            { key: 'imageScale', label: 'سایز (مقیاس)', val: scale, min: 0.3, max: 1.8, step: 0.02, unit: '×', display: scale.toFixed(2) },
-            { key: 'imageRotate', label: 'زاویه چرخش', val: rotate, min: -180, max: 180, step: 1, unit: '°', display: `${rotate}` },
-            { key: 'imageOffsetX', label: 'جابه‌جایی افقی (X)', val: offsetX, min: -160, max: 160, step: 1, unit: 'px', display: `${offsetX}` },
-            { key: 'imageOffsetY', label: 'جابه‌جایی عمودی (Y)', val: offsetY, min: -160, max: 160, step: 1, unit: 'px', display: `${offsetY}` },
-            { key: 'imageOpacity', label: 'شفافیت', val: opacity, min: 0.1, max: 1, step: 0.05, unit: '%', display: `${Math.round(opacity * 100)}` },
+            { key: k.scale, label: 'سایز (مقیاس)', val: scale, min: 0.3, max: 1.8, step: 0.02, unit: '×', display: scale.toFixed(2) },
+            { key: k.rotate, label: 'زاویه چرخش', val: rotate, min: -180, max: 180, step: 1, unit: '°', display: `${rotate}` },
+            { key: k.offsetX, label: 'جابه‌جایی افقی (X)', val: offsetX, min: -160, max: 160, step: 1, unit: 'px', display: `${offsetX}` },
+            { key: k.offsetY, label: 'جابه‌جایی عمودی (Y)', val: offsetY, min: -160, max: 160, step: 1, unit: 'px', display: `${offsetY}` },
+            { key: k.opacity, label: 'شفافیت', val: opacity, min: 0.1, max: 1, step: 0.05, unit: '%', display: `${Math.round(opacity * 100)}` },
           ].map((ctrl) => (
             <div key={ctrl.key} className="space-y-1">
               <div className="flex items-center justify-between text-[12px]">
@@ -380,7 +458,7 @@ const ImageTransformEditor: React.FC<{
           <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#0E1F2A]/8">
             <button
               type="button"
-              onClick={() => onPatchItem({ imageFlipX: !flipX })}
+              onClick={() => onPatchItem({ [k.flipX]: !flipX })}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium border transition-colors cursor-pointer ${
                 flipX
                   ? 'bg-[#F26422] text-white border-[#F26422]'
@@ -396,7 +474,7 @@ const ImageTransformEditor: React.FC<{
                 <button
                   key={mode}
                   type="button"
-                  onClick={() => onPatchItem({ imageFit: mode })}
+                  onClick={() => onPatchItem({ [k.fit]: mode })}
                   className={`px-3 py-1 rounded-md text-[11.5px] font-medium transition-colors cursor-pointer ${
                     fit === mode ? 'bg-[#102333] text-white' : 'text-[#526574] hover:text-[#0E1F2A]'
                   }`}
@@ -412,6 +490,534 @@ const ImageTransformEditor: React.FC<{
   );
 };
 
+const TEXT_COLOR_PRESETS = [
+  { hex: '#FFFFFF', label: 'سفید' },
+  { hex: '#F26422', label: 'نارنجی برند' },
+  { hex: '#102333', label: 'سرمه‌ای برند' },
+  { hex: '#38BDF8', label: 'آبی روشن' },
+  { hex: '#0E1F2A', label: 'تیره' },
+  { hex: '#64748B', label: 'خاکستری' },
+];
+
+const hasImageTransformCustom = (t: any): boolean => {
+  if (!t || typeof t !== 'object') return false;
+  return (
+    (typeof t.scale === 'number' && t.scale !== 1) ||
+    (typeof t.rotate === 'number' && t.rotate !== 0) ||
+    (typeof t.offsetX === 'number' && t.offsetX !== 0) ||
+    (typeof t.offsetY === 'number' && t.offsetY !== 0) ||
+    (typeof t.opacity === 'number' && t.opacity !== 1) ||
+    Boolean(t.flipX) ||
+    t.fit === 'cover'
+  );
+};
+
+const PEYDA_WEIGHTS = [
+  { value: 0, label: 'پیش‌فرض' },
+  { value: 200, label: 'ExtraLight (200)' },
+  { value: 300, label: 'Light (300)' },
+  { value: 400, label: 'Regular (400)' },
+  { value: 500, label: 'Medium (500)' },
+  { value: 600, label: 'SemiBold (600)' },
+  { value: 700, label: 'Bold (700)' },
+  { value: 800, label: 'ExtraBold (800)' },
+];
+
+const hasTextStyleCustom = (s: any): boolean => {
+  if (!s || typeof s !== 'object') return false;
+  return (
+    (typeof s.fontSize === 'number' && s.fontSize !== 1) ||
+    (typeof s.offsetX === 'number' && s.offsetX !== 0) ||
+    (typeof s.offsetY === 'number' && s.offsetY !== 0) ||
+    (typeof s.fontWeight === 'number' && s.fontWeight > 0) ||
+    Boolean(typeof s.color === 'string' && s.color.trim())
+  );
+};
+
+const InlineImageTransformEditor: React.FC<{
+  src: string;
+  value: any;
+  onChange: (next: Record<string, any>) => void;
+}> = ({ src, value, onChange }) => {
+  const [showGrid, setShowGrid] = useState(true);
+  const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const root = value && typeof value === 'object' ? value : {};
+  const isMob = viewport === 'mobile';
+  const t = isMob ? (root.mobile && typeof root.mobile === 'object' ? root.mobile : {}) : root;
+
+  const scale = typeof t.scale === 'number' && Number.isFinite(t.scale) ? t.scale : 1;
+  const rotate = typeof t.rotate === 'number' && Number.isFinite(t.rotate) ? t.rotate : 0;
+  const offsetX = typeof t.offsetX === 'number' && Number.isFinite(t.offsetX) ? t.offsetX : 0;
+  const offsetY = typeof t.offsetY === 'number' && Number.isFinite(t.offsetY) ? t.offsetY : 0;
+  const opacity = typeof t.opacity === 'number' && Number.isFinite(t.opacity) ? t.opacity : 1;
+  const flipX = Boolean(t.flipX);
+  const fit: 'contain' | 'cover' = t.fit === 'cover' ? 'cover' : 'contain';
+
+  const patch = (p: Record<string, any>) => {
+    if (isMob) {
+      onChange({ ...root, mobile: { ...t, ...p } });
+    } else {
+      onChange({ ...root, ...p });
+    }
+  };
+  const reset = () => {
+    const clean = { scale: 1, rotate: 0, offsetX: 0, offsetY: 0, opacity: 1, flipX: false, fit: 'contain' };
+    if (isMob) {
+      onChange({ ...root, mobile: clean });
+    } else {
+      onChange({ ...root, ...clean });
+    }
+  };
+  const hasMobileOverride = hasImageTransformCustom(root.mobile);
+
+  return (
+    <div className="mt-2.5 rounded-xl border border-[#0E1F2A]/12 bg-[#F7F9FB] p-3.5 sm:p-4 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#0E1F2A]/8">
+        <ViewportToggle mode={viewport} onChange={setViewport} hasMobileOverride={hasMobileOverride} />
+        <span className="text-[11px] text-[#526574]">
+          {isMob ? (
+            <>فقط روی موبایل (<bdi dir="ltr">&lt; 768px</bdi>) اعمال می‌شود؛ دسکتاپ تغییر نمی‌کند.</>
+          ) : (
+            <>فقط روی دسکتاپ (<bdi dir="ltr">≥ 768px</bdi>) اعمال می‌شود؛ موبایل تغییر نمی‌کند.</>
+          )}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
+        <div className="xl:col-span-6">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[11.5px] font-medium text-[#526574]">
+              {isMob ? 'پیش‌نمایش زنده (موبایل)' : 'پیش‌نمایش زنده (دسکتاپ)'}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setShowGrid((g) => !g)}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
+                  showGrid
+                    ? 'bg-[#102333] text-white border-[#102333]'
+                    : 'bg-white text-[#526574] border-[#0E1F2A]/15 hover:bg-[#EFF3F7]'
+                }`}
+              >
+                <Crosshair className="w-3 h-3" />
+                شبکه راهنما
+              </button>
+              <button
+                type="button"
+                onClick={reset}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-white text-[#526574] border border-[#0E1F2A]/15 hover:text-[#B42318] hover:border-[#B42318]/30 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                {isMob ? 'بازنشانی موبایل' : 'بازنشانی دسکتاپ'}
+              </button>
+            </div>
+          </div>
+
+          <div
+            className={`relative mx-auto overflow-hidden flex items-center justify-center shadow-[inset_0_4px_18px_rgba(0,0,0,0.45)] transition-all duration-200 ${
+              isMob
+                ? 'w-[340px] max-w-full h-[240px] rounded-[28px] border-4 border-[#1E293B]'
+                : 'w-full h-[200px] sm:h-[230px] rounded-2xl border border-white/15'
+            }`}
+            style={{ background: 'linear-gradient(135deg, #1E3F52 0%, #102333 48%, #08131C 100%)' }}
+          >
+            {showGrid && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none opacity-35"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px)',
+                  backgroundSize: '28px 28px',
+                }}
+              >
+                <div className="absolute inset-y-0 left-1/2 w-px bg-[#F26422]/70" />
+                <div className="absolute inset-x-0 top-1/2 h-px bg-[#F26422]/70" />
+              </div>
+            )}
+
+            {src ? (
+              <img
+                src={src}
+                alt="پیش‌نمایش زنده تصویر"
+                className={`relative z-10 max-w-[90%] max-h-[90%] pointer-events-none select-none transition-transform duration-100 drop-shadow-[0_18px_36px_rgba(4,10,16,0.8)] ${
+                  fit === 'cover' ? 'w-full h-full object-cover rounded-xl' : 'object-contain'
+                }`}
+                style={{
+                  opacity,
+                  transform: `translate(${offsetX * 0.6}px, ${offsetY * 0.6}px) scale(${flipX ? -scale : scale}, ${scale}) rotate(${rotate}deg)`,
+                }}
+              />
+            ) : (
+              <span className="text-xs text-slate-300">ابتدا یک تصویر انتخاب کنید</span>
+            )}
+          </div>
+        </div>
+
+        <div className="xl:col-span-6 space-y-3" dir="rtl">
+          {[
+            { key: 'scale', label: 'سایز (مقیاس)', val: scale, min: 0.3, max: 1.8, step: 0.02, unit: '×', display: scale.toFixed(2) },
+            { key: 'rotate', label: 'زاویه چرخش', val: rotate, min: -180, max: 180, step: 1, unit: '°', display: `${rotate}` },
+            { key: 'offsetX', label: 'جابه‌جایی افقی (X)', val: offsetX, min: -160, max: 160, step: 1, unit: 'px', display: `${offsetX}` },
+            { key: 'offsetY', label: 'جابه‌جایی عمودی (Y)', val: offsetY, min: -160, max: 160, step: 1, unit: 'px', display: `${offsetY}` },
+            { key: 'opacity', label: 'شفافیت', val: opacity, min: 0.1, max: 1, step: 0.05, unit: '%', display: `${Math.round(opacity * 100)}` },
+          ].map((ctrl) => (
+            <div key={ctrl.key} className="space-y-1">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-medium text-[#0E1F2A]">{ctrl.label}</span>
+                <bdi dir="ltr" className="font-mono text-[11.5px] font-semibold text-[#F26422] bg-white px-2 py-0.5 rounded-md border border-[#0E1F2A]/10 tabular-nums">
+                  {ctrl.display}{ctrl.unit}
+                </bdi>
+              </div>
+              <input
+                type="range"
+                min={ctrl.min}
+                max={ctrl.max}
+                step={ctrl.step}
+                value={ctrl.val}
+                onChange={(e) => patch({ [ctrl.key]: Number(e.target.value) })}
+                className="w-full accent-[#F26422] cursor-pointer h-1.5 rounded-lg bg-[#DCE3EA]"
+              />
+            </div>
+          ))}
+
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#0E1F2A]/8">
+            <button
+              type="button"
+              onClick={() => patch({ flipX: !flipX })}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-medium border transition-colors cursor-pointer ${
+                flipX ? 'bg-[#F26422] text-white border-[#F26422]' : 'bg-white text-[#0E1F2A] border-[#0E1F2A]/15 hover:bg-[#EFF3F7]'
+              }`}
+            >
+              <FlipHorizontal2 className="w-3.5 h-3.5" />
+              آینه‌ای افقی
+            </button>
+
+            <div className="inline-flex rounded-lg border border-[#0E1F2A]/15 bg-white p-0.5">
+              {(['contain', 'cover'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => patch({ fit: mode })}
+                  className={`px-3 py-1 rounded-md text-[11.5px] font-medium transition-colors cursor-pointer ${
+                    fit === mode ? 'bg-[#102333] text-white' : 'text-[#526574] hover:text-[#0E1F2A]'
+                  }`}
+                >
+                  {mode === 'contain' ? 'کامل (Contain)' : 'پرکننده (Cover)'}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const TextStyleEditor: React.FC<{
+  text: string;
+  value: any;
+  onChange: (next: Record<string, any>) => void;
+}> = ({ text, value, onChange }) => {
+  const [showGrid, setShowGrid] = useState(true);
+  const [darkBg, setDarkBg] = useState(true);
+  const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const root = value && typeof value === 'object' ? value : {};
+  const isMob = viewport === 'mobile';
+  const s = isMob ? (root.mobile && typeof root.mobile === 'object' ? root.mobile : {}) : root;
+
+  const fontSize = typeof s.fontSize === 'number' && Number.isFinite(s.fontSize) ? s.fontSize : 1;
+  const offsetX = typeof s.offsetX === 'number' && Number.isFinite(s.offsetX) ? s.offsetX : 0;
+  const offsetY = typeof s.offsetY === 'number' && Number.isFinite(s.offsetY) ? s.offsetY : 0;
+  const color = typeof s.color === 'string' ? s.color : '';
+  const fontWeight = typeof s.fontWeight === 'number' && Number.isFinite(s.fontWeight) ? s.fontWeight : 0;
+
+  const patch = (p: Record<string, any>) => {
+    if (isMob) {
+      onChange({ ...root, mobile: { ...s, ...p } });
+    } else {
+      onChange({ ...root, ...p });
+    }
+  };
+  const reset = () => {
+    const clean = { fontSize: 1, offsetX: 0, offsetY: 0, color: '', fontWeight: 0 };
+    if (isMob) {
+      onChange({ ...root, mobile: clean });
+    } else {
+      onChange({ ...root, ...clean });
+    }
+  };
+  const hasMobileOverride = hasTextStyleCustom(root.mobile);
+
+  return (
+    <div className="mt-2 rounded-xl border border-[#0E1F2A]/12 bg-[#F7F9FB] p-3.5 sm:p-4 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#0E1F2A]/8">
+        <ViewportToggle mode={viewport} onChange={setViewport} hasMobileOverride={hasMobileOverride} />
+        <span className="text-[11px] text-[#526574]">
+          {isMob ? (
+            <>فقط روی موبایل (<bdi dir="ltr">&lt; 768px</bdi>) اعمال می‌شود؛ دسکتاپ تغییر نمی‌کند.</>
+          ) : (
+            <>فقط روی دسکتاپ (<bdi dir="ltr">≥ 768px</bdi>) اعمال می‌شود؛ موبایل تغییر نمی‌کند.</>
+          )}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
+        <div className="xl:col-span-6">
+          <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
+            <span className="text-[11.5px] font-medium text-[#526574]">
+              {isMob ? 'پیش‌نمایش زنده (موبایل)' : 'پیش‌نمایش زنده (دسکتاپ)'}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setDarkBg((d) => !d)}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-white text-[#526574] border border-[#0E1F2A]/15 hover:bg-[#EFF3F7] transition-colors cursor-pointer"
+                title="تغییر رنگ پس‌زمینه پیش‌نمایش"
+              >
+                {darkBg ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
+                {darkBg ? 'روشن' : 'تیره'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowGrid((g) => !g)}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
+                  showGrid
+                    ? 'bg-[#102333] text-white border-[#102333]'
+                    : 'bg-white text-[#526574] border-[#0E1F2A]/15 hover:bg-[#EFF3F7]'
+                }`}
+              >
+                <Crosshair className="w-3 h-3" />
+                شبکه
+              </button>
+              <button
+                type="button"
+                onClick={reset}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium bg-white text-[#526574] border border-[#0E1F2A]/15 hover:text-[#B42318] hover:border-[#B42318]/30 transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                {isMob ? 'بازنشانی موبایل' : 'بازنشانی دسکتاپ'}
+              </button>
+            </div>
+          </div>
+
+          <div
+            dir="rtl"
+            className={`relative mx-auto overflow-hidden flex items-center justify-start px-5 py-4 text-right shadow-[inset_0_4px_14px_rgba(0,0,0,0.2)] transition-all duration-200 ${
+              isMob
+                ? `w-[360px] max-w-full min-h-[120px] rounded-[24px] border-4 border-[#1E293B] ${darkBg ? '' : 'bg-[#EFF2F6]'}`
+                : `w-full min-h-[140px] sm:min-h-[160px] rounded-2xl border ${darkBg ? 'border-white/15' : 'border-[#0E1F2A]/12 bg-[#EFF2F6]'}`
+            }`}
+            style={
+              darkBg
+                ? { background: 'linear-gradient(135deg, #1E3F52 0%, #102333 48%, #08131C 100%)' }
+                : undefined
+            }
+          >
+            {showGrid && (
+              <div
+                aria-hidden="true"
+                className={`absolute inset-0 pointer-events-none ${darkBg ? 'opacity-35' : 'opacity-50'}`}
+                style={{
+                  backgroundImage: darkBg
+                    ? 'linear-gradient(to right, rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.14) 1px, transparent 1px)'
+                    : 'linear-gradient(to right, rgba(16,35,51,0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(16,35,51,0.1) 1px, transparent 1px)',
+                  backgroundSize: '24px 24px',
+                }}
+              >
+                <div className="absolute inset-y-0 left-1/2 w-px bg-[#F26422]/60" />
+                <div className="absolute inset-x-0 top-1/2 h-px bg-[#F26422]/60" />
+              </div>
+            )}
+
+            <span
+              className="relative z-10 leading-snug break-words max-w-full transition-all duration-100 text-right"
+              style={{
+                fontFamily: "'Peyda', system-ui, sans-serif",
+                fontWeight: fontWeight || 600,
+                fontSize: `${(isMob ? 12.5 : 15) * fontSize}px`,
+                transform: `translate(${offsetX * 0.6}px, ${offsetY * 0.6}px)`,
+                color: color || (darkBg ? '#FFFFFF' : '#102333'),
+              }}
+            >
+              {text?.trim() || 'متن نمونه برای پیش‌نمایش'}
+            </span>
+          </div>
+        </div>
+
+        <div className="xl:col-span-6 space-y-3" dir="rtl">
+          {[
+            { key: 'fontSize', label: 'اندازه فونت (مقیاس)', val: fontSize, min: 0.7, max: 2.2, step: 0.05, unit: '×', display: fontSize.toFixed(2) },
+            { key: 'offsetX', label: 'جابه‌جایی افقی (X)', val: offsetX, min: -120, max: 120, step: 1, unit: 'px', display: `${offsetX}` },
+            { key: 'offsetY', label: 'جابه‌جایی عمودی (Y)', val: offsetY, min: -120, max: 120, step: 1, unit: 'px', display: `${offsetY}` },
+          ].map((ctrl) => (
+            <div key={ctrl.key} className="space-y-1">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-medium text-[#0E1F2A]">{ctrl.label}</span>
+                <bdi dir="ltr" className="font-mono text-[11.5px] font-semibold text-[#F26422] bg-white px-2 py-0.5 rounded-md border border-[#0E1F2A]/10 tabular-nums">
+                  {ctrl.display}{ctrl.unit}
+                </bdi>
+              </div>
+              <input
+                type="range"
+                min={ctrl.min}
+                max={ctrl.max}
+                step={ctrl.step}
+                value={ctrl.val}
+                onChange={(e) => patch({ [ctrl.key]: Number(e.target.value) })}
+                className="w-full accent-[#F26422] cursor-pointer h-1.5 rounded-lg bg-[#DCE3EA]"
+              />
+            </div>
+          ))}
+
+          <div className="space-y-1.5 pt-2 border-t border-[#0E1F2A]/8">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="font-medium text-[#0E1F2A]">وزن فونت پیدا (Peyda)</span>
+              <span className="text-[11px] font-mono text-[#526574]">
+                {fontWeight ? `${fontWeight}` : 'پیش‌فرض'}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {PEYDA_WEIGHTS.map((w) => (
+                <button
+                  key={w.value}
+                  type="button"
+                  onClick={() => patch({ fontWeight: w.value })}
+                  className={`px-2 py-1 rounded-md text-[11px] border transition-colors cursor-pointer ${
+                    fontWeight === w.value
+                      ? 'bg-[#102333] text-white border-[#102333]'
+                      : 'bg-white text-[#526574] border-[#0E1F2A]/12 hover:bg-[#EFF3F7]'
+                  }`}
+                  style={w.value > 0 ? { fontFamily: "'Peyda', sans-serif", fontWeight: w.value } : undefined}
+                >
+                  {w.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-1.5 pt-2 border-t border-[#0E1F2A]/8">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="font-medium text-[#0E1F2A]">رنگ متن</span>
+              {color && (
+                <button
+                  type="button"
+                  onClick={() => patch({ color: '' })}
+                  className="text-[11px] text-[#526574] hover:text-[#B42318] cursor-pointer"
+                >
+                  رنگ پیش‌فرض
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="color"
+                value={color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#F26422'}
+                onChange={(e) => patch({ color: e.target.value })}
+                aria-label="انتخاب رنگ متن"
+                className="w-8 h-8 rounded-lg border border-[#0E1F2A]/15 bg-white p-0.5 cursor-pointer shrink-0"
+              />
+              <input
+                type="text"
+                dir="ltr"
+                value={color}
+                placeholder="#F26422"
+                onChange={(e) => patch({ color: e.target.value })}
+                className="w-24 rounded-lg border border-[#0E1F2A]/15 bg-white px-2 py-1 text-[11.5px] font-mono text-[#0E1F2A] focus:outline-none focus:border-[#F26422]"
+              />
+              <div className="flex items-center gap-1.5">
+                {TEXT_COLOR_PRESETS.map((preset) => (
+                  <button
+                    key={preset.hex}
+                    type="button"
+                    title={preset.label}
+                    onClick={() => patch({ color: preset.hex })}
+                    className={`w-6 h-6 rounded-full border transition-transform hover:scale-110 cursor-pointer ${
+                      color.toUpperCase() === preset.hex ? 'ring-2 ring-[#F26422] ring-offset-1 border-white' : 'border-[#0E1F2A]/20'
+                    }`}
+                    style={{ backgroundColor: preset.hex }}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const NavbarScaleEditor: React.FC<{
+  item: any;
+  onPatchItem: (patch: Record<string, any>) => void;
+}> = ({ item, onPatchItem }) => {
+  const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
+  const isMob = viewport === 'mobile';
+  const key = isMob ? 'mobileScale' : 'scale';
+  const val = typeof item?.[key] === 'number' && Number.isFinite(item[key]) ? item[key] : 1;
+  const hasMobileOverride = typeof item?.mobileScale === 'number' && item.mobileScale !== 1;
+
+  return (
+    <div className="rounded-xl border border-[#0E1F2A]/12 bg-[#F7F9FB] p-4 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#0E1F2A]/8">
+        <ViewportToggle mode={viewport} onChange={setViewport} hasMobileOverride={hasMobileOverride} />
+        <button
+          type="button"
+          onClick={() => onPatchItem({ [key]: 1 })}
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-white text-[#526574] border border-[#0E1F2A]/15 hover:text-[#B42318] hover:border-[#B42318]/30 transition-colors cursor-pointer"
+        >
+          <RotateCcw className="w-3 h-3" />
+          {isMob ? 'بازنشانی موبایل' : 'بازنشانی دسکتاپ'}
+        </button>
+      </div>
+
+      {/* Live Mini Navbar Capsule Preview */}
+      <div
+        className="w-full min-h-[84px] rounded-2xl flex items-center justify-center p-4 overflow-hidden border border-white/15"
+        style={{ background: 'linear-gradient(135deg, #1E3F52 0%, #102333 48%, #08131C 100%)' }}
+      >
+        <div
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-black/25 backdrop-blur-md border border-white/10 text-white text-[12px] font-bold transition-transform duration-150"
+          style={{ transform: `scale(${val})` }}
+          dir="rtl"
+        >
+          {['خانه', 'سخت‌افزار', 'نرم‌افزار', 'شرکت', 'تماس'].map((label, idx) => (
+            <span
+              key={label}
+              className={`relative px-2 py-0.5 whitespace-nowrap ${idx === 0 ? 'text-white' : 'text-slate-300'}`}
+            >
+              {label}
+              {idx === 0 && (
+                <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-full bg-[#F26422] shadow-[0_0_8px_#F26422]" />
+              )}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-1.5" dir="rtl">
+        <div className="flex items-center justify-between text-[12px]">
+          <span className="font-medium text-[#0E1F2A]">
+            {isMob ? 'سایز نوبار موبایل' : 'سایز نوبار دسکتاپ'}
+          </span>
+          <bdi dir="ltr" className="font-mono text-[11.5px] font-semibold text-[#F26422] bg-white px-2 py-0.5 rounded-md border border-[#0E1F2A]/10 tabular-nums">
+            {val.toFixed(2)}×
+          </bdi>
+        </div>
+        <input
+          type="range"
+          min={0.75}
+          max={1.4}
+          step={0.02}
+          value={val}
+          onChange={(e) => onPatchItem({ [key]: Number(e.target.value) })}
+          className="w-full accent-[#F26422] cursor-pointer h-1.5 rounded-lg bg-[#DCE3EA]"
+        />
+      </div>
+    </div>
+  );
+};
+
 const FieldRenderer: React.FC<{
   field: FieldDef;
   value: any;
@@ -419,13 +1025,48 @@ const FieldRenderer: React.FC<{
   onPickImage: PickImage;
   item?: any;
   onPatchItem?: (patch: Record<string, any>) => void;
-}> = ({ field, value, onChange, onPickImage, item, onPatchItem }) => {
+  hasSiblingTransform?: boolean;
+}> = ({ field, value, onChange, onPickImage, item, onPatchItem, hasSiblingTransform = false }) => {
+  const [showTransform, setShowTransform] = useState(false);
+  const [showTextStyle, setShowTextStyle] = useState(false);
+  const transformKey = `${field.key}Transform`;
+  const styleKey = `${field.key}Style`;
+  const currentTransform = item?.[transformKey];
+  const currentTextStyle = item?.[styleKey];
+  const transformActive = hasImageTransformCustom(currentTransform);
+  const textStyleActive = hasTextStyleCustom(currentTextStyle);
+
   switch (field.type) {
     case 'textarea':
       return (
-        <Field label={field.label} hint={field.hint}>
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[12px] font-medium text-[#0E1F2A]">{field.label}</span>
+            {onPatchItem && (
+              <button
+                type="button"
+                onClick={() => setShowTextStyle((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+                  showTextStyle || textStyleActive
+                    ? 'bg-[#F26422]/10 text-[#F26422] border-[#F26422]/30'
+                    : 'bg-white text-[#526574] border-[#0E1F2A]/12 hover:bg-[#EFF3F7]'
+                }`}
+              >
+                <Type className="w-3 h-3" />
+                تنظیمات متن
+              </button>
+            )}
+          </div>
           <textarea rows={3} className={`${inputCls} leading-6`} value={value || ''} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} />
-        </Field>
+          {field.hint && <p className="mt-1 text-[11px] text-[#8395A4] leading-5">{field.hint}</p>}
+          {showTextStyle && onPatchItem && (
+            <TextStyleEditor
+              text={String(value || '')}
+              value={currentTextStyle}
+              onChange={(next) => onPatchItem({ [styleKey]: next })}
+            />
+          )}
+        </div>
       );
     case 'icon':
       return (
@@ -435,9 +1076,34 @@ const FieldRenderer: React.FC<{
       );
     case 'image':
       return (
-        <Field label={field.label} hint={field.hint}>
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[12px] font-medium text-[#0E1F2A]">{field.label}</span>
+            {onPatchItem && !hasSiblingTransform && (
+              <button
+                type="button"
+                onClick={() => setShowTransform((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+                  showTransform || transformActive
+                    ? 'bg-[#F26422]/10 text-[#F26422] border-[#F26422]/30'
+                    : 'bg-white text-[#526574] border-[#0E1F2A]/12 hover:bg-[#EFF3F7]'
+                }`}
+              >
+                <SlidersHorizontal className="w-3 h-3" />
+                تنظیمات نمایش
+              </button>
+            )}
+          </div>
           <ImageField value={value || ''} onChange={onChange} onPickImage={onPickImage} />
-        </Field>
+          {field.hint && <p className="mt-1 text-[11px] text-[#8395A4] leading-5">{field.hint}</p>}
+          {showTransform && onPatchItem && !hasSiblingTransform && (
+            <InlineImageTransformEditor
+              src={String(value || '')}
+              value={currentTransform}
+              onChange={(next) => onPatchItem({ [transformKey]: next })}
+            />
+          )}
+        </div>
       );
     case 'image-transform':
       return (
@@ -448,6 +1114,31 @@ const FieldRenderer: React.FC<{
           />
         </Field>
       );
+    case 'text-style': {
+      const previewText = (field.previewKeys || [])
+        .map((k) => String(item?.[k] || '').trim())
+        .filter(Boolean)
+        .join(' ');
+      return (
+        <Field label={field.label} hint={field.hint}>
+          <TextStyleEditor
+            text={previewText}
+            value={value}
+            onChange={onChange}
+          />
+        </Field>
+      );
+    }
+    case 'navbar-scale': {
+      return (
+        <Field label={field.label} hint={field.hint}>
+          <NavbarScaleEditor
+            item={item || {}}
+            onPatchItem={(patch) => onPatchItem?.(patch)}
+          />
+        </Field>
+      );
+    }
     case 'select':
       return (
         <Field label={field.label} hint={field.hint}>
@@ -500,7 +1191,24 @@ const FieldRenderer: React.FC<{
       );
     default:
       return (
-        <Field label={field.label} hint={field.hint}>
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[12px] font-medium text-[#0E1F2A]">{field.label}</span>
+            {onPatchItem && !field.readOnly && (
+              <button
+                type="button"
+                onClick={() => setShowTextStyle((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+                  showTextStyle || textStyleActive
+                    ? 'bg-[#F26422]/10 text-[#F26422] border-[#F26422]/30'
+                    : 'bg-white text-[#526574] border-[#0E1F2A]/12 hover:bg-[#EFF3F7]'
+                }`}
+              >
+                <Type className="w-3 h-3" />
+                تنظیمات متن
+              </button>
+            )}
+          </div>
           <input
             className={`${inputCls} ${field.readOnly ? 'bg-[#F1F4F8] text-[#526574]' : ''}`}
             value={value ?? ''}
@@ -508,7 +1216,15 @@ const FieldRenderer: React.FC<{
             placeholder={field.placeholder}
             onChange={(e) => onChange(e.target.value)}
           />
-        </Field>
+          {field.hint && <p className="mt-1 text-[11px] text-[#8395A4] leading-5">{field.hint}</p>}
+          {showTextStyle && onPatchItem && !field.readOnly && (
+            <TextStyleEditor
+              text={String(value ?? '')}
+              value={currentTextStyle}
+              onChange={(next) => onPatchItem({ [styleKey]: next })}
+            />
+          )}
+        </div>
       );
   }
 };
@@ -620,12 +1336,15 @@ const SectionEditor: React.FC<{
         <SectionHead title={section.label} description={section.description} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           {(section.fields || []).map((f) => (
-            <div key={f.key} className={f.type === 'textarea' || f.type === 'image' || f.type === 'specs' || f.type === 'kpis' ? 'md:col-span-2' : ''}>
+            <div key={f.key} className={f.type === 'textarea' || f.type === 'image' || f.type === 'image-transform' || f.type === 'text-style' || f.type === 'navbar-scale' || f.type === 'specs' || f.type === 'kpis' ? 'md:col-span-2' : ''}>
               <FieldRenderer
                 field={f}
                 value={obj[f.key]}
+                item={obj}
                 onChange={(v) => onUpdate(section.path, { ...obj, [f.key]: v })}
+                onPatchItem={(patch) => onUpdate(section.path, { ...obj, ...patch })}
                 onPickImage={onPickImage}
+                hasSiblingTransform={Boolean((section.fields || []).some((sf) => sf.type === 'image-transform' && sf.key !== '__groupTransform'))}
               />
             </div>
           ))}
@@ -736,7 +1455,7 @@ const SectionEditor: React.FC<{
                 <div className="px-3 pb-4 pt-1 border-t border-[#0E1F2A]/8">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                     {fields.map((f) => (
-                      <div key={f.key} className={f.type === 'textarea' || f.type === 'image' || f.type === 'image-transform' || f.type === 'specs' || f.type === 'kpis' ? 'md:col-span-2' : ''}>
+                      <div key={f.key} className={f.type === 'textarea' || f.type === 'image' || f.type === 'image-transform' || f.type === 'text-style' || f.type === 'specs' || f.type === 'kpis' ? 'md:col-span-2' : ''}>
                         <FieldRenderer
                           field={f}
                           value={item?.[f.key]}
@@ -744,6 +1463,7 @@ const SectionEditor: React.FC<{
                           onChange={(v) => onUpdate(section.path, list.map((it, idx) => (idx === i ? { ...it, [f.key]: v } : it)))}
                           onPatchItem={(patch) => onUpdate(section.path, list.map((it, idx) => (idx === i ? { ...it, ...patch } : it)))}
                           onPickImage={onPickImage}
+                          hasSiblingTransform={fields.some((sf) => sf.type === 'image-transform')}
                         />
                       </div>
                     ))}

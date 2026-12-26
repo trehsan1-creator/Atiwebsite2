@@ -43,9 +43,9 @@ export function ProductGallery({ images, fallback }: { images: ProductGalleryIma
   }
 
   return (
-    <section className="min-w-0 rounded-[26px] border border-white/15 bg-white/[0.07] p-2.5 sm:p-3.5" aria-label="گالری تصاویر محصول" onKeyDown={handleKeys}>
+    <section className="min-w-0 rounded-[26px] border border-white/50 bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.54)_0%,rgba(239,243,247,0.48)_68%,rgba(220,229,237,0.44)_100%)] backdrop-blur-xl shadow-[0_18px_40px_-14px_rgba(10,22,30,0.35)] p-2.5 sm:p-3.5" aria-label="گالری تصاویر محصول" onKeyDown={handleKeys}>
       <div
-        className="relative grid aspect-[4/3] sm:aspect-[16/10] place-items-center overflow-hidden rounded-[19px] bg-[radial-gradient(ellipse_at_50%_35%,#fff_0%,#eff3f7_68%,#dce5ed_100%)] touch-pan-y"
+        className="relative grid aspect-[4/3] sm:aspect-[16/10] place-items-center overflow-hidden rounded-[19px] touch-pan-y"
         onTouchStart={(event) => {
           const touch = event.touches[0];
           touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
@@ -71,9 +71,8 @@ export function ProductGallery({ images, fallback }: { images: ProductGalleryIma
           </>
         )}
       </div>
-      {image.caption && <p className="mt-2 text-center text-xs leading-5 text-slate-200">{image.caption}</p>}
       {multiple && (
-        <div className="mt-2.5 flex gap-2 overflow-x-auto px-1 pb-1 pt-0.5" role="group" aria-label="تصاویر بندانگشتی">
+        <div className="mt-2.5 flex justify-center gap-2 overflow-x-auto px-1 pb-1 pt-0.5" role="group" aria-label="تصاویر بندانگشتی">
           {slides.map((slide, i) => (
             <button
               key={`${slide.src}-${i}`}
@@ -81,7 +80,7 @@ export function ProductGallery({ images, fallback }: { images: ProductGalleryIma
               onClick={() => setIndex(i)}
               aria-current={i === current ? 'true' : undefined}
               aria-label={`نمایش تصویر ${faNumber.format(i + 1)}${slide.caption ? `، ${slide.caption}` : ''}`}
-              className={`h-14 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-[#F0F4F7] p-0.5 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${i === current ? 'border-[#F26422]' : 'border-transparent opacity-75 hover:opacity-100'}`}
+              className={`h-14 w-16 shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 bg-white/90 p-0.5 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#102333] ${i === current ? 'border-[#F26422] shadow-sm' : 'border-[#102333]/10 opacity-75 hover:opacity-100'}`}
             >
               <img src={slide.src} alt="" loading="lazy" decoding="async" onError={restoreImage} className="h-full w-full object-contain" />
             </button>

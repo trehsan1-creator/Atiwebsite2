@@ -5,6 +5,7 @@ import { BrandLogo } from './BrandLogo';
 import { FarzamGlass3DLogo } from './FarzamGlass3DLogo';
 import { SoftwareGlass3DHero } from './SoftwareGlass3DHero';
 import { HardwareGlass3DHero } from './HardwareGlass3DHero';
+import { useSiteContent, getImageTransformCss, useIsMobile } from '../lib/content';
 import { SITE_NAV_ITEMS, SitePageId } from './CurvedHeroSection';
 import { generateHeroNotchPath, HeroNotchParams } from '../utils/curveGeometry';
 
@@ -49,6 +50,18 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
   customVisual,
   parentBreadcrumb,
 }) => {
+  const siteContent = useSiteContent();
+  const isMobile = useIsMobile();
+  const navbarCfg = (siteContent?.global as any)?.navbar;
+  const navScale = isMobile
+    ? (typeof navbarCfg?.mobileScale === 'number' && Number.isFinite(navbarCfg.mobileScale) ? navbarCfg.mobileScale : 1)
+    : (typeof navbarCfg?.scale === 'number' && Number.isFinite(navbarCfg.scale) ? navbarCfg.scale : 1);
+  const companyHeroImg = siteContent?.company?.hero?.image?.trim() || '';
+  const companyHeroAlt = siteContent?.company?.hero?.imageAlt?.trim() || 'لوگوی سه‌بعدی شیشه‌ای آتی‌فرزام';
+  const companyHeroCss = getImageTransformCss((siteContent?.company?.hero as any)?.imageTransform, isMobile);
+  const contactHeroImg = siteContent?.contact?.hero?.image?.trim() || '/assets/aistudio/contact_glass_3d.webp';
+  const contactHeroAlt = siteContent?.contact?.hero?.imageAlt?.trim() || 'نماد شیشه‌ای سه‌بعدی ارتباط و پشتیبانی فنی آتی‌فرزام';
+  const contactHeroCss = getImageTransformCss((siteContent?.contact?.hero as any)?.imageTransform, isMobile);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>(() => {
     if (typeof window !== 'undefined') {
@@ -236,7 +249,8 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
             {/* Navigation Links inside a subtle sunken glass bar (Desktop) */}
             <nav
               aria-label="ناوبری اصلی"
-              className="hidden md:flex items-center gap-5 lg:gap-6 text-xs lg:text-[13px] font-bold text-slate-300 px-4 py-1.5 rounded-full bg-black/20 backdrop-blur-md shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] border border-white/10"
+              style={navScale !== 1 ? { transform: `scale(${navScale})`, transformOrigin: 'right center' } : undefined}
+              className="hidden md:flex items-center gap-2 lg:gap-3 text-xs lg:text-[13px] font-bold text-slate-300 px-4 lg:px-5 py-2 rounded-full bg-black/20 backdrop-blur-md shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] border border-white/10"
             >
               {SITE_NAV_ITEMS.map((item) => {
                 const isActive = activePage === item.id;
@@ -245,15 +259,16 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => onNavigatePage(item.id)}
-                    className={`relative py-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`relative w-[76px] lg:w-[84px] py-1.5 text-center transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       isActive ? 'text-white' : 'text-slate-300 hover:text-[#FF7B3D]'
                     }`}
                   >
                     <span>{item.label}</span>
                     {isActive && (
                       <motion.span
-                        layoutId="subHeroNavUnderline"
-                        className="absolute -bottom-0.5 right-0 left-0 h-[2.5px] rounded-full bg-[#F26422] shadow-[0_0_10px_#F26422]"
+                        layoutId="desktop-nav-underline"
+                        transition={{ type: 'spring', stiffness: 320, damping: 28, mass: 0.9 }}
+                        className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-11 lg:w-12 h-[3px] rounded-full bg-gradient-to-r from-[#FF7B3D] via-[#F26422] to-[#FF7B3D] shadow-[0_0_12px_rgba(242,100,34,0.85)]"
                         aria-hidden="true"
                       />
                     )}
@@ -288,6 +303,7 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
           {/* Mobile 5-Page Navigation Strip (< 920px) */}
           <nav
             aria-label="ناوبری موبایل"
+            style={navScale !== 1 ? { transform: `scale(${navScale})`, transformOrigin: 'top center' } : undefined}
             className={`${isDesktop ? 'hidden' : 'flex'} items-center justify-between gap-1 overflow-hidden rounded-2xl bg-black/25 backdrop-blur-md p-1 border border-white/10`}
           >
             {SITE_NAV_ITEMS.map((item) => {
@@ -409,7 +425,16 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
                   />
                 )}
                 {activePage === 'company' ? (
-                  <FarzamGlass3DLogo className="w-full h-full" />
+                  companyHeroImg ? (
+                    <img
+                      src={companyHeroImg}
+                      alt={companyHeroAlt}
+                      className="w-full h-full object-contain drop-shadow-[0_20px_40px_rgba(4,10,16,0.7)]"
+                      style={companyHeroCss}
+                    />
+                  ) : (
+                    <FarzamGlass3DLogo className="w-full h-full" />
+                  )
                 ) : activePage === 'software' ? (
                   <SoftwareGlass3DHero className="w-full h-full" />
                 ) : activePage === 'hardware' ? (
@@ -418,14 +443,15 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
                   <img
                     src={
                       activePage === 'contact'
-                        ? '/assets/aistudio/contact_glass_3d.webp'
+                        ? contactHeroImg
                         : '/assets/aistudio/isometric.svg'
                     }
                     alt={
                       activePage === 'contact'
-                        ? 'نماد شیشه‌ای سه‌بعدی ارتباط و پشتیبانی فنی آتی‌فرزام'
+                        ? contactHeroAlt
                         : 'تصویر ایزومتریک ساختمان‌ها و ناوگان آتی‌فرزام'
                     }
+                    style={activePage === 'contact' ? contactHeroCss : undefined}
                     className={`w-full h-full object-contain filter ${
                       activePage === 'contact'
                         ? 'drop-shadow-[0_24px_48px_rgba(4,10,16,0.85)] drop-shadow-[0_0_24px_rgba(16,35,51,0.8)] drop-shadow-[0_0_16px_rgba(56,189,248,0.18)] transition-transform duration-300'

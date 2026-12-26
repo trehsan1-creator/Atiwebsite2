@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-export type FieldType = 'text' | 'textarea' | 'icon' | 'image' | 'image-transform' | 'select' | 'tags' | 'kpis' | 'specs' | 'toggle';
+export type FieldType = 'text' | 'textarea' | 'icon' | 'image' | 'image-transform' | 'text-style' | 'navbar-scale' | 'select' | 'tags' | 'kpis' | 'specs' | 'toggle';
 
 export interface FieldDef {
   key: string;
@@ -23,6 +23,8 @@ export interface FieldDef {
   placeholder?: string;
   options?: { value: string; label: string }[];
   readOnly?: boolean;
+  /** For type: 'text-style', item keys concatenated to preview the full line */
+  previewKeys?: string[];
 }
 
 export interface SectionDef {
@@ -65,9 +67,23 @@ export const CONTENT_GROUPS: GroupDef[] = [
         fields: [
           { key: 'eyebrow', label: 'برچسب بالای تیتر', type: 'text' },
           { key: 'titleLine1', label: 'خط اول تیتر', type: 'text' },
+          {
+            key: 'line1Style',
+            label: 'تنظیمات کلی خط اول تیتر',
+            type: 'text-style',
+            previewKeys: ['titleLine1'],
+            hint: 'تغییر یکجای سایز، جابه‌جایی، رنگ و وزن فونت پیدا برای کل خط اول (جداگانه برای دسکتاپ و موبایل).',
+          },
           { key: 'line2Prefix', label: 'پیشوند خط دوم', type: 'text', placeholder: 'مثلاً: با' },
           { key: 'highlight', label: 'کلمهٔ هایلایت نارنجی', type: 'text' },
           { key: 'titleLine2', label: 'ادامهٔ خط دوم', type: 'text' },
+          {
+            key: 'line2Style',
+            label: 'تنظیمات کلی خط دوم تیتر',
+            type: 'text-style',
+            previewKeys: ['line2Prefix', 'highlight', 'titleLine2'],
+            hint: 'تغییر یکجای سایز، جابه‌جایی، رنگ و وزن فونت پیدا برای کل خط دوم (جداگانه برای دسکتاپ و موبایل).',
+          },
           { key: 'image', label: 'تصویر اسلاید', type: 'image' },
           { key: 'imageAlt', label: 'متن جایگزین تصویر (alt)', type: 'text' },
           {
@@ -137,11 +153,13 @@ export const CONTENT_GROUPS: GroupDef[] = [
       },
       {
         path: 'home.stats',
-        label: 'متن‌های نوار آمار (CTA)',
+        label: 'متن‌ها و تصویر نوار آمار (CTA)',
         kind: 'fields',
         fields: [
           { key: 'ctaTitle', label: 'تیتر دعوت به اقدام', type: 'text' },
           { key: 'ctaButton', label: 'متن دکمه', type: 'text' },
+          { key: 'image', label: 'تصویر پس‌زمینه سمت راست (کامیون)', type: 'image' },
+          { key: 'imageAlt', label: 'متن جایگزین تصویر (alt)', type: 'text' },
         ],
       },
       {
@@ -188,8 +206,33 @@ export const CONTENT_GROUPS: GroupDef[] = [
     label: 'صفحه سخت‌افزار',
     icon: Cpu,
     pagePath: '/hardware',
-    description: 'هدر، بنر شعاری، اسلایدهای شعار، بج‌ها و کاتالوگ مدل‌های ردیاب',
+    description: 'تصویر هیرو، هدر، بنر شعاری، اسلایدهای شعار، بج‌ها و کاتالوگ مدل‌های ردیاب',
     sections: [
+      {
+        path: 'hardware.hero',
+        label: 'تصویر هیرو صفحه سخت‌افزار',
+        description: 'می‌توانید تصویر حالت بسته و ۳ لایهٔ حالت باز (افکت سه‌بعدی) را عوض کنید، یا یک تصویر تکی دلخواه بگذارید.',
+        kind: 'fields',
+        fields: [
+          {
+            key: '__groupTransform',
+            label: 'تنظیمات کلی (جابه‌جایی و سایز همزمان همه لایه‌ها)',
+            type: 'image-transform',
+            hint: 'این تنظیمات به‌صورت یکجا روی کل ردیاب (حالت بسته و هر ۳ لایهٔ حالت باز) اعمال می‌شود؛ تنظیمات تکی هر تصویر هم سر جایش است.',
+          },
+          { key: 'closedImage', label: 'تصویر حالت بسته ردیاب', type: 'image' },
+          { key: 'topImage', label: 'تصویر قاب بالایی (حالت باز)', type: 'image' },
+          { key: 'pcbImage', label: 'تصویر برد و باتری (حالت باز)', type: 'image' },
+          { key: 'bottomImage', label: 'تصویر قاب پایینی (حالت باز)', type: 'image' },
+          {
+            key: 'customImage',
+            label: 'تصویر تکی جایگزین (اختیاری)',
+            type: 'image',
+            hint: 'اگر این فیلد پر شود، به‌جای انیمیشن سه‌لایه همین تصویر در هیرو نمایش داده می‌شود.',
+          },
+          { key: 'imageAlt', label: 'متن جایگزین تصویر (alt)', type: 'text' },
+        ],
+      },
       {
         path: 'hardware.productGalleries',
         label: 'گالری تصاویر محصولات',
@@ -204,8 +247,22 @@ export const CONTENT_GROUPS: GroupDef[] = [
           { key: 'tag', label: 'برچسب بالای هدر', type: 'text' },
           { key: 'titleLine1', label: 'خط اول تیتر', type: 'text' },
           { key: 'highlightWord', label: 'کلمهٔ هایلایت خط اول', type: 'text' },
+          {
+            key: 'line1Style',
+            label: 'تنظیمات کلی خط اول تیتر',
+            type: 'text-style',
+            previewKeys: ['titleLine1', 'highlightWord'],
+            hint: 'تغییر یکجای سایز، جابه‌جایی، رنگ و وزن فونت پیدا برای کل خط اول (همراه با کلمه هایلایت).',
+          },
           { key: 'titleLine2', label: 'خط دوم تیتر', type: 'text' },
           { key: 'highlightWord2', label: 'کلمهٔ هایلایت خط دوم', type: 'text' },
+          {
+            key: 'line2Style',
+            label: 'تنظیمات کلی خط دوم تیتر',
+            type: 'text-style',
+            previewKeys: ['titleLine2', 'highlightWord2'],
+            hint: 'تغییر یکجای سایز، جابه‌جایی، رنگ و وزن فونت پیدا برای کل خط دوم (همراه با کلمه هایلایت).',
+          },
         ],
       },
       {
@@ -267,8 +324,27 @@ export const CONTENT_GROUPS: GroupDef[] = [
     label: 'صفحه نرم‌افزار',
     icon: Monitor,
     pagePath: '/software',
-    description: 'بخش نمایشی MyFarzam، مراحل چهارگانه و گزارش‌های تحلیلی',
+    description: 'تصویر هیرو، بخش نمایشی MyFarzam، مراحل چهارگانه و گزارش‌های تحلیلی',
     sections: [
+      {
+        path: 'software.hero',
+        label: 'تصویر هیرو صفحه نرم‌افزار',
+        description: 'تصویر سه‌بعدی نمایش‌داده‌شده در بخش هیروی صفحه نرم‌افزار.',
+        kind: 'fields',
+        fields: [
+          { key: 'image', label: 'تصویر هیرو', type: 'image' },
+          { key: 'imageAlt', label: 'متن جایگزین تصویر (alt)', type: 'text' },
+        ],
+      },
+      {
+        path: 'software.header',
+        label: 'تیتر هدر صفحه',
+        kind: 'fields',
+        fields: [
+          { key: 'tag', label: 'برچسب بالای هدر', type: 'text' },
+          { key: 'title', label: 'تیتر اصلی', type: 'text' },
+        ],
+      },
       {
         path: 'software.showcase',
         label: 'عنوان بخش نمایشی',
@@ -308,8 +384,21 @@ export const CONTENT_GROUPS: GroupDef[] = [
     label: 'صفحه شرکت',
     icon: Building2,
     pagePath: '/company',
-    description: 'نقشه راه استقرار سازمانی و سوالات متداول',
+    description: 'تصویر هیرو، نقشه راه استقرار سازمانی و سوالات متداول',
     sections: [
+      {
+        path: 'company.hero',
+        label: 'هدر و تصویر هیرو صفحه شرکت',
+        description: 'اگر تصویر دلخواه آپلود کنید به‌جای لوگوی سه‌بعدی شیشه‌ای نمایش داده می‌شود.',
+        kind: 'fields',
+        fields: [
+          { key: 'tag', label: 'برچسب بالای هدر', type: 'text' },
+          { key: 'title', label: 'تیتر اصلی', type: 'text' },
+          { key: 'description', label: 'توضیح زیر تیتر', type: 'textarea' },
+          { key: 'image', label: 'تصویر هیرو جایگزین (اختیاری)', type: 'image' },
+          { key: 'imageAlt', label: 'متن جایگزین تصویر (alt)', type: 'text' },
+        ],
+      },
       {
         path: 'company.process',
         label: 'عنوان نقشه راه استقرار',
@@ -373,8 +462,18 @@ export const CONTENT_GROUPS: GroupDef[] = [
     label: 'صفحه تماس',
     icon: PhoneCall,
     pagePath: '/contact',
-    description: 'برچسب هدر، سنسورهای قابل انتخاب، مقیاس ناوگان و موارد جلسه دمو',
+    description: 'تصویر هیرو، برچسب هدر، سنسورهای قابل انتخاب، مقیاس ناوگان و موارد جلسه دمو',
     sections: [
+      {
+        path: 'contact.hero',
+        label: 'تصویر هیرو صفحه تماس',
+        description: 'تصویر نمایش‌داده‌شده در بخش هیروی صفحه تماس.',
+        kind: 'fields',
+        fields: [
+          { key: 'image', label: 'تصویر هیرو', type: 'image' },
+          { key: 'imageAlt', label: 'متن جایگزین تصویر (alt)', type: 'text' },
+        ],
+      },
       {
         path: 'contact.header',
         label: 'برچسب هدر صفحه',
@@ -442,10 +541,32 @@ export const CONTENT_GROUPS: GroupDef[] = [
       {
         path: 'global.footer',
         label: 'متن‌های فوتر',
+        description: 'همهٔ متن‌های فوتر شامل عنوان کنار لوگو، نشانی دفتر مرکزی، خبرنامه، معرفی کوتاه و کپی‌رایت.',
         kind: 'fields',
         fields: [
-          { key: 'about', label: 'معرفی کوتاه (فوتر)', type: 'text' },
+          { key: 'brandTagline', label: 'متن کنار لوگو', type: 'text' },
+          { key: 'address', label: 'نشانی دفتر مرکزی', type: 'text' },
+          { key: 'phone1', label: 'شماره تماس اول (فوتر)', type: 'text', placeholder: '+98 915 109 1882' },
+          { key: 'phone2', label: 'شماره تماس دوم (فوتر)', type: 'text', placeholder: '+98 915 005 0160' },
+          { key: 'about', label: 'معرفی کوتاه (ردیف پایین)', type: 'text' },
           { key: 'copyright', label: 'متن کپی‌رایت (لاتین)', type: 'text' },
+          { key: 'newsletterPlaceholder', label: 'متن راهنمای فیلد خبرنامه', type: 'text' },
+          { key: 'newsletterSuccess', label: 'پیام موفقیت ثبت ایمیل', type: 'text' },
+          { key: 'newsletterError', label: 'پیام خطای ایمیل نامعتبر', type: 'text' },
+          { key: 'newsletterFailed', label: 'پیام خطای ارسال ایمیل', type: 'text' },
+        ],
+      },
+      {
+        path: 'global.navbar',
+        label: 'سایز نوبار (دسکتاپ و موبایل)',
+        description: 'مقیاس کلی نوبار کپسولی بالای صفحات و نوبار شناور را جداگانه برای دسکتاپ و موبایل تنظیم کنید.',
+        kind: 'fields',
+        fields: [
+          {
+            key: '__navbarScale',
+            label: 'تنظیم سایز نوبار',
+            type: 'navbar-scale',
+          },
         ],
       },
       {

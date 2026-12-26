@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { useSiteContent, getImageTransformCss, useIsMobile } from '../lib/content';
 
 interface HardwareGlass3DHeroProps {
   className?: string;
@@ -63,6 +64,49 @@ const MORPH_LAYERS: MorphLayer[] = [
 export const HardwareGlass3DHero: React.FC<HardwareGlass3DHeroProps> = ({
   className = '',
 }) => {
+  const siteContent = useSiteContent();
+  const isMobile = useIsMobile();
+  const heroCfg = siteContent?.hardware?.hero;
+  const customImage = heroCfg?.customImage?.trim() || '';
+  const customImageCss = getImageTransformCss((heroCfg as any)?.customImageTransform, isMobile);
+  const closedImage = heroCfg?.closedImage?.trim() || '/assets/aistudio/fmb920_glass_closed.webp';
+  const closedImageCss = getImageTransformCss((heroCfg as any)?.closedImageTransform, isMobile);
+  const imageAlt = heroCfg?.imageAlt?.trim() || 'ردیاب سخت‌افزاری شیشه‌ای سه‌بعدی بسته FMB920 آتی‌فرزام';
+
+  const groupCss = getImageTransformCss(
+    isMobile
+      ? {
+          scale: (heroCfg as any)?.mobileImageScale,
+          rotate: (heroCfg as any)?.mobileImageRotate,
+          offsetX: (heroCfg as any)?.mobileImageOffsetX,
+          offsetY: (heroCfg as any)?.mobileImageOffsetY,
+          opacity: (heroCfg as any)?.mobileImageOpacity,
+          flipX: (heroCfg as any)?.mobileImageFlipX,
+        }
+      : {
+          scale: (heroCfg as any)?.imageScale,
+          rotate: (heroCfg as any)?.imageRotate,
+          offsetX: (heroCfg as any)?.imageOffsetX,
+          offsetY: (heroCfg as any)?.imageOffsetY,
+          opacity: (heroCfg as any)?.imageOpacity,
+          flipX: (heroCfg as any)?.imageFlipX,
+        },
+    false
+  );
+
+  const layerTransformById: Record<string, React.CSSProperties | undefined> = {
+    top: getImageTransformCss((heroCfg as any)?.topImageTransform, isMobile),
+    pcb: getImageTransformCss((heroCfg as any)?.pcbImageTransform, isMobile),
+    bottom: getImageTransformCss((heroCfg as any)?.bottomImageTransform, isMobile),
+  };
+
+  const resolvedLayers: MorphLayer[] = MORPH_LAYERS.map((layer) => {
+    if (layer.id === 'top' && heroCfg?.topImage?.trim()) return { ...layer, src: heroCfg.topImage.trim() };
+    if (layer.id === 'pcb' && heroCfg?.pcbImage?.trim()) return { ...layer, src: heroCfg.pcbImage.trim() };
+    if (layer.id === 'bottom' && heroCfg?.bottomImage?.trim()) return { ...layer, src: heroCfg.bottomImage.trim() };
+    return layer;
+  });
+
   const containerRef = useRef<HTMLDivElement>(null);
   const lastPointerTypeRef = useRef<string>('mouse');
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
@@ -129,7 +173,7 @@ export const HardwareGlass3DHero: React.FC<HardwareGlass3DHeroProps> = ({
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       className={`relative w-full h-full flex items-center justify-center select-none cursor-pointer touch-manipulation focus:outline-none ${className}`}
-      style={{ perspective: 1200 }}
+      style={{ perspective: 1200, ...groupCss }}
       aria-label="ردیاب سخت‌افزاری شیشه‌ای سه‌بعدی تعاملی آتی‌فرزام؛ با رفتن ماوس یا لمس در موبایل قطعات باز و بسته می‌شود"
     >
       <motion.div
@@ -171,61 +215,73 @@ export const HardwareGlass3DHero: React.FC<HardwareGlass3DHeroProps> = ({
           transition: { duration: 0.12 },
         }}
       >
-        {/* Physical Layers sliding between closed coordinates and exploded view */}
-        {MORPH_LAYERS.map((layer) => {
-          const opacityTransition = isClosed
-            ? layer.fadeMode === 'extras'
-              ? { duration: 0.34, delay: 0.04, ease: EASE_MECH }
-              : layer.fadeMode === 'battery'
-              ? { duration: 0.34, delay: 0.32, ease: EASE_MECH }
-              : { duration: 0.24, delay: 0.58, ease: EASE_MECH }
-            : layer.fadeMode === 'extras'
-            ? { duration: 0.34, delay: 0.34, ease: EASE_MECH }
-            : layer.fadeMode === 'battery'
-            ? { duration: 0.32, delay: 0.22, ease: EASE_MECH }
-            : { duration: 0.16, delay: 0.0, ease: EASE_MECH };
+        {customImage ? (
+          <img
+            src={customImage}
+            alt={imageAlt}
+            draggable={false}
+            className="w-full h-full object-contain pointer-events-none"
+            style={customImageCss}
+          />
+        ) : (
+          <>
+            {/* Physical Layers sliding between closed coordinates and exploded view */}
+            {resolvedLayers.map((layer) => {
+              const opacityTransition = isClosed
+                ? layer.fadeMode === 'extras'
+                  ? { duration: 0.34, delay: 0.04, ease: EASE_MECH }
+                  : layer.fadeMode === 'battery'
+                  ? { duration: 0.34, delay: 0.32, ease: EASE_MECH }
+                  : { duration: 0.24, delay: 0.58, ease: EASE_MECH }
+                : layer.fadeMode === 'extras'
+                ? { duration: 0.34, delay: 0.34, ease: EASE_MECH }
+                : layer.fadeMode === 'battery'
+                ? { duration: 0.32, delay: 0.22, ease: EASE_MECH }
+                : { duration: 0.16, delay: 0.0, ease: EASE_MECH };
 
-          const moveDelay = isClosed ? 0.0 : 0.08;
-          const moveDuration = isClosed ? 0.72 : 0.70;
+              const moveDelay = isClosed ? 0.0 : 0.08;
+              const moveDuration = isClosed ? 0.72 : 0.70;
 
-          return (
+              return (
+                <motion.img
+                  key={layer.id}
+                  src={layer.src}
+                  alt={layer.alt}
+                  draggable={false}
+                  className="absolute inset-0 w-full h-full object-contain pointer-events-none will-change-transform"
+                  style={{ zIndex: layer.zIndex, ...layerTransformById[layer.id] }}
+                  initial={{ x: layer.closedX, y: layer.closedY, opacity: 0 }}
+                  animate={
+                    isClosed
+                      ? { x: layer.closedX, y: layer.closedY, opacity: 0 }
+                      : { x: '0%', y: '0%', opacity: 1 }
+                  }
+                  transition={{
+                    x: { duration: moveDuration, delay: moveDelay, ease: EASE_MECH },
+                    y: { duration: moveDuration, delay: moveDelay, ease: EASE_MECH },
+                    opacity: opacityTransition,
+                  }}
+                />
+              );
+            })}
+
+            {/* Official Razor-Sharp Closed Crystal Render (Default rest state) */}
             <motion.img
-              key={layer.id}
-              src={layer.src}
-              alt={layer.alt}
+              src={closedImage}
+              alt={imageAlt}
               draggable={false}
               className="absolute inset-0 w-full h-full object-contain pointer-events-none will-change-transform"
-              style={{ zIndex: layer.zIndex }}
-              initial={{ x: layer.closedX, y: layer.closedY, opacity: 0 }}
-              animate={
+              style={{ zIndex: 50, ...closedImageCss }}
+              initial={{ opacity: 1 }}
+              animate={{ opacity: isClosed ? 1 : 0 }}
+              transition={
                 isClosed
-                  ? { x: layer.closedX, y: layer.closedY, opacity: 0 }
-                  : { x: '0%', y: '0%', opacity: 1 }
+                  ? { duration: 0.26, delay: 0.56, ease: EASE_MECH }
+                  : { duration: 0.20, delay: 0.0, ease: EASE_MECH }
               }
-              transition={{
-                x: { duration: moveDuration, delay: moveDelay, ease: EASE_MECH },
-                y: { duration: moveDuration, delay: moveDelay, ease: EASE_MECH },
-                opacity: opacityTransition,
-              }}
             />
-          );
-        })}
-
-        {/* Official Razor-Sharp Closed Crystal Render (Default rest state) */}
-        <motion.img
-          src="/assets/aistudio/fmb920_glass_closed.webp"
-          alt="ردیاب سخت‌افزاری شیشه‌ای سه‌بعدی بسته FMB920 آتی‌فرزام"
-          draggable={false}
-          className="absolute inset-0 w-full h-full object-contain pointer-events-none will-change-transform"
-          style={{ zIndex: 50 }}
-          initial={{ opacity: 1 }}
-          animate={{ opacity: isClosed ? 1 : 0 }}
-          transition={
-            isClosed
-              ? { duration: 0.26, delay: 0.56, ease: EASE_MECH }
-              : { duration: 0.20, delay: 0.0, ease: EASE_MECH }
-          }
-        />
+          </>
+        )}
       </motion.div>
     </div>
   );

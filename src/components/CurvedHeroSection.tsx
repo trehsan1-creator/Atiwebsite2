@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
 import { IsometricHeroDashboard } from './IsometricHeroDashboard';
 import { generateHeroNotchPath, HeroNotchParams } from '../utils/curveGeometry';
-import { useSiteContent } from '../lib/content';
+import { useSiteContent, useIsMobile } from '../lib/content';
 
 export type SitePageId = 'home' | 'hardware' | 'software' | 'company' | 'contact';
 
@@ -177,6 +177,11 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
   onOpenModal,
 }) => {
   const siteContent = useSiteContent();
+  const isMobile = useIsMobile();
+  const navbarCfg = (siteContent?.global as any)?.navbar;
+  const navScale = isMobile
+    ? (typeof navbarCfg?.mobileScale === 'number' && Number.isFinite(navbarCfg.mobileScale) ? navbarCfg.mobileScale : 1)
+    : (typeof navbarCfg?.scale === 'number' && Number.isFinite(navbarCfg.scale) ? navbarCfg.scale : 1);
   const cmsSlides = siteContent?.home?.hero?.slides;
   const heroSlides = Array.isArray(cmsSlides) && cmsSlides.length > 0 ? cmsSlides : HERO_SLIDES;
 
@@ -473,7 +478,8 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
             {/* Navigation Links inside a subtle sunken glass bar (Desktop) */}
             <nav
               aria-label="ناوبری اصلی"
-              className="hidden md:flex items-center gap-5 lg:gap-6 text-xs lg:text-[13px] font-bold text-slate-300 px-4 py-1.5 rounded-full bg-black/20 backdrop-blur-md shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] border border-white/10"
+              style={navScale !== 1 ? { transform: `scale(${navScale})`, transformOrigin: 'right center' } : undefined}
+              className="hidden md:flex items-center gap-2 lg:gap-3 text-xs lg:text-[13px] font-bold text-slate-300 px-4 lg:px-5 py-2 rounded-full bg-black/20 backdrop-blur-md shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] border border-white/10"
             >
               {SITE_NAV_ITEMS.map((item) => {
                 const isActive = activePage === item.id;
@@ -482,15 +488,16 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => onNavigatePage(item.id)}
-                    className={`relative py-1 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`relative w-[76px] lg:w-[84px] py-1.5 text-center transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       isActive ? 'text-white' : 'text-slate-300 hover:text-white'
                     }`}
                   >
                     <span>{item.label}</span>
                     {isActive && (
                       <motion.span
-                        layoutId="heroNavUnderline"
-                        className="absolute -bottom-0.5 right-0 left-0 h-[2.5px] rounded-full bg-[#F26422] shadow-[0_0_10px_#F26422]"
+                        layoutId="desktop-nav-underline"
+                        transition={{ type: 'spring', stiffness: 320, damping: 28, mass: 0.9 }}
+                        className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-11 lg:w-12 h-[3px] rounded-full bg-gradient-to-r from-[#FF7B3D] via-[#F26422] to-[#FF7B3D] shadow-[0_0_12px_rgba(242,100,34,0.85)]"
                         aria-hidden="true"
                       />
                     )}
@@ -525,6 +532,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
           {/* Mobile 5-Page Navigation Strip (< md) */}
           <nav
             aria-label="ناوبری موبایل"
+            style={navScale !== 1 ? { transform: `scale(${navScale})`, transformOrigin: 'top center' } : undefined}
             className={`${isDesktop ? 'hidden' : 'flex'} items-center justify-between gap-1 overflow-hidden rounded-2xl bg-black/25 backdrop-blur-md p-1 border border-white/10`}
           >
             {SITE_NAV_ITEMS.map((item) => {
@@ -602,7 +610,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
             </div>
 
             {/* Animated Hero Copy & Primary Protruding CTA */}
-            <div className="flex flex-col items-start text-right max-w-[450px]">
+            <div className="flex flex-col items-start text-right max-w-[560px] min-w-0">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentSlide.id}
@@ -621,6 +629,8 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                     className={`text-white font-extrabold leading-snug sm:leading-[1.32] tracking-tight mb-3.5 sm:mb-5 ${
                       currentSlide.id === 3 || currentSlide.id === 4
                         ? 'text-[19px] sm:text-2xl lg:text-[27px] xl:text-[33px] whitespace-nowrap'
+                        : currentSlide.id === 0
+                        ? 'text-[18px] sm:text-[22px] lg:text-[25px] xl:text-[30px]'
                         : 'text-xl sm:text-2xl lg:text-3xl xl:text-[38px]'
                     }`}
                     style={{ textWrap: 'balance' }}
@@ -638,7 +648,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                       </>
                     ) : (
                       <>
-                        <span className="block">{currentSlide.titleLine1}</span>
+                        <span className={`block ${currentSlide.id === 0 ? 'sm:whitespace-nowrap' : ''}`}>{currentSlide.titleLine1}</span>
                         <span className="block mt-1">
                           {currentSlide.line2Prefix ? `${currentSlide.line2Prefix} ` : ''}
                           <span className="ds-text-orange-3d inline-block font-black tracking-normal px-1">

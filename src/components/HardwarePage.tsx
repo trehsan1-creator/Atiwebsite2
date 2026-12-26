@@ -13,6 +13,7 @@ import { SitePageId } from './CurvedHeroSection';
 import { SubPageCurvedHeader } from './SubPageCurvedHeader';
 import { HeroNotchParams } from '../utils/curveGeometry';
 import { PRODUCT_DETAILS_DATABASE } from './ProductDetailPage';
+import { useSiteContent, getTextStyleCss, useIsMobile } from '../lib/content';
 
 /**
  * 4 Slogan Slides rotating every 4 seconds:
@@ -68,6 +69,15 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
   onNavigatePage,
   onOpenLoginModal,
 }) => {
+  const siteContent = useSiteContent();
+  const isMobile = useIsMobile();
+  const hwHeader = (siteContent?.hardware?.header || {}) as Record<string, any>;
+  const hwTag = hwHeader.tag || 'سخت‌افزار و تله‌متری';
+  const hwLine1 = hwHeader.titleLine1 || 'سخت‌افزارهای ردیابی';
+  const hwHighlight1 = hwHeader.highlightWord || 'GPS';
+  const hwLine2 = hwHeader.titleLine2 || 'انتخاب بر اساس خروجی نرم‌افزاری در';
+  const hwHighlight2 = hwHeader.highlightWord2 || 'MyFarzam';
+
   // Slogan rotation: changes every 4 seconds as requested
   const [currentSlide, setCurrentSlide] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
@@ -94,26 +104,34 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
         onOpenLoginModal={onOpenLoginModal}
         heroCurveConfig={heroCurveConfig}
         showCadOverlay={showCadOverlay}
-        tag="سخت‌افزار و تله‌متری"
+        tag={hwTag}
         title={
           <>
-            <span className="block font-black text-white">
-              <span>سخت‌افزارهای ردیابی</span>{' '}
+            <span
+              className="block font-black text-white"
+              style={getTextStyleCss(hwHeader.line1Style, isMobile)}
+            >
+              <span style={getTextStyleCss(hwHeader.titleLine1Style, isMobile)}>{hwLine1}</span>{' '}
               <bdi
                 dir="ltr"
                 className="font-sans font-black tracking-tight inline-block ds-text-orange-3d px-1"
+                style={getTextStyleCss(hwHeader.highlightWordStyle, isMobile)}
               >
-                GPS
+                {hwHighlight1}
               </bdi>
               <span className="text-slate-400 font-normal select-none mr-0.5">؛</span>
             </span>
-            <span className="block mt-1 sm:mt-1.5 font-normal text-slate-200/90 text-[0.575em] tracking-normal">
-              انتخاب بر اساس خروجی نرم‌افزاری در{' '}
+            <span
+              className="block mt-1 sm:mt-1.5 font-normal text-slate-200/90 text-[0.575em] tracking-normal"
+              style={getTextStyleCss(hwHeader.line2Style, isMobile)}
+            >
+              <span style={getTextStyleCss(hwHeader.titleLine2Style, isMobile)}>{hwLine2}</span>{' '}
               <bdi
                 dir="ltr"
                 className="font-sans font-bold tracking-tight inline-block ds-text-orange-3d px-1"
+                style={getTextStyleCss(hwHeader.highlightWord2Style, isMobile)}
               >
-                MyFarzam
+                {hwHighlight2}
               </bdi>
             </span>
           </>

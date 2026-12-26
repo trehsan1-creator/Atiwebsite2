@@ -15,8 +15,20 @@
       "supportChannelNote": "ارسال تیکت مستقیم از منوی «پشتیبانی» داخل پنل کاربری MyFarzam"
     },
     "footer": {
+      "brandTagline": "سامانه مدیریت ناوگان آتی‌فرزام (ردیاب خودرو)",
+      "address": "دفتر مرکزی: مشهد، بلوار سیدرضی، سیدرضی ۳۴، پلاک ۲۷۲، واحد ۱",
+      "phone1": "+98 915 109 1882",
+      "phone2": "+98 915 005 0160",
       "about": "سامانه مدیریت ناوگان آتی‌فرزام (GPS و ردیاب خودرو)",
-      "copyright": "AtiFarzam Fleet Management System"
+      "copyright": "AtiFarzam Fleet Management System",
+      "newsletterPlaceholder": "ایمیل سازمانی خود را وارد کنید...",
+      "newsletterSuccess": "ایمیل شما با موفقیت ثبت شد.",
+      "newsletterError": "لطفاً یک آدرس ایمیل معتبر وارد نمایید.",
+      "newsletterFailed": "ثبت ایمیل انجام نشد. لطفاً دوباره تلاش کنید."
+    },
+    "navbar": {
+      "scale": 1,
+      "mobileScale": 1
     },
     "nav": [
       {
@@ -235,10 +247,27 @@
         }
       ],
       "ctaTitle": "آمادهٔ تجهیز ناوگان یا مشاهدهٔ دموی زندهٔ MyFarzam هستید؟",
-      "ctaButton": "هماهنگی دموی آنلاین و استعلام قیمت"
+      "ctaButton": "هماهنگی دموی آنلاین و استعلام قیمت",
+      "image": "/assets/aistudio/truck-logistics-operations-dusk_copy_a79541ad.webp",
+      "imageAlt": "کامیون ناوگان جاده‌ای آتی‌فرزام در غروب"
     }
   },
   "hardware": {
+    "hero": {
+      "closedImage": "/assets/aistudio/fmb920_glass_closed.webp",
+      "topImage": "/assets/aistudio/fmb920_morph_top.webp",
+      "pcbImage": "/assets/aistudio/fmb920_morph_pcb.webp",
+      "bottomImage": "/assets/aistudio/fmb920_morph_bottom.webp",
+      "customImage": "",
+      "imageAlt": "ردیاب سخت‌افزاری شیشه‌ای سه‌بعدی FMB920 آتی‌فرزام",
+      "imageScale": 1,
+      "imageRotate": 0,
+      "imageOffsetX": 0,
+      "imageOffsetY": 0,
+      "imageOpacity": 1,
+      "imageFlipX": false,
+      "imageFit": "contain"
+    },
     "header": {
       "tag": "سخت‌افزار و تله‌متری",
       "titleLine1": "سخت‌افزارهای ردیابی",
@@ -596,6 +625,10 @@
     ]
   },
   "software": {
+    "hero": {
+      "image": "/assets/aistudio/software_3d_glass.webp",
+      "imageAlt": "سامانه نرم‌افزاری مدیریت ناوگان MyFarzam و پایش زنده خودرو"
+    },
     "header": {
       "tag": "نرم‌افزار MyFarzam",
       "title": "سامانه مدیریت ناوگان MyFarzam"
@@ -759,6 +792,13 @@
     }
   },
   "company": {
+    "hero": {
+      "tag": "شرکت",
+      "title": "درباره آتی‌فرزام و فرآیند استقرار",
+      "description": "هویت شرکت، مزیت‌های همکاری و نقشهٔ راه استقرار سازمانی.",
+      "image": "",
+      "imageAlt": "لوگوی سه‌بعدی شیشه‌ای آتی‌فرزام"
+    },
     "process": {
       "kicker": "نقشه راه استقرار سازمانی",
       "title": "فرآیند ۴ مرحله‌ای تجهیز و راه‌اندازی ناوگان در آتی‌فرزام",
@@ -806,6 +846,10 @@
     ]
   },
   "contact": {
+    "hero": {
+      "image": "/assets/aistudio/contact_glass_3d.webp",
+      "imageAlt": "نماد شیشه‌ای سه‌بعدی ارتباط و پشتیبانی فنی آتی‌فرزام"
+    },
     "header": {
       "tag": "دمو، استعلام قیمت و پشتیبانی فنی"
     },
