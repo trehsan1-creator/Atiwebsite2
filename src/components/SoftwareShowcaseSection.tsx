@@ -7,6 +7,8 @@ import {
   Flame,
 } from 'lucide-react';
 import { BrandWedgeIcon } from './BrandWedgeIcon';
+import { useSiteContent } from '../lib/content';
+import { CONTENT_ICONS } from '../lib/icons';
 
 const SOFTWARE_SLIDES = [
   {
@@ -91,7 +93,21 @@ export const SOFTWARE_3D_STEPS = [
 ];
 
 export const SoftwareShowcaseSection: React.FC = () => {
+  const siteContent = useSiteContent();
   const [activeSwStep, setActiveSwStep] = useState<number>(0);
+
+  const swCfg = (siteContent?.software?.showcase || {}) as Record<string, any>;
+  const cmsSteps = swCfg.steps;
+  const swSteps = Array.isArray(cmsSteps) && cmsSteps.length > 0
+    ? cmsSteps.map((s: any, idx: number) => ({
+        ...SOFTWARE_3D_STEPS[idx % SOFTWARE_3D_STEPS.length],
+        ...s,
+        step: idx,
+        icon: CONTENT_ICONS[s.icon] || SOFTWARE_3D_STEPS[idx % SOFTWARE_3D_STEPS.length].icon,
+      }))
+    : SOFTWARE_3D_STEPS;
+  const swKicker = (swCfg.kicker || '').trim() || 'پلتفرم نرم‌افزاری MyFarzam';
+  const swTitle = (swCfg.title || '').trim() || 'ناوگان خود را با داده‌های دقیق مدیریت کنید';
 
   // Preload & decode all showcase screenshots once mounted for zero-flicker smooth transitions
   useEffect(() => {
@@ -140,15 +156,15 @@ export const SoftwareShowcaseSection: React.FC = () => {
           <div className="lg:col-span-5 space-y-4">
             <div className="ds-dark-recessed-well inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold text-[#FF7B3D] border border-white/10">
               <BrandWedgeIcon className="w-2.5 h-2.5" />
-              <span>پلتفرم نرم‌افزاری MyFarzam</span>
+              <span>{swKicker}</span>
             </div>
 
             <h2 className="ds-text-sculpted-dark text-base sm:text-lg lg:text-xl font-extrabold leading-snug">
-              ناوگان خود را با داده‌های دقیق مدیریت کنید
+              {swTitle}
             </h2>
 
             <div className="hidden lg:block space-y-2.5 pt-1" role="tablist" aria-label="بخش‌های سامانه MyFarzam">
-              {SOFTWARE_3D_STEPS.map((item, idx) => {
+              {swSteps.map((item, idx) => {
                 const isSelected = activeSwStep === idx;
                 const StepIcon = item.icon;
                 return (
@@ -204,7 +220,7 @@ export const SoftwareShowcaseSection: React.FC = () => {
                 aria-label="بخش‌های سامانه MyFarzam"
                 dir="rtl"
               >
-                {SOFTWARE_3D_STEPS.map((item, idx) => {
+                {swSteps.map((item, idx) => {
                   const isSelected = activeSwStep === idx;
                   const StepIcon = item.icon;
                   return (

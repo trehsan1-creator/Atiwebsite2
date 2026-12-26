@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { BrandLogo } from './BrandLogo';
 import { IsometricHeroDashboard } from './IsometricHeroDashboard';
 import { generateHeroNotchPath, HeroNotchParams } from '../utils/curveGeometry';
-import { useSiteContent, useIsMobile } from '../lib/content';
+import { useSiteContent, useIsMobile, getTextStyleCss } from '../lib/content';
 
 export type SitePageId = 'home' | 'hardware' | 'software' | 'company' | 'contact';
 
@@ -182,6 +182,15 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
   const navScale = isMobile
     ? (typeof navbarCfg?.mobileScale === 'number' && Number.isFinite(navbarCfg.mobileScale) ? navbarCfg.mobileScale : 1)
     : (typeof navbarCfg?.scale === 'number' && Number.isFinite(navbarCfg.scale) ? navbarCfg.scale : 1);
+  const cmsNav = Array.isArray(siteContent?.global?.nav) ? siteContent.global.nav : [];
+  const navItems = SITE_NAV_ITEMS.map((base) => {
+    const match = cmsNav.find((n: any) => n?.id === base.id) as any;
+    return {
+      ...base,
+      label: match?.label?.trim() || base.label,
+      labelStyle: match?.labelStyle,
+    };
+  });
   const cmsSlides = siteContent?.home?.hero?.slides;
   const heroSlides = Array.isArray(cmsSlides) && cmsSlides.length > 0 ? cmsSlides : HERO_SLIDES;
 
@@ -481,7 +490,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
               style={navScale !== 1 ? { transform: `scale(${navScale})`, transformOrigin: 'right center' } : undefined}
               className="hidden md:flex items-center gap-2 lg:gap-3 text-xs lg:text-[13px] font-bold text-slate-300 px-4 lg:px-5 py-2 rounded-full bg-black/20 backdrop-blur-md shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] border border-white/10"
             >
-              {SITE_NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const isActive = activePage === item.id;
                 return (
                   <button
@@ -492,7 +501,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                       isActive ? 'text-white' : 'text-slate-300 hover:text-white'
                     }`}
                   >
-                    <span>{item.label}</span>
+                    <span style={getTextStyleCss(item.labelStyle, isMobile)}>{item.label}</span>
                     {isActive && (
                       <motion.span
                         layoutId="desktop-nav-underline"
@@ -535,7 +544,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
             style={navScale !== 1 ? { transform: `scale(${navScale})`, transformOrigin: 'top center' } : undefined}
             className={`${isDesktop ? 'hidden' : 'flex'} items-center justify-between gap-1 overflow-hidden rounded-2xl bg-black/25 backdrop-blur-md p-1 border border-white/10`}
           >
-            {SITE_NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive = activePage === item.id;
               return (
                 <button
@@ -554,7 +563,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                       aria-hidden="true"
                     />
                   )}
-                  <span className="relative z-10">{item.label}</span>
+                  <span className="relative z-10" style={getTextStyleCss(item.labelStyle, isMobile)}>{item.label}</span>
                 </button>
               );
             })}
@@ -648,8 +657,16 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                       </>
                     ) : (
                       <>
-                        <span className={`block ${currentSlide.id === 0 ? 'sm:whitespace-nowrap' : ''}`}>{currentSlide.titleLine1}</span>
-                        <span className="block mt-1">
+                        <span
+                          className={`block ${currentSlide.id === 0 ? 'sm:whitespace-nowrap' : ''}`}
+                          style={getTextStyleCss((currentSlide as any).line1Style, isMobile)}
+                        >
+                          {currentSlide.titleLine1}
+                        </span>
+                        <span
+                          className="block mt-1"
+                          style={getTextStyleCss((currentSlide as any).line2Style, isMobile)}
+                        >
                           {currentSlide.line2Prefix ? `${currentSlide.line2Prefix} ` : ''}
                           <span className="ds-text-orange-3d inline-block font-black tracking-normal px-1">
                             {currentSlide.highlight}
@@ -700,13 +717,41 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
               showCadOverlay={showCadOverlay}
               imageSrc={currentSlide.image}
               imageAlt={currentSlide.imageAlt}
-              imageRotate={'imageRotate' in currentSlide && typeof currentSlide.imageRotate === 'number' ? currentSlide.imageRotate : 0}
-              imageScale={'imageScale' in currentSlide && typeof currentSlide.imageScale === 'number' ? currentSlide.imageScale : 1}
-              imageOffsetX={'imageOffsetX' in currentSlide && typeof currentSlide.imageOffsetX === 'number' ? currentSlide.imageOffsetX : 0}
-              imageOffsetY={'imageOffsetY' in currentSlide && typeof currentSlide.imageOffsetY === 'number' ? currentSlide.imageOffsetY : 0}
-              imageOpacity={'imageOpacity' in currentSlide && typeof currentSlide.imageOpacity === 'number' ? currentSlide.imageOpacity : 1}
-              imageFlipX={'imageFlipX' in currentSlide ? Boolean(currentSlide.imageFlipX) : false}
-              imageFit={'imageFit' in currentSlide && currentSlide.imageFit === 'cover' ? 'cover' : 'contain'}
+              imageRotate={
+                isMobile
+                  ? (typeof (currentSlide as any).mobileImageRotate === 'number' ? (currentSlide as any).mobileImageRotate : 0)
+                  : (typeof (currentSlide as any).imageRotate === 'number' ? (currentSlide as any).imageRotate : 0)
+              }
+              imageScale={
+                isMobile
+                  ? (typeof (currentSlide as any).mobileImageScale === 'number' ? (currentSlide as any).mobileImageScale : 1)
+                  : (typeof (currentSlide as any).imageScale === 'number' ? (currentSlide as any).imageScale : 1)
+              }
+              imageOffsetX={
+                isMobile
+                  ? (typeof (currentSlide as any).mobileImageOffsetX === 'number' ? (currentSlide as any).mobileImageOffsetX : 0)
+                  : (typeof (currentSlide as any).imageOffsetX === 'number' ? (currentSlide as any).imageOffsetX : 0)
+              }
+              imageOffsetY={
+                isMobile
+                  ? (typeof (currentSlide as any).mobileImageOffsetY === 'number' ? (currentSlide as any).mobileImageOffsetY : 0)
+                  : (typeof (currentSlide as any).imageOffsetY === 'number' ? (currentSlide as any).imageOffsetY : 0)
+              }
+              imageOpacity={
+                isMobile
+                  ? (typeof (currentSlide as any).mobileImageOpacity === 'number' ? (currentSlide as any).mobileImageOpacity : 1)
+                  : (typeof (currentSlide as any).imageOpacity === 'number' ? (currentSlide as any).imageOpacity : 1)
+              }
+              imageFlipX={
+                isMobile
+                  ? Boolean((currentSlide as any).mobileImageFlipX)
+                  : Boolean((currentSlide as any).imageFlipX)
+              }
+              imageFit={
+                isMobile
+                  ? ((currentSlide as any).mobileImageFit === 'cover' ? 'cover' : 'contain')
+                  : ((currentSlide as any).imageFit === 'cover' ? 'cover' : 'contain')
+              }
             />
 
           </div>

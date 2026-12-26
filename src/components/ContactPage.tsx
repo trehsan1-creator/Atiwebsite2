@@ -13,6 +13,7 @@ import { HeroNotchParams } from '../utils/curveGeometry';
 import { SitePageId } from './CurvedHeroSection';
 import { SubPageCurvedHeader } from './SubPageCurvedHeader';
 import { ThemedSelect } from './ThemedSelect';
+import { useSiteContent } from '../lib/content';
 
 const FLEET_SCALE_OPTIONS = [
   '۱ تا ۵ دستگاه (شخصی / کسب‌وکار کوچک)',
@@ -51,6 +52,15 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   initialModel = null,
   initialService = null,
 }) => {
+  const siteContent = useSiteContent();
+  const cmsContact = (siteContent?.contact || {}) as Record<string, any>;
+  const supportEmail = siteContent?.global?.contact?.email?.trim() || 'support@atifarzam.ir';
+  const fleetOptions: readonly string[] = Array.isArray(cmsContact.fleetScales) && cmsContact.fleetScales.length > 0
+    ? cmsContact.fleetScales
+    : FLEET_SCALE_OPTIONS;
+  const sensorOptions: string[] = Array.isArray(cmsContact.sensors) && cmsContact.sensors.length > 0
+    ? cmsContact.sensors
+    : SENSOR_CHECKBOXES;
   const [name, setName] = useState('');
   const [org, setOrg] = useState('');
   const [phone, setPhone] = useState('');
@@ -97,7 +107,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard?.writeText('support@atifarzam.ir');
+    navigator.clipboard?.writeText(supportEmail);
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 1800);
   };
@@ -323,7 +333,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     name="fleet"
                     value={fleetScale}
                     onChange={setFleetScale}
-                    options={FLEET_SCALE_OPTIONS}
+                    options={fleetOptions}
                     ariaLabel="تعداد خودروها / مقیاس ناوگان"
                   />
                 </div>
@@ -335,7 +345,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   سنسورها و قابلیت‌های موردنیاز در MyFarzam
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {SENSOR_CHECKBOXES.map((sensor) => {
+                  {sensorOptions.map((sensor) => {
                     const checked = selectedSensors.includes(sensor);
                     return (
                       <label
@@ -435,7 +445,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                 </p>
                 <div className="flex items-center justify-between gap-2 rounded-xl bg-white/8 px-3.5 py-2 border border-white/10">
                   <span dir="ltr" className="font-mono text-xs font-bold text-white">
-                    support@atifarzam.ir
+                    {supportEmail}
                   </span>
                   <button
                     type="button"

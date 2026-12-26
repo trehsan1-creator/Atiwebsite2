@@ -72,6 +72,20 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
   const siteContent = useSiteContent();
   const isMobile = useIsMobile();
   const hwHeader = (siteContent?.hardware?.header || {}) as Record<string, any>;
+  const hwBanner = (siteContent?.hardware?.banner || {}) as Record<string, any>;
+  const hwBadges = Array.isArray(siteContent?.hardware?.badges) && siteContent.hardware.badges.length > 0
+    ? siteContent.hardware.badges.map((label: string, idx: number) => ({
+        id: `hw-strip-${idx}`,
+        label,
+        icon: HARDWARE_PILL_BADGES[idx % HARDWARE_PILL_BADGES.length].icon,
+      }))
+    : HARDWARE_PILL_BADGES;
+  const hwSloganSlides = Array.isArray(siteContent?.hardware?.sloganSlides) && siteContent.hardware.sloganSlides.length > 0
+    ? siteContent.hardware.sloganSlides
+    : HARDWARE_SLOGAN_SLIDES;
+  const hwBannerImg = (hwBanner.image || '').trim() || '/assets/aistudio/hardware_chip_banner.jpg';
+  const hwBannerAlt = (hwBanner.imageAlt || '').trim() || 'چیپست و سخت‌افزار صنعتی تله‌متری آتی فرزام';
+  const hwBannerBadge = (hwBanner.badge || '').trim() || 'آتی فرزام ایرانیان';
   const hwTag = hwHeader.tag || 'سخت‌افزار و تله‌متری';
   const hwLine1 = hwHeader.titleLine1 || 'سخت‌افزارهای ردیابی';
   const hwHighlight1 = hwHeader.highlightWord || 'GPS';
@@ -84,10 +98,10 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % HARDWARE_SLOGAN_SLIDES.length);
+      setCurrentSlide((prev) => (prev + 1) % hwSloganSlides.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, []);
+  }, [hwSloganSlides.length]);
 
   const openProductPage = (id: string) => {
     onNavigatePage('hardware', { productId: id });
@@ -150,7 +164,7 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
           className="relative z-20 -mt-2 sm:-mt-4 rounded-[22px] bg-[#bdc6d6] border-none px-3 sm:px-6 py-3 lg:py-2.5 shadow-[0_10px_24px_-8px_rgba(14,31,42,0.08),inset_0_2px_4px_rgba(16,35,51,0.06)]"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-2.5 gap-x-2 sm:gap-x-3 lg:gap-2 items-center">
-            {HARDWARE_PILL_BADGES.map((item) => {
+            {hwBadges.map((item) => {
               const IconComponent = item.icon;
               return (
                 <div
@@ -181,8 +195,8 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
           {/* Background Image: Electronic Telemetry Hardware Microchip */}
           <div className="absolute inset-0 z-0">
             <img
-              src="/assets/aistudio/hardware_chip_banner.jpg"
-              alt="چیپست و سخت‌افزار صنعتی تله‌متری آتی فرزام"
+              src={hwBannerImg}
+              alt={hwBannerAlt}
               className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-1000 ease-out"
               loading="lazy"
               decoding="async"
@@ -200,7 +214,7 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
               {/* Brand Badge */}
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-orange-400 text-xs sm:text-sm font-bold mb-4 shadow-sm">
                 <span className="w-2 h-2 rounded-full bg-[#F26422] animate-pulse" />
-                <span className="text-white font-black">آتی فرزام ایرانیان</span>
+                <span className="text-white font-black">{hwBannerBadge}</span>
               </div>
 
               {/* Main Hardware Title - Sliding Carousel (Every 4 seconds) */}
@@ -216,22 +230,22 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
                   >
                     {/* First Line: Main Slogan (BOLD) */}
                     <span className="block text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-black text-white">
-                      <span>{HARDWARE_SLOGAN_SLIDES[currentSlide].part1}</span>{' '}
+                      <span>{hwSloganSlides[currentSlide % hwSloganSlides.length].part1}</span>{' '}
                       <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF7B3D] via-[#F26422] to-[#FFA775]">
-                        {HARDWARE_SLOGAN_SLIDES[currentSlide].part2}
+                        {hwSloganSlides[currentSlide % hwSloganSlides.length].part2}
                       </span>
                     </span>
 
                     {/* Second Line: Defined Hardware / Telemetry Context (REGULAR - font-normal) */}
                     <span className="block mt-2 sm:mt-2.5 text-sm sm:text-base lg:text-lg text-slate-200/90 font-normal leading-relaxed">
-                      {HARDWARE_SLOGAN_SLIDES[currentSlide].subtitle}
+                      {hwSloganSlides[currentSlide % hwSloganSlides.length].subtitle}
                     </span>
                   </motion.h2>
                 </AnimatePresence>
 
                 {/* Slide Progress Dots / Indicators */}
                 <div className="flex items-center gap-1.5 mt-3">
-                  {HARDWARE_SLOGAN_SLIDES.map((_, idx) => (
+                  {hwSloganSlides.map((_, idx) => (
                     <button
                       key={idx}
                       type="button"

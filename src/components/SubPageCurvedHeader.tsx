@@ -5,7 +5,7 @@ import { BrandLogo } from './BrandLogo';
 import { FarzamGlass3DLogo } from './FarzamGlass3DLogo';
 import { SoftwareGlass3DHero } from './SoftwareGlass3DHero';
 import { HardwareGlass3DHero } from './HardwareGlass3DHero';
-import { useSiteContent, getImageTransformCss, useIsMobile } from '../lib/content';
+import { useSiteContent, getImageTransformCss, getTextStyleCss, useIsMobile } from '../lib/content';
 import { SITE_NAV_ITEMS, SitePageId } from './CurvedHeroSection';
 import { generateHeroNotchPath, HeroNotchParams } from '../utils/curveGeometry';
 
@@ -56,6 +56,15 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
   const navScale = isMobile
     ? (typeof navbarCfg?.mobileScale === 'number' && Number.isFinite(navbarCfg.mobileScale) ? navbarCfg.mobileScale : 1)
     : (typeof navbarCfg?.scale === 'number' && Number.isFinite(navbarCfg.scale) ? navbarCfg.scale : 1);
+  const cmsNav = Array.isArray(siteContent?.global?.nav) ? siteContent.global.nav : [];
+  const navItems = SITE_NAV_ITEMS.map((base) => {
+    const match = cmsNav.find((n: any) => n?.id === base.id) as any;
+    return {
+      ...base,
+      label: match?.label?.trim() || base.label,
+      labelStyle: match?.labelStyle,
+    };
+  });
   const companyHeroImg = siteContent?.company?.hero?.image?.trim() || '';
   const companyHeroAlt = siteContent?.company?.hero?.imageAlt?.trim() || 'لوگوی سه‌بعدی شیشه‌ای آتی‌فرزام';
   const companyHeroCss = getImageTransformCss((siteContent?.company?.hero as any)?.imageTransform, isMobile);
@@ -252,7 +261,7 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
               style={navScale !== 1 ? { transform: `scale(${navScale})`, transformOrigin: 'right center' } : undefined}
               className="hidden md:flex items-center gap-2 lg:gap-3 text-xs lg:text-[13px] font-bold text-slate-300 px-4 lg:px-5 py-2 rounded-full bg-black/20 backdrop-blur-md shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)] border border-white/10"
             >
-              {SITE_NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const isActive = activePage === item.id;
                 return (
                   <button
@@ -263,7 +272,7 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
                       isActive ? 'text-white' : 'text-slate-300 hover:text-[#FF7B3D]'
                     }`}
                   >
-                    <span>{item.label}</span>
+                    <span style={getTextStyleCss(item.labelStyle, isMobile)}>{item.label}</span>
                     {isActive && (
                       <motion.span
                         layoutId="desktop-nav-underline"
@@ -306,7 +315,7 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
             style={navScale !== 1 ? { transform: `scale(${navScale})`, transformOrigin: 'top center' } : undefined}
             className={`${isDesktop ? 'hidden' : 'flex'} items-center justify-between gap-1 overflow-hidden rounded-2xl bg-black/25 backdrop-blur-md p-1 border border-white/10`}
           >
-            {SITE_NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive = activePage === item.id;
               return (
                 <button
@@ -325,7 +334,7 @@ export const SubPageCurvedHeader: React.FC<SubPageCurvedHeaderProps> = ({
                       aria-hidden="true"
                     />
                   )}
-                  <span className="relative z-10">{item.label}</span>
+                  <span className="relative z-10" style={getTextStyleCss(item.labelStyle, isMobile)}>{item.label}</span>
                 </button>
               );
             })}

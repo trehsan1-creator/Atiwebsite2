@@ -14,6 +14,8 @@ import { SitePageId } from './CurvedHeroSection';
 import { SubPageCurvedHeader } from './SubPageCurvedHeader';
 import { MilestonesRoadmapSection } from './MilestonesRoadmapSection';
 import { ClientsShowcaseSection } from './ClientsShowcaseSection';
+import { useSiteContent } from '../lib/content';
+import { CONTENT_ICONS } from '../lib/icons';
 
 interface CompanyPageProps {
   heroCurveConfig: Omit<HeroNotchParams, 'width' | 'height'>;
@@ -60,9 +62,28 @@ export const CompanyPage: React.FC<{
   onNavigatePage,
   onOpenLoginModal,
 }) => {
+  const siteContent = useSiteContent();
   const [openFaqIdx, setOpenFaqIdx] = useState<number>(0);
 
-  const B2B_FAQS = [
+  const heroCfg = (siteContent?.company?.hero || {}) as Record<string, any>;
+  const heroTag = (heroCfg.tag || '').trim() || 'شرکت';
+  const heroTitle = (heroCfg.title || '').trim() || 'درباره آتی‌فرزام و فرآیند استقرار';
+  const heroDesc = (heroCfg.description || '').trim() || 'هویت شرکت، مزیت‌های همکاری و نقشهٔ راه استقرار سازمانی.';
+
+  const procCfg = (siteContent?.company?.process || {}) as Record<string, any>;
+  const procKicker = (procCfg.kicker || '').trim() || 'نقشه راه استقرار سازمانی';
+  const procTitle = (procCfg.title || '').trim() || 'فرآیند ۴ مرحله‌ای تجهیز و راه‌اندازی ناوگان در آتی‌فرزام';
+  const procDesc = (procCfg.description || '').trim() || 'مسیر استاندارد همکاری با تیم‌های تدارکات، فناوری اطلاعات و مدیریت ناوگان سازمان‌ها:';
+  const processSteps = Array.isArray(procCfg.steps) && procCfg.steps.length > 0
+    ? procCfg.steps.map((s: any, idx: number) => ({
+        icon: CONTENT_ICONS[s.icon] || PROCESS_STEPS[idx % PROCESS_STEPS.length].icon,
+        title: s.title,
+        body: s.body,
+      }))
+    : PROCESS_STEPS;
+
+  const cmsFaqs = siteContent?.company?.faqs;
+  const B2B_FAQS = Array.isArray(cmsFaqs) && cmsFaqs.length > 0 ? cmsFaqs : [
     {
       q: 'آیا امکان اتصال ردیاب‌های قبلی سازمان ما به سامانه MyFarzam وجود دارد؟',
       a: 'بله؛ از آنجا که هسته مخابراتی و نرم‌افزاری MyFarzam به‌صورت بومی توسط تیم فنی آتی‌فرزام توسعه یافته است، پروتکل ردیاب‌های موجود ناوگان شما بررسی و بدون نیاز به تعویض سخت‌افزار در سامانه یکپارچه می‌شود.',
@@ -89,9 +110,9 @@ export const CompanyPage: React.FC<{
         onOpenLoginModal={onOpenLoginModal}
         heroCurveConfig={heroCurveConfig}
         showCadOverlay={showCadOverlay}
-        tag="شرکت"
-        title="درباره آتی‌فرزام و فرآیند استقرار"
-        description="هویت شرکت، مزیت‌های همکاری و نقشهٔ راه استقرار سازمانی."
+        tag={heroTag}
+        title={heroTitle}
+        description={heroDesc}
       />
 
       {/* SECTION 1: درباره ما — مسیر رشد و دستاوردهای کلیدی آتی‌فرزام (Milestones Roadmap) */}
@@ -111,21 +132,21 @@ export const CompanyPage: React.FC<{
         <div className="rounded-[32px] bg-[#E5EBF2]/85 border border-white p-6 sm:p-8 lg:p-10 shadow-[0_20px_50px_-15px_rgba(14,31,42,0.07)]">
           <div className="max-w-3xl mb-8">
             <span className="ds-text-engraved-orange text-xs sm:text-sm font-bold tracking-wide block mb-1.5">
-              نقشه راه استقرار سازمانی
+              {procKicker}
             </span>
             <h2
               id="process-heading"
               className="ds-text-embossed-light text-2xl sm:text-3xl font-extrabold text-[#0E1F2A] tracking-tight"
             >
-              فرآیند ۴ مرحله‌ای تجهیز و راه‌اندازی ناوگان در آتی‌فرزام
+              {procTitle}
             </h2>
             <p className="text-xs sm:text-sm text-[#526574] mt-2 leading-7">
-              مسیر استاندارد همکاری با تیم‌های تدارکات، فناوری اطلاعات و مدیریت ناوگان سازمان‌ها:
+              {procDesc}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {PROCESS_STEPS.map((step) => {
+            {processSteps.map((step) => {
               const IconComp = step.icon;
               return (
                 <article

@@ -7,6 +7,8 @@ import {
   ShieldCheck,
   Headphones,
 } from 'lucide-react';
+import { useSiteContent, getImageTransformCss, getTextStyleCss, useIsMobile } from '../lib/content';
+import { CONTENT_ICONS } from '../lib/icons';
 
 interface ControlSectionProps {
   onOpenModal: (mode: 'demo' | 'video' | 'features') => void;
@@ -21,7 +23,27 @@ const TOP_STRIP_ITEMS = [
   { id: 'strip-6', label: 'پشتیبانی', icon: Headphones },
 ];
 
-export const ControlSectionMockups: React.FC<ControlSectionProps> = ({ onOpenModal }) => {
+export const ControlSectionMockups: React.FC<ControlSectionProps> = ({ onOpenModal: _onOpenModal }) => {
+  const siteContent = useSiteContent();
+  const isMobile = useIsMobile();
+
+  const cmsStrip = siteContent?.home?.strip?.items;
+  const stripItems = Array.isArray(cmsStrip) && cmsStrip.length > 0
+    ? cmsStrip.map((it: any, idx: number) => ({
+        id: it.id || `strip-${idx}`,
+        label: it.label || '',
+        icon: CONTENT_ICONS[it.icon] || TOP_STRIP_ITEMS[idx % TOP_STRIP_ITEMS.length].icon,
+      }))
+    : TOP_STRIP_ITEMS;
+
+  const ctrl = (siteContent?.home?.control || {}) as Record<string, any>;
+  const ctrlKicker = (ctrl.kicker || '').trim() || 'راهکار جامع مدیریت ناوگان';
+  const ctrlTitle = (ctrl.title || '').trim() || 'همه چیز تحت کنترل شماست.';
+  const ctrlDesc = (ctrl.description || '').trim() || 'ردیابی لحظه‌ای ناوگان، پایش هوشمند مسیرها و گزارش‌گیری تحلیلی دقیق با سامانه MyFarzam.';
+  const ctrlImg = (ctrl.image || '').trim() || '/assets/aistudio/banner_web1_340233e6.webp';
+  const ctrlAlt = (ctrl.imageAlt || '').trim() || 'سامانه مدیریت ناوگان و ردیابی MyFarzam بر روی وب و موبایل';
+  const ctrlImgCss = getImageTransformCss(ctrl.imageTransform, isMobile);
+
   return (
     <section className="relative w-full max-w-[1380px] mx-auto px-4 sm:px-6">
       {/* 6-Item Horizontal Feature Bar: Single row on desktop, 3x2 grid on mobile/tablet */}
@@ -34,7 +56,7 @@ export const ControlSectionMockups: React.FC<ControlSectionProps> = ({ onOpenMod
         className="relative z-20 mt-8 sm:mt-10 mb-12 rounded-[22px] bg-[#bdc6d6] border-none px-3 sm:px-6 lg:px-6 py-3 lg:py-2.5 shadow-[0_10px_24px_-8px_rgba(14,31,42,0.08),inset_0_2px_4px_rgba(16,35,51,0.06)]"
       >
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-y-2.5 gap-x-2 sm:gap-x-3 lg:gap-1.5 items-center">
-          {TOP_STRIP_ITEMS.map((item) => {
+          {stripItems.map((item) => {
             const IconComponent = item.icon;
 
             return (
@@ -64,18 +86,21 @@ export const ControlSectionMockups: React.FC<ControlSectionProps> = ({ onOpenMod
               className="w-3 h-2 bg-[#F26422] rounded-t-full inline-block shrink-0 shadow-[0_2px_4px_rgba(242,100,34,0.4)]"
               aria-hidden="true"
             />
-            <span>راهکار جامع مدیریت ناوگان</span>
+            <span style={getTextStyleCss(ctrl.kickerStyle, isMobile)}>{ctrlKicker}</span>
           </div>
 
           <h2
             className="ds-text-embossed-light text-lg sm:text-[28px] font-extrabold leading-snug tracking-tight mb-2.5 sm:mb-3"
-            style={{ textWrap: 'balance' }}
+            style={{ textWrap: 'balance', ...getTextStyleCss(ctrl.titleStyle, isMobile) }}
           >
-            همه چیز تحت کنترل شماست.
+            {ctrlTitle}
           </h2>
 
-          <p className="text-[#3E5262] font-medium text-[12px] sm:text-[14px] leading-6 sm:leading-7 mb-5 sm:mb-6 max-w-[480px]">
-            ردیابی لحظه‌ای ناوگان، پایش هوشمند مسیرها و گزارش‌گیری تحلیلی دقیق با سامانه MyFarzam.
+          <p
+            className="text-[#3E5262] font-medium text-[12px] sm:text-[14px] leading-6 sm:leading-7 mb-5 sm:mb-6 max-w-[480px]"
+            style={getTextStyleCss(ctrl.descriptionStyle, isMobile)}
+          >
+            {ctrlDesc}
           </p>
         </div>
 
@@ -88,10 +113,11 @@ export const ControlSectionMockups: React.FC<ControlSectionProps> = ({ onOpenMod
               aria-hidden="true"
             />
             <img
-              src="/assets/aistudio/banner_web1_340233e6.webp"
-              alt="سامانه مدیریت ناوگان و ردیابی MyFarzam بر روی وب و موبایل"
+              src={ctrlImg}
+              alt={ctrlAlt}
               width={1600}
               height={960}
+              style={ctrlImgCss}
               className="relative z-10 w-full h-auto object-contain drop-shadow-[0_22px_45px_rgba(14,31,42,0.18)] transition-transform duration-500 ease-out hover:scale-[1.02]"
               loading="lazy"
               decoding="async"

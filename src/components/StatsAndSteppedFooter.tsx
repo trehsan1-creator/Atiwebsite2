@@ -17,6 +17,7 @@ import {
   SteppedFooterParams,
 } from '../utils/curveGeometry';
 import { useSiteContent } from '../lib/content';
+import { CONTENT_ICONS } from '../lib/icons';
 
 interface StatsAndSteppedFooterProps {
   footerCurveConfig: Omit<SteppedFooterParams, 'width' | 'height'>;
@@ -34,6 +35,13 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
   showStatsBanner = true,
 }) => {
   const siteContent = useSiteContent();
+  const statsKpis = Array.isArray(siteContent?.home?.stats?.kpis) && siteContent.home.stats.kpis.length > 0
+    ? siteContent.home.stats.kpis
+    : [
+        { id: 'uptime', icon: 'Clock', value: '۹۹.۹٪', label1: 'پایداری ارتباط', label2: 'و ثبت نقطه' },
+        { id: 'reports', icon: 'Truck', value: '۹ گزارش', label1: 'تحلیلی با', label2: 'خروجی Excel' },
+        { id: 'accuracy', icon: 'CarFront', value: '< 2m / API', label1: 'دقت موقعیت', label2: 'و اتصال ERP' },
+      ];
   const statsBgImage = siteContent?.home?.stats?.image?.trim() || '/assets/aistudio/truck-logistics-operations-dusk_copy_a79541ad.webp';
   const statsCtaTitle = siteContent?.home?.stats?.ctaTitle?.trim();
   const statsCtaButton = siteContent?.home?.stats?.ctaButton?.trim();
@@ -255,47 +263,41 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
 
           {/* KPI Dials Cluster (6 Columns on Desktop / Compact Centered Row on Mobile): Circular & Readable */}
           <div className="col-span-1 sm:col-span-2 lg:col-span-6 flex items-center justify-center gap-2.5 sm:gap-3.5 lg:gap-4 my-1 lg:my-0 min-w-0">
-            {/* KPI 1: ۹۹.۹٪ پایداری ارتباط و ثبت نقطه */}
-            <div className="relative ds-dark-recessed-well rounded-full aspect-square w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] lg:w-[114px] lg:h-[114px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 hover:shadow-[0_0_16px_rgba(56,189,248,0.2)] transition-all duration-300 shrink-0 px-1">
-              <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-b from-[#1E3B4F] to-[#102333] border border-white/20 shadow-[0_4px_10px_rgba(0,0,0,0.5)] flex items-center justify-center text-[#38BDF8] group-hover:-translate-y-0.5 transition-transform">
-                <Clock className="w-3 h-3" />
-              </div>
-              <div className="ds-kpi-number-3d text-[13px] sm:text-[15px] lg:text-[16px] font-extrabold tracking-tight tabular-nums pt-1 leading-none">
-                ۹۹.۹٪
-              </div>
-              <div className="text-[10px] sm:text-[11px] font-medium text-slate-200 mt-1.5 leading-[1.28] text-center max-w-[82px] sm:max-w-[94px]">
-                <span className="block">پایداری ارتباط</span>
-                <span className="block text-slate-300 text-[9.5px] sm:text-[10px]">و ثبت نقطه</span>
-              </div>
-            </div>
-
-            {/* KPI 2: ۹ گزارش تحلیلی با خروجی Excel */}
-            <div className="relative ds-dark-recessed-well rounded-full aspect-square w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] lg:w-[114px] lg:h-[114px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 hover:shadow-[0_0_16px_rgba(242,100,34,0.25)] transition-all duration-300 shrink-0 px-1">
-              <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-b from-[#FF7B3D] to-[#F26422] border border-white/30 shadow-[0_4px_10px_rgba(242,100,34,0.45)] flex items-center justify-center text-white group-hover:-translate-y-0.5 transition-transform">
-                <Truck className="w-3 h-3" />
-              </div>
-              <div className="ds-kpi-number-3d text-[13px] sm:text-[15px] lg:text-[16px] font-extrabold tracking-tight tabular-nums pt-1 leading-none">
-                ۹ گزارش
-              </div>
-              <div className="text-[10px] sm:text-[11px] font-medium text-slate-200 mt-1.5 leading-[1.28] text-center max-w-[82px] sm:max-w-[94px]">
-                <span className="block">تحلیلی با</span>
-                <span className="block text-slate-300 text-[9.5px] sm:text-[10px]">خروجی Excel</span>
-              </div>
-            </div>
-
-            {/* KPI 3: API اتصال دوطرفه به ERP سازمان */}
-            <div className="relative ds-dark-recessed-well rounded-full aspect-square w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] lg:w-[114px] lg:h-[114px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 hover:shadow-[0_0_16px_rgba(56,189,248,0.2)] transition-all duration-300 shrink-0 px-1">
-              <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full bg-gradient-to-b from-[#1E3B4F] to-[#102333] border border-white/20 shadow-[0_4px_10px_rgba(0,0,0,0.5)] flex items-center justify-center text-[#38BDF8] group-hover:-translate-y-0.5 transition-transform">
-                <CarFront className="w-3 h-3" />
-              </div>
-              <div className="ds-kpi-number-3d text-[11.5px] sm:text-[13px] lg:text-[13.5px] font-extrabold tracking-tight tabular-nums pt-1 leading-none" dir="ltr">
-                &lt; 2m / API
-              </div>
-              <div className="text-[10px] sm:text-[11px] font-medium text-slate-200 mt-1.5 leading-[1.28] text-center max-w-[82px] sm:max-w-[94px]">
-                <span className="block">دقت موقعیت</span>
-                <span className="block text-slate-300 text-[9.5px] sm:text-[10px]">و اتصال ERP</span>
-              </div>
-            </div>
+            {statsKpis.map((kpi: any, idx: number) => {
+              const IconComp = CONTENT_ICONS[kpi.icon] || (idx === 1 ? Truck : idx === 2 ? CarFront : Clock);
+              const isOrange = idx === 1;
+              const isLtrVal = /^[A-Za-z0-9\s<>/+.-]+$/.test(String(kpi.value || ''));
+              return (
+                <div
+                  key={kpi.id || idx}
+                  className={`relative ds-dark-recessed-well rounded-full aspect-square w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] lg:w-[114px] lg:h-[114px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 ${
+                    isOrange ? 'hover:shadow-[0_0_16px_rgba(242,100,34,0.25)]' : 'hover:shadow-[0_0_16px_rgba(56,189,248,0.2)]'
+                  } transition-all duration-300 shrink-0 px-1`}
+                >
+                  <div
+                    className={`absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center group-hover:-translate-y-0.5 transition-transform ${
+                      isOrange
+                        ? 'bg-gradient-to-b from-[#FF7B3D] to-[#F26422] border border-white/30 shadow-[0_4px_10px_rgba(242,100,34,0.45)] text-white'
+                        : 'bg-gradient-to-b from-[#1E3B4F] to-[#102333] border border-white/20 shadow-[0_4px_10px_rgba(0,0,0,0.5)] text-[#38BDF8]'
+                    }`}
+                  >
+                    <IconComp className="w-3 h-3" />
+                  </div>
+                  <div
+                    className={`ds-kpi-number-3d font-extrabold tracking-tight tabular-nums pt-1 leading-none ${
+                      isLtrVal ? 'text-[11.5px] sm:text-[13px] lg:text-[13.5px]' : 'text-[13px] sm:text-[15px] lg:text-[16px]'
+                    }`}
+                    dir={isLtrVal ? 'ltr' : undefined}
+                  >
+                    {kpi.value}
+                  </div>
+                  <div className="text-[10px] sm:text-[11px] font-medium text-slate-200 mt-1.5 leading-[1.28] text-center max-w-[82px] sm:max-w-[94px]">
+                    <span className="block">{kpi.label1}</span>
+                    <span className="block text-slate-300 text-[9.5px] sm:text-[10px]">{kpi.label2}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           {/* Leftmost Block (4 cols): CTA Copy & 3D Protruding White Pill Button from Reference */}

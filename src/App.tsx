@@ -18,6 +18,7 @@ import type { SoftwareTabId } from './components/SoftwarePage';
 import { StatsAndSteppedFooter } from './components/StatsAndSteppedFooter';
 import type { ModalMode } from './components/InteractiveActionModal';
 import { BrandLogo } from './components/BrandLogo';
+import { useSiteContent } from './lib/content';
 import { BrandLoader } from './components/BrandLoader';
 import { HARDWARE_PRODUCTS } from './lib/products';
 import {
@@ -88,6 +89,23 @@ const PRODUCTION_FOOTER_CURVE: Omit<SteppedFooterParams, 'width' | 'height'> = {
 };
 
 export default function App() {
+  const siteContent = useSiteContent();
+
+  useEffect(() => {
+    const seoTitle = siteContent?.global?.seo?.title?.trim();
+    if (seoTitle) document.title = seoTitle;
+    const seoDesc = siteContent?.global?.seo?.description?.trim();
+    if (seoDesc) {
+      let meta = document.querySelector('meta[name="description"]');
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.setAttribute('name', 'description');
+        document.head.appendChild(meta);
+      }
+      meta.setAttribute('content', seoDesc);
+    }
+  }, [siteContent?.global?.seo?.title, siteContent?.global?.seo?.description]);
+
   const [activePage, setActivePage] = useState<SitePageId>(() => {
     if (typeof window !== 'undefined') {
       return resolveSitePageFromLocation(

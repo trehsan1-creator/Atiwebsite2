@@ -18,6 +18,8 @@ import { BrandWedgeIcon } from './BrandWedgeIcon';
 import { SubPageCurvedHeader } from './SubPageCurvedHeader';
 import { SoftwareShowcaseSection } from './SoftwareShowcaseSection';
 import { HeroNotchParams } from '../utils/curveGeometry';
+import { useSiteContent } from '../lib/content';
+import { CONTENT_ICONS } from '../lib/icons';
 
 export type SoftwareTabId = 'mon' | 'rep';
 
@@ -86,6 +88,22 @@ export const SoftwarePage: React.FC<SoftwarePageProps> = ({
   onNavigatePage,
   onOpenLoginModal,
 }) => {
+  const siteContent = useSiteContent();
+  const cmsReports = siteContent?.software?.showcase?.reports;
+  const reportsList = Array.isArray(cmsReports) && cmsReports.length > 0
+    ? cmsReports.map((r: any, idx: number) =>
+        typeof r === 'string'
+          ? { title: r, icon: REPORTS_9[idx % REPORTS_9.length].icon, badge: '' }
+          : {
+              title: r.title || '',
+              icon: CONTENT_ICONS[r.icon] || REPORTS_9[idx % REPORTS_9.length].icon,
+              badge: r.badge || '',
+            }
+      )
+    : REPORTS_9;
+  const swHeader = (siteContent?.software?.header || {}) as Record<string, any>;
+  const swTag = (swHeader.tag || '').trim();
+
   return (
     <div className="w-full space-y-12 pb-8" dir="rtl">
       {/* CHAPTER 1: Page Hero (#ch-page-hero in software.html) */}
@@ -96,9 +114,11 @@ export const SoftwarePage: React.FC<SoftwarePageProps> = ({
         heroCurveConfig={heroCurveConfig}
         showCadOverlay={showCadOverlay}
         tag={
-          <span>
-            پلتفرم نرم‌افزاری <bdi className="font-sans font-black tracking-tight text-[#FF7B3D]">MyFarzam</bdi>
-          </span>
+          swTag || (
+            <span>
+              پلتفرم نرم‌افزاری <bdi className="font-sans font-black tracking-tight text-[#FF7B3D]">MyFarzam</bdi>
+            </span>
+          )
         }
         title={
           <>
@@ -212,7 +232,7 @@ export const SoftwarePage: React.FC<SoftwarePageProps> = ({
 
           {/* 9 Analytical Report Cards - Compact Title & Icon Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {REPORTS_9.map((rep) => {
+            {reportsList.map((rep) => {
               const IconComp = rep.icon;
               return (
                 <article
