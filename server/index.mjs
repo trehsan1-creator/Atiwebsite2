@@ -10,6 +10,7 @@
  * - Serves built SPA from dist/ when present
  */
 import express from 'express';
+import * as Sentry from '@sentry/node';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -566,6 +567,7 @@ const wrap = (fn) => (req, res) => {
     fn(req, res);
   } catch (err) {
     console.error('[cms] error:', err);
+    Sentry.captureException(err);
     if (!res.headersSent) res.status(500).json({ error: 'خطای داخلی سرور: ' + (err?.message || 'نامشخص') });
   }
 };
@@ -1068,6 +1070,7 @@ app.use('/api', (_req, res) => res.status(404).json({ error: 'مسیر API پی�
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
   console.error('[cms] unhandled:', err);
+  Sentry.captureException(err);
   res.status(500).json({ error: 'خطای داخلی سرور.' });
 });
 

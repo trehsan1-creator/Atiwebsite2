@@ -1,9 +1,13 @@
 import { spawn } from 'node:child_process';
 
-const server = spawn(process.execPath, ['server/index.mjs'], {
-  env: { ...process.env, HOST: '127.0.0.1', PORT: '3001' },
-  stdio: 'inherit',
-});
+const server = spawn(
+  process.execPath,
+  ['--env-file-if-exists=.env.local', '--env-file-if-exists=.env', '--import', './server/instrument.mjs', 'server/index.mjs'],
+  {
+    env: { ...process.env, HOST: '127.0.0.1', PORT: '3001' },
+    stdio: 'inherit',
+  },
+);
 const vite = spawn(
   process.execPath,
   ['node_modules/vite/bin/vite.js', '--host=127.0.0.1', '--port=3000', '--strictPort'],
