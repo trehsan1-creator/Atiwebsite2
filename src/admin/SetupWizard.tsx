@@ -12,14 +12,14 @@ import {
   Terminal,
   ArrowLeft,
 } from 'lucide-react';
-import { api, setToken, type AdminUser } from './api';
+import { api, type AdminUser } from './api';
 import { Button, Field, inputCls } from './ui';
 import { BrandLogo } from '../components/BrandLogo';
 
 const POWERSHELL_CMD = `$b = New-Object byte[] 24; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); "BOOTSTRAP_SETUP_KEY=" + [Convert]::ToBase64String($b).Replace('+','-').Replace('/','_').TrimEnd('=')`;
 
 export const SetupWizard: React.FC<{
-  onComplete: (token: string, user: AdminUser) => void;
+  onComplete: (user: AdminUser) => void;
 }> = ({ onComplete }) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [setupKey, setSetupKey] = useState('');
@@ -40,7 +40,6 @@ export const SetupWizard: React.FC<{
       await api('/api/auth/verify-setup-key', {
         method: 'POST',
         body: { setupKey: setupKey.trim() },
-        token: null,
       });
       setStep(2);
     } catch (err: any) {
@@ -63,7 +62,7 @@ export const SetupWizard: React.FC<{
     }
     setLoading(true);
     try {
-      const res = await api<{ token: string; user: AdminUser }>('/api/auth/setup', {
+      const res = await api<{ user: AdminUser }>('/api/auth/setup', {
         method: 'POST',
         body: {
           setupKey: setupKey.trim(),
@@ -71,10 +70,8 @@ export const SetupWizard: React.FC<{
           email: email.trim(),
           password,
         },
-        token: null,
       });
-      setToken(res.token);
-      onComplete(res.token, res.user);
+      onComplete(res.user);
     } catch (err: any) {
       setError(err?.message || 'ایجاد حساب مدیر اصلی ناموفق بود.');
     } finally {
