@@ -10,6 +10,7 @@
  * - Serves built SPA from dist/ when present
  */
 import express from 'express';
+import * as Sentry from '@sentry/node';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,10 +30,20 @@ const DIST_DIR = path.join(ROOT, 'dist');
 const IS_PROD = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT || 3001);
 const HOST = process.env.HOST || (IS_PROD ? '0.0.0.0' : '127.0.0.1');
+const SESSION_COOKIE_NAME = 'atifarzam_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 const SETUP_MAX_ATTEMPTS = 6;
 const SETUP_WINDOW_MS = 10 * 60 * 1000;
+const LOGIN_IP_MAX_ATTEMPTS = 20;
+const LOGIN_ACCOUNT_MAX_ATTEMPTS = 8;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MESSAGES_MAX_PER_WINDOW = 10;
+const MESSAGES_WINDOW_MS = 10 * 60 * 1000;
+const MEDIA_MAX_PER_WINDOW = 30;
+const MEDIA_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX_KEYS = 10000;
+const FORCE_SECURE_COOKIE = process.env.FORCE_SECURE_COOKIE === 'true';
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -247,32 +258,179 @@ function verifySetupKey(candidate) {
   return verifySecret(trimmed, salt, hash);
 }
 
-/* ---------------- simple in-memory rate limit for setup ----------- */
+/* ---------------- bounded in-memory rate limiters ----------------- */
 
-const setupAttempts = new Map();
+function createRateLimiter({ max, windowMs, maxKeys = RATE_LIMIT_MAX_KEYS }) {
+  const buckets = new Map();
+
+  const prune = (now) => {
+    for (const [k, v] of buckets) {
+      if (now - v.windowStart > windowMs) buckets.delete(k);
+    }
+    if (buckets.size >= maxKeys) {
+      const oldest = buckets.keys().next().value;
+      if (oldest !== undefined) buckets.delete(oldest);
+    }
+  };
+
+  return {
+    check(key) {
+      const now = Date.now();
+      const entry = buckets.get(key);
+      if (!entry || now - entry.windowStart > windowMs) {
+        return { allowed: true };
+      }
+      if (entry.count >= max) {
+        return {
+          allowed: false,
+          retryAfterSec: Math.max(1, Math.ceil((windowMs - (now - entry.windowStart)) / 1000)),
+        };
+      }
+      return { allowed: true };
+    },
+    hit(key) {
+      const now = Date.now();
+      const entry = buckets.get(key);
+      if (!entry || now - entry.windowStart > windowMs) {
+        if (buckets.size >= maxKeys) prune(now);
+        buckets.set(key, { windowStart: now, count: 1 });
+        return 1;
+      }
+      entry.count += 1;
+      return entry.count;
+    },
+    clear(key) {
+      buckets.delete(key);
+    },
+  };
+}
+
+const setupLimiter = createRateLimiter({ max: SETUP_MAX_ATTEMPTS, windowMs: SETUP_WINDOW_MS });
+const loginIpLimiter = createRateLimiter({ max: LOGIN_IP_MAX_ATTEMPTS, windowMs: LOGIN_WINDOW_MS });
+const loginAccountLimiter = createRateLimiter({ max: LOGIN_ACCOUNT_MAX_ATTEMPTS, windowMs: LOGIN_WINDOW_MS });
+const messagesLimiter = createRateLimiter({ max: MESSAGES_MAX_PER_WINDOW, windowMs: MESSAGES_WINDOW_MS });
+const mediaLimiter = createRateLimiter({ max: MEDIA_MAX_PER_WINDOW, windowMs: MEDIA_WINDOW_MS });
+
+function clientIp(req) {
+  return String(req.ip || req.socket?.remoteAddress || 'unknown');
+}
+
 function checkSetupRateLimit(ip) {
-  const now = Date.now();
-  const entry = setupAttempts.get(ip);
-  if (!entry || now - entry.windowStart > SETUP_WINDOW_MS) {
-    setupAttempts.set(ip, { windowStart: now, failures: 0 });
-    return { allowed: true };
-  }
-  if (entry.failures >= SETUP_MAX_ATTEMPTS) {
-    return { allowed: false, retryAfterSec: Math.ceil((SETUP_WINDOW_MS - (now - entry.windowStart)) / 1000) };
-  }
-  return { allowed: true };
+  return setupLimiter.check(ip);
 }
 function recordSetupFailure(ip) {
-  const now = Date.now();
-  const entry = setupAttempts.get(ip);
-  if (!entry || now - entry.windowStart > SETUP_WINDOW_MS) {
-    setupAttempts.set(ip, { windowStart: now, failures: 1 });
-  } else {
-    entry.failures += 1;
-  }
+  setupLimiter.hit(ip);
 }
 function clearSetupFailures(ip) {
-  setupAttempts.delete(ip);
+  setupLimiter.clear(ip);
+}
+
+/* ---------------- cookies & request origin helpers ---------------- */
+
+function parseCookies(header) {
+  const out = {};
+  if (!header || typeof header !== 'string') return out;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (!key) continue;
+    try {
+      out[key] = decodeURIComponent(val);
+    } catch {
+      out[key] = val;
+    }
+  }
+  return out;
+}
+
+function isRequestSecure(req) {
+  if (FORCE_SECURE_COOKIE) return true;
+  if (req.secure) return true;
+  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return proto === 'https';
+}
+
+function setSessionCookie(req, res, token) {
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'HttpOnly',
+    'Path=/',
+    'SameSite=Strict',
+    `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
+  ];
+  if (isRequestSecure(req)) parts.push('Secure');
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+function clearSessionCookie(req, res) {
+  const parts = [
+    `${SESSION_COOKIE_NAME}=`,
+    'HttpOnly',
+    'Path=/',
+    'SameSite=Strict',
+    'Max-Age=0',
+  ];
+  if (isRequestSecure(req)) parts.push('Secure');
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+function isSameOriginOrAllowed(req, allowedOrigin) {
+  const origin = req.headers.origin;
+  const referer = req.headers.referer;
+  const candidate = origin || referer;
+  if (!candidate) return true; // Non-browser clients without Origin/Referer
+  try {
+    const parsed = new URL(String(candidate));
+    if (allowedOrigin && parsed.origin === allowedOrigin) return true;
+    const host = String(req.headers.host || '').trim().toLowerCase();
+    return Boolean(host) && parsed.host.toLowerCase() === host;
+  } catch {
+    return false;
+  }
+}
+
+/* ---------------- upload validation helpers ----------------------- */
+
+function isValidMagicBytes(ext, buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) return false;
+  if (ext === 'png') {
+    return buffer.length >= 8 && buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47;
+  }
+  if (ext === 'jpg') {
+    return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (ext === 'gif') {
+    const sig = buffer.subarray(0, 6).toString('ascii');
+    return sig === 'GIF87a' || sig === 'GIF89a';
+  }
+  if (ext === 'webp') {
+    return (
+      buffer.length >= 12 &&
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+    );
+  }
+  if (ext === 'pdf') {
+    return buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-';
+  }
+  if (ext === 'ico') {
+    return buffer.length >= 4 && buffer[0] === 0x00 && buffer[1] === 0x00 && (buffer[2] === 0x01 || buffer[2] === 0x02) && buffer[3] === 0x00;
+  }
+  if (ext === 'avif') {
+    return buffer.length >= 12 && buffer.subarray(4, 8).toString('ascii') === 'ftyp';
+  }
+  return true;
+}
+
+const DANGEROUS_SVG_RE =
+  /<\s*script\b|<\s*foreignobject\b|<\s*iframe\b|<\s*embed\b|<\s*object\b|\bon[a-z]+\s*=|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html/i;
+
+function isSafeSvg(buffer) {
+  const text = buffer.toString('utf8');
+  if (!/<\s*svg\b/i.test(text)) return false;
+  return !DANGEROUS_SVG_RE.test(text);
 }
 
 /* ---------------- row mappers ------------------------------------- */
@@ -411,18 +569,62 @@ function isStrongPassword(password) {
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '14mb' }));
 
-// CORS: permissive in dev, restricted in prod unless CORS_ORIGIN is set
-const allowedOrigin = process.env.CORS_ORIGIN || '';
+const allowedOrigin = (process.env.CORS_ORIGIN || '').trim();
+const defaultJsonParser = express.json({ limit: '100kb' });
+const contentJsonParser = express.json({ limit: '1mb' });
+const mediaJsonParser = express.json({ limit: '14mb' });
+
+const CSP_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.ingest.sentry.io https://*.ingest.de.sentry.io",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+].join('; ');
+
 app.use((req, res, next) => {
-  if (!IS_PROD) {
-    res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  if (isRequestSecure(req)) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+  if (!req.path.startsWith('/uploads/')) {
+    res.setHeader('Content-Security-Policy', CSP_POLICY);
+  }
+  next();
+});
+
+// Scoped JSON limits: keep unauthenticated endpoints capped at 100kb;
+// /api/content and /api/media run their larger parsers AFTER auth(true).
+app.use((req, res, next) => {
+  if (req.method === 'PUT' && req.path === '/api/content') return next();
+  if (req.method === 'POST' && req.path === '/api/media') return next();
+  return defaultJsonParser(req, res, next);
+});
+
+// CORS: explicit origin allowlist only (never wildcard with credentials)
+app.use((req, res, next) => {
+  const reqOrigin = req.headers.origin;
+  if (!IS_PROD && reqOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') return res.sendStatus(204);
-  } else if (allowedOrigin) {
+  } else if (allowedOrigin && reqOrigin === allowedOrigin) {
     res.setHeader('Access-Control-Allow-Origin', allowedOrigin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     if (req.method === 'OPTIONS') return res.sendStatus(204);
@@ -489,7 +691,7 @@ app.use((req, res, next) => {
     const isStaticAsset = /^\/(assets|fonts)\//.test(req.path || '');
     const canCache = isStaticAsset && !/text\/html/i.test(ct);
     const etag = String(res.getHeader('ETag') || res.getHeader('Last-Modified') || '');
-    const cacheKey = `${enc}:${req.originalUrl}:${body.length}:${etag}`;
+    const cacheKey = `${enc}:${req.path}:${body.length}:${etag}`;
     if (canCache) {
       const cached = compressionCache.get(cacheKey);
       if (cached) {
@@ -526,25 +728,51 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d', fallthrough: true }));
+app.use(
+  '/uploads',
+  express.static(UPLOAD_DIR, {
+    maxAge: '7d',
+    fallthrough: true,
+    setHeaders(res, filePath) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      // Sandbox non-raster uploads (SVG/PDF) so direct tab navigation cannot execute script on app origin
+      if (/\.(svg|pdf)$/i.test(filePath)) {
+        res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");
+      }
+    },
+  })
+);
 
 function auth(required = true) {
   return (req, res, next) => {
+    const cookies = parseCookies(req.headers.cookie);
+    const cookieToken = cookies[SESSION_COOKIE_NAME] || '';
     const header = req.headers.authorization || '';
-    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    const bearerToken = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    const token = cookieToken || bearerToken;
+    const usedCookie = Boolean(cookieToken);
+
     if (!token) {
       if (!required) return next();
       return res.status(401).json({ error: 'برای دسترسی ابتدا وارد شوید.' });
     }
+
+    // Defense-in-depth CSRF check for cookie-authenticated state-changing requests
+    if (usedCookie && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !isSameOriginOrAllowed(req, allowedOrigin)) {
+      return res.status(403).json({ error: 'درخواست نامعتبر است (بررسی مبدأ ناموفق).' });
+    }
+
     const now = Date.now();
     sqlite.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(now);
     const session = sqlite.prepare('SELECT token, user_id, expires_at FROM sessions WHERE token = ?').get(token);
     if (!session) {
+      if (usedCookie) clearSessionCookie(req, res);
       if (!required) return next();
       return res.status(401).json({ error: 'نشست منقضی شده است؛ دوباره وارد شوید.' });
     }
     const user = rowToUser(sqlite.prepare('SELECT * FROM users WHERE id = ?').get(session.user_id));
     if (!user || !user.active) {
+      if (usedCookie) clearSessionCookie(req, res);
       if (!required) return next();
       return res.status(401).json({ error: 'حساب کاربری غیرفعال است.' });
     }
@@ -566,7 +794,8 @@ const wrap = (fn) => (req, res) => {
     fn(req, res);
   } catch (err) {
     console.error('[cms] error:', err);
-    if (!res.headersSent) res.status(500).json({ error: 'خطای داخلی سرور: ' + (err?.message || 'نامشخص') });
+    Sentry.captureException(err);
+    if (!res.headersSent) res.status(500).json({ error: 'خطای داخلی سرور.' });
   }
 };
 
@@ -658,7 +887,8 @@ app.post('/api/auth/setup', wrap((req, res) => {
     const token = createSession(admin.id);
     sqlite.exec('COMMIT');
     clearSetupFailures(ip);
-    res.status(201).json({ token, user: publicUser(admin) });
+    setSessionCookie(req, res, token);
+    res.status(201).json({ user: publicUser(admin) });
   } catch (err) {
     try { sqlite.exec('ROLLBACK'); } catch { /* ignore */ }
     throw err;
@@ -674,28 +904,50 @@ app.post('/api/auth/login', wrap((req, res) => {
       needsSetup: true,
     });
   }
+  const ip = clientIp(req);
+  const ipLimit = loginIpLimiter.check(ip);
+  if (!ipLimit.allowed) {
+    res.setHeader('Retry-After', String(ipLimit.retryAfterSec));
+    return res.status(429).json({
+      error: `تعداد تلاش‌های ناموفق زیاد است. لطفاً ${ipLimit.retryAfterSec} ثانیه دیگر دوباره تلاش کنید.`,
+    });
+  }
   const { email, password } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: 'ایمیل و رمز عبور الزامی است.' });
+  const cleanEmail = String(email).toLowerCase().trim();
+  const accountKey = `${ip}|${cleanEmail}`;
+  const acctLimit = loginAccountLimiter.check(accountKey);
+  if (!acctLimit.allowed) {
+    res.setHeader('Retry-After', String(acctLimit.retryAfterSec));
+    return res.status(429).json({
+      error: `تعداد تلاش‌های ناموفق زیاد است. لطفاً ${acctLimit.retryAfterSec} ثانیه دیگر دوباره تلاش کنید.`,
+    });
+  }
   const user = rowToUser(
-    sqlite.prepare('SELECT * FROM users WHERE email = ?').get(String(email).toLowerCase().trim())
+    sqlite.prepare('SELECT * FROM users WHERE email = ?').get(cleanEmail)
   );
   if (!user || !verifyPassword(password, user)) {
+    loginIpLimiter.hit(ip);
+    loginAccountLimiter.hit(accountKey);
     return res.status(401).json({ error: 'ایمیل یا رمز عبور اشتباه است.' });
   }
   if (!user.active) return res.status(403).json({ error: 'حساب کاربری شما غیرفعال شده است.' });
+  loginAccountLimiter.clear(accountKey);
   const token = createSession(user.id);
   const nowIso = new Date().toISOString();
   sqlite.prepare('UPDATE users SET last_login_at = ? WHERE id = ?').run(nowIso, user.id);
   user.lastLoginAt = nowIso;
   logActivity(user, 'login', 'auth', 'ورود به پنل مدیریت');
   touchUpdatedAt();
-  res.json({ token, user: publicUser(user) });
+  setSessionCookie(req, res, token);
+  res.json({ user: publicUser(user) });
 }));
 
 app.post('/api/auth/logout', auth(false), wrap((req, res) => {
   if (req.token) {
     sqlite.prepare('DELETE FROM sessions WHERE token = ?').run(req.token);
   }
+  clearSessionCookie(req, res);
   res.json({ ok: true });
 }));
 
@@ -725,9 +977,11 @@ app.get('/api/content', wrap((_req, res) => {
   res.json({ content, updatedAt });
 }));
 
-app.put('/api/content', auth(true), wrap((req, res) => {
+app.put('/api/content', auth(true), contentJsonParser, wrap((req, res) => {
   const next = req.body?.content;
-  if (!next || typeof next !== 'object') return res.status(400).json({ error: 'ساختار محتوا نامعتبر است.' });
+  if (!next || typeof next !== 'object' || Array.isArray(next)) {
+    return res.status(400).json({ error: 'ساختار محتوا نامعتبر است.' });
+  }
   if (req.user.role !== 'admin') {
     const current = getContent().content;
     const a = JSON.stringify(current?.global ?? {});
@@ -764,7 +1018,16 @@ app.get('/api/media', auth(true), wrap((_req, res) => {
   res.json({ items: rows.map(rowToMedia) });
 }));
 
-app.post('/api/media', auth(true), wrap((req, res) => {
+app.post('/api/media', auth(true), mediaJsonParser, wrap((req, res) => {
+  const limitKey = `${req.user.id}|${clientIp(req)}`;
+  const rl = mediaLimiter.check(limitKey);
+  if (!rl.allowed) {
+    res.setHeader('Retry-After', String(rl.retryAfterSec));
+    return res.status(429).json({
+      error: `تعداد آپلودها از حد مجاز گذشته است. لطفاً ${rl.retryAfterSec} ثانیه دیگر دوباره تلاش کنید.`,
+    });
+  }
+  mediaLimiter.hit(limitKey);
   const { filename = 'file', mime = '', data, alt = '' } = req.body || {};
   const ext = MIME_EXT[mime];
   if (!ext) return res.status(400).json({ error: 'فرمت فایل مجاز نیست (PNG, JPG, WEBP, GIF, SVG, AVIF, ICO, PDF).' });
@@ -773,6 +1036,13 @@ app.post('/api/media', auth(true), wrap((req, res) => {
   const buffer = Buffer.from(base64, 'base64');
   if (buffer.length === 0) return res.status(400).json({ error: 'فایل خالی است.' });
   if (buffer.length > MAX_UPLOAD_BYTES) return res.status(413).json({ error: 'حجم فایل بیشتر از ۸ مگابایت است.' });
+  if (ext === 'svg') {
+    if (!isSafeSvg(buffer)) {
+      return res.status(400).json({ error: 'فایل SVG نامعتبر است یا شامل کد/اسکریپت غیرمجاز می‌باشد.' });
+    }
+  } else if (!isValidMagicBytes(ext, buffer)) {
+    return res.status(400).json({ error: 'محتوای فایل با فرمت اعلام‌شده همخوانی ندارد.' });
+  }
   const id = 'm_' + crypto.randomBytes(6).toString('hex');
   const storedName = `${id}.${ext}`;
   fs.writeFileSync(path.join(UPLOAD_DIR, storedName), buffer);
@@ -817,8 +1087,10 @@ app.delete('/api/media/:id', auth(true), wrap((req, res) => {
   const row = sqlite.prepare('SELECT * FROM media WHERE id = ?').get(req.params.id);
   if (!row) return res.status(404).json({ error: 'رسانه پیدا نشد.' });
   sqlite.prepare('DELETE FROM media WHERE id = ?').run(row.id);
-  const file = path.join(UPLOAD_DIR, row.filename);
-  if (fs.existsSync(file)) fs.unlinkSync(file);
+  const safeName = path.basename(String(row.filename || ''));
+  const file = path.resolve(UPLOAD_DIR, safeName);
+  const uploadRoot = path.resolve(UPLOAD_DIR) + path.sep;
+  if (safeName && file.startsWith(uploadRoot) && fs.existsSync(file)) fs.unlinkSync(file);
   logActivity(req.user, 'delete', 'media', `حذف رسانه: ${row.original_name}`);
   touchUpdatedAt();
   res.json({ ok: true });
@@ -830,6 +1102,15 @@ const MESSAGE_TYPES = ['demo', 'contact', 'newsletter'];
 const MESSAGE_STATUSES = ['new', 'read', 'replied', 'archived'];
 
 app.post('/api/messages', wrap((req, res) => {
+  const ip = clientIp(req);
+  const rl = messagesLimiter.check(ip);
+  if (!rl.allowed) {
+    res.setHeader('Retry-After', String(rl.retryAfterSec));
+    return res.status(429).json({
+      error: `تعداد درخواست‌های ارسالی زیاد است. لطفاً ${rl.retryAfterSec} ثانیه دیگر دوباره تلاش کنید.`,
+    });
+  }
+  messagesLimiter.hit(ip);
   const b = req.body || {};
   const type = MESSAGE_TYPES.includes(b.type) ? b.type : 'contact';
   const email = String(b.email || '').trim().slice(0, 160);
@@ -1067,13 +1348,40 @@ app.use('/api', (_req, res) => res.status(404).json({ error: 'مسیر API پی�
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
+  if (err?.type === 'entity.too.large' || err?.status === 413) {
+    return res.status(413).json({ error: 'حجم درخواست بیش از حد مجاز است.' });
+  }
+  if (err?.type === 'entity.parse.failed' || (err instanceof SyntaxError && err?.status === 400)) {
+    return res.status(400).json({ error: 'ساختار JSON نامعتبر است.' });
+  }
   console.error('[cms] unhandled:', err);
+  Sentry.captureException(err);
   res.status(500).json({ error: 'خطای داخلی سرور.' });
 });
 
 initDb();
-app.listen(PORT, HOST, () => {
+const sessionCleanupTimer = setInterval(() => {
+  try {
+    sqlite.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
+  } catch (err) {
+    console.error('[cms] session cleanup error:', err);
+  }
+}, 60 * 60 * 1000);
+sessionCleanupTimer.unref?.();
+
+const server = app.listen(PORT, HOST, () => {
   console.log(`[cms] API server ready on http://${HOST}:${PORT}`);
   console.log(`[cms] SQLite DB: ${DB_FILE}`);
   console.log(`[cms] Uploads dir: ${UPLOAD_DIR}`);
 });
+
+const shutdown = () => {
+  clearInterval(sessionCleanupTimer);
+  server.close(() => {
+    try { sqlite?.close(); } catch { /* ignore */ }
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 5000).unref?.();
+};
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

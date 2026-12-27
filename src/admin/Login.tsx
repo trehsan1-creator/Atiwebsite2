@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { LogIn, Lock, Mail, ShieldCheck, Layers, Inbox, Image as ImageIcon } from 'lucide-react';
-import { api, setToken, type AdminUser } from './api';
+import { api, type AdminUser } from './api';
 import { Button, Field, inputCls } from './ui';
 import { BrandLogo } from '../components/BrandLogo';
 
-export const Login: React.FC<{ onSuccess: (token: string, user: AdminUser) => void }> = ({ onSuccess }) => {
+export const Login: React.FC<{ onSuccess: (user: AdminUser) => void }> = ({ onSuccess }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -15,13 +15,11 @@ export const Login: React.FC<{ onSuccess: (token: string, user: AdminUser) => vo
     setError('');
     setLoading(true);
     try {
-      const res = await api<{ token: string; user: AdminUser }>('/api/auth/login', {
+      const res = await api<{ user: AdminUser }>('/api/auth/login', {
         method: 'POST',
         body: { email: email.trim(), password },
-        token: null,
       });
-      setToken(res.token);
-      onSuccess(res.token, res.user);
+      onSuccess(res.user);
     } catch (err: any) {
       setError(err?.message || 'ورود ناموفق بود.');
     } finally {
@@ -121,15 +119,9 @@ export const Login: React.FC<{ onSuccess: (token: string, user: AdminUser) => vo
             </Button>
           </form>
 
-          <div className="mt-6 rounded-xl bg-[#F7F9FB] border border-[#0E1F2A]/8 px-4 py-3 text-[12px] text-[#526574] leading-6">
-            <span className="font-medium text-[#0E1F2A]">ورود پیش‌فرض (پس از اولین راه‌اندازی):</span>
-            <div className="mt-1 font-mono text-xs text-[#0E1F2A]" dir="ltr">
-              admin@atifarzam.ir / Admin@1234
-              <br />
-              editor@atifarzam.ir / Editor@1234
-            </div>
-            <div className="mt-1 text-xs text-[#8395A4]">برای امنیت بیشتر، پس از ورود رمزها را از بخش کاربران تغییر دهید.</div>
-          </div>
+          <p className="mt-6 text-xs text-[#8395A4] leading-6">
+            برای دریافت یا بازیابی دسترسی حساب کاربری، با مدیر سیستم تماس بگیرید.
+          </p>
 
           <a href="/" className="mt-4 min-h-11 px-1 text-xs font-medium text-[#526574] hover:text-[#0E1F2A] inline-flex items-center gap-1.5">
             ← بازگشت به سایت
