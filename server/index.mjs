@@ -10,6 +10,7 @@
  * - Serves built SPA from dist/ when present
  */
 import express from 'express';
+import * as Sentry from '@sentry/node';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -793,6 +794,7 @@ const wrap = (fn) => (req, res) => {
     fn(req, res);
   } catch (err) {
     console.error('[cms] error:', err);
+    Sentry.captureException(err);
     if (!res.headersSent) res.status(500).json({ error: 'خطای داخلی سرور.' });
   }
 };
@@ -1353,6 +1355,7 @@ app.use((err, _req, res, _next) => {
     return res.status(400).json({ error: 'ساختار JSON نامعتبر است.' });
   }
   console.error('[cms] unhandled:', err);
+  Sentry.captureException(err);
   res.status(500).json({ error: 'خطای داخلی سرور.' });
 });
 
