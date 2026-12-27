@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   LayoutDashboard,
 } from 'lucide-react';
-import { api, getToken, setToken, type AdminUser } from './api';
+import { api, type AdminUser } from './api';
 import { ToastProvider, Button, Field, inputCls, Modal, Spinner, Badge, useToast } from './ui';
 import { CONTENT_GROUPS, ADMIN_MODULES, type GroupDef } from './schemas';
 import { Login } from './Login';
@@ -48,15 +48,14 @@ const AdminShell: React.FC = () => {
     }
   }, [toast]);
 
-  // boot: check first-run setup status, then validate stored token
+  // boot: check first-run setup status, then validate HttpOnly session cookie
   useEffect(() => {
     let activeMount = true;
     const init = async () => {
       try {
-        const status = await api<{ needsSetup: boolean }>('/api/auth/setup-status', { token: null });
+        const status = await api<{ needsSetup: boolean }>('/api/auth/setup-status');
         if (!activeMount) return;
         if (status?.needsSetup) {
-          setToken(null);
           setNeedsSetup(true);
           return;
         }
@@ -65,15 +64,13 @@ const AdminShell: React.FC = () => {
         // Fallback cleanly to normal login flow if setup-status is unreachable
       }
 
-      const token = getToken();
-      if (!token) return;
       try {
         const res = await api<{ user: AdminUser }>('/api/auth/me');
         if (!activeMount) return;
         setUser(res.user);
         await loadContent();
       } catch {
-        setToken(null);
+        // Not signed in or session expired
       }
     };
     init().finally(() => {
@@ -87,7 +84,6 @@ const AdminShell: React.FC = () => {
   // global 401 handling
   useEffect(() => {
     const onUnauthorized = () => {
-      setToken(null);
       setUser(null);
       setContent(null);
     };
@@ -99,7 +95,7 @@ const AdminShell: React.FC = () => {
     document.title = 'پنل مدیریت محتوا | آتی‌فرزام';
   }, []);
 
-  const handleSetupComplete = async (_token: string, adminUser: AdminUser) => {
+  const handleSetupComplete = async (adminUser: AdminUser) => {
     setNeedsSetup(false);
     setUser(adminUser);
     setActive('dashboard');
@@ -107,7 +103,7 @@ const AdminShell: React.FC = () => {
     toast('حساب مدیر اصلی با موفقیت ایجاد شد و کلید راه‌اندازی باطل گردید.');
   };
 
-  const handleLoggedIn = async (_token: string, loggedUser: AdminUser) => {
+  const handleLoggedIn = async (loggedUser: AdminUser) => {
     setNeedsSetup(false);
     setUser(loggedUser);
     setActive('dashboard');
@@ -120,7 +116,6 @@ const AdminShell: React.FC = () => {
     } catch {
       /* ignore */
     }
-    setToken(null);
     setUser(null);
     setContent(null);
   };

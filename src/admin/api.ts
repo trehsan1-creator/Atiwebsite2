@@ -1,22 +1,3 @@
-const TOKEN_KEY = 'atifarzam_cms_token';
-
-export function getToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function setToken(token: string | null) {
-  try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    /* ignore */
-  }
-}
-
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -37,18 +18,17 @@ export interface AdminUser {
 
 export async function api<T = any>(
   path: string,
-  opts: { method?: string; body?: any; token?: string | null } = {}
+  opts: { method?: string; body?: any } = {}
 ): Promise<T> {
-  const token = opts.token !== undefined ? opts.token : getToken();
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
-  if (token) headers.Authorization = `Bearer ${token}`;
 
   let res: Response;
   try {
     res = await fetch(path, {
       method: opts.method || 'GET',
       headers,
+      credentials: 'same-origin',
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     });
   } catch {
@@ -57,7 +37,7 @@ export async function api<T = any>(
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 401 && path !== '/api/auth/login') {
+    if (res.status === 401 && path !== '/api/auth/login' && path !== '/api/auth/me') {
       window.dispatchEvent(new Event('cms-unauthorized'));
     }
     throw new ApiError((data as any)?.error || `خطای سرور (${res.status})`, res.status);
