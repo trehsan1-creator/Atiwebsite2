@@ -100,7 +100,16 @@ export const ControlSectionMockups: React.FC<ControlSectionProps> = ({ onOpenMod
             className="text-[#3E5262] font-medium text-[12px] sm:text-[14px] leading-6 sm:leading-7 mb-5 sm:mb-6 max-w-[480px]"
             style={getTextStyleCss(ctrl.descriptionStyle, isMobile)}
           >
-            {ctrlDesc}
+            {String(ctrlDesc).split(/(MyFarzam\.?)/g).map((part: string, idx: number) =>
+              part === 'MyFarzam.' || part === 'MyFarzam' ? (
+                <span key={idx} className="whitespace-nowrap">
+                  <bdi dir="ltr">MyFarzam</bdi>
+                  {part.endsWith('.') ? '.' : ''}
+                </span>
+              ) : (
+                <React.Fragment key={idx}>{part}</React.Fragment>
+              )
+            )}
           </p>
         </div>
 

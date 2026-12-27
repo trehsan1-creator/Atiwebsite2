@@ -91,6 +91,17 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
   const hwHighlight1 = hwHeader.highlightWord || 'GPS';
   const hwLine2 = hwHeader.titleLine2 || 'انتخاب بر اساس خروجی نرم‌افزاری در';
   const hwHighlight2 = hwHeader.highlightWord2 || 'MyFarzam';
+  const cmsModels = Array.isArray(siteContent?.hardware?.models) ? siteContent.hardware.models : [];
+  const catalogCards = Object.values(PRODUCT_DETAILS_DATABASE).map((card) => {
+    const cmsMatch = cmsModels.find((m: any) => m?.id === card.id) as Record<string, any> | undefined;
+    if (!cmsMatch) return card;
+    return {
+      ...card,
+      name: typeof cmsMatch.name === 'string' && cmsMatch.name.trim() ? cmsMatch.name.trim() : card.name,
+      image: typeof cmsMatch.image === 'string' && cmsMatch.image.trim() ? cmsMatch.image.trim() : card.image,
+      seriesCode: typeof cmsMatch.code === 'string' && cmsMatch.code.trim() ? cmsMatch.code.trim() : card.seriesCode,
+    };
+  });
 
   // Slogan rotation: changes every 4 seconds as requested
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -128,12 +139,12 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
               <span style={getTextStyleCss(hwHeader.titleLine1Style, isMobile)}>{hwLine1}</span>{' '}
               <bdi
                 dir="ltr"
-                className="font-sans font-black tracking-tight inline-block ds-text-orange-3d px-1"
+                className="font-sans font-black tracking-tight inline-block ds-text-orange-3d pl-1"
                 style={getTextStyleCss(hwHeader.highlightWordStyle, isMobile)}
               >
                 {hwHighlight1}
               </bdi>
-              <span className="text-slate-400 font-normal select-none mr-0.5">؛</span>
+              <span className="text-slate-400 font-normal select-none">؛</span>
             </span>
             <span
               className="block mt-1 sm:mt-1.5 font-normal text-slate-200/90 text-[0.575em] tracking-normal"
@@ -275,7 +286,7 @@ export const HardwarePage: React.FC<HardwarePageProps> = ({
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 items-stretch">
-            {Object.values(PRODUCT_DETAILS_DATABASE).map((card) => (
+            {catalogCards.map((card) => (
               <article
                 key={card.id}
                 role="button"

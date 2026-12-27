@@ -373,9 +373,16 @@ export const CONTENT_GROUPS: GroupDef[] = [
       },
       {
         path: 'software.showcase.reports',
-        label: 'دکمه‌های گزارش تحلیلی',
-        kind: 'strings',
+        label: 'گزارش‌های تحلیلی',
+        kind: 'list',
+        itemTitleKey: 'title',
+        itemSubtitleKey: 'badge',
         addLabel: 'افزودن گزارش',
+        fields: [
+          { key: 'title', label: 'عنوان گزارش', type: 'text' },
+          { key: 'icon', label: 'آیکون', type: 'icon' },
+          { key: 'badge', label: 'برچسب کوتاه (اختیاری)', type: 'text', placeholder: 'مثلاً: ویژهٔ ناوگان سازمانی' },
+        ],
       },
     ],
   },

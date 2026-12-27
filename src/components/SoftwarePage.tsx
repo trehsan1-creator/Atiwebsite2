@@ -103,6 +103,8 @@ export const SoftwarePage: React.FC<SoftwarePageProps> = ({
     : REPORTS_9;
   const swHeader = (siteContent?.software?.header || {}) as Record<string, any>;
   const swTag = (swHeader.tag || '').trim();
+  const swCustomTitle = (swHeader.title || '').trim();
+  const isDefaultSwTitle = !swCustomTitle || swCustomTitle === 'سامانه مدیریت ناوگان MyFarzam';
 
   return (
     <div className="w-full space-y-12 pb-8" dir="rtl">
@@ -121,21 +123,25 @@ export const SoftwarePage: React.FC<SoftwarePageProps> = ({
           )
         }
         title={
-          <>
-            <span className="block font-black text-white">
-              <span>سامانه مدیریت ناوگان</span>{' '}
-              <bdi
-                dir="ltr"
-                className="font-sans font-black tracking-tight inline-block ds-text-orange-3d px-1"
-              >
-                MyFarzam
-              </bdi>
-              <span className="text-slate-400 font-normal select-none mr-0.5">؛</span>
-            </span>
-            <span className="block mt-1 sm:mt-1.5 font-normal text-slate-200/90 text-[0.84em] sm:text-[0.88em] tracking-normal">
-              پایش زنده و گزارش‌های تحلیلی
-            </span>
-          </>
+          isDefaultSwTitle ? (
+            <>
+              <span className="block font-black text-white">
+                <span>سامانه مدیریت ناوگان</span>{' '}
+                <bdi
+                  dir="ltr"
+                  className="font-sans font-black tracking-tight inline-block ds-text-orange-3d pl-1"
+                >
+                  MyFarzam
+                </bdi>
+                <span className="text-slate-400 font-normal select-none">؛</span>{' '}
+              </span>
+              <span className="block mt-1 sm:mt-1.5 font-normal text-slate-200/90 text-[0.84em] sm:text-[0.88em] tracking-normal">
+                پایش زنده و گزارش‌های تحلیلی
+              </span>
+            </>
+          ) : (
+            <span className="block font-black text-white">{swCustomTitle}</span>
+          )
         }
         secondaryCtaLabel="گزارش‌های تحلیلی"
         onSecondaryCta={() => {

@@ -244,8 +244,8 @@ export const CompanyPage: React.FC<{
               const isOpen = openFaqIdx === idx;
               return (
                 <div
-                  key={faq.q}
-                  className="ds-neumorphic-card rounded-2xl border border-white overflow-hidden transition-all"
+                  key={`faq-${idx}-${String(faq.q || '').slice(0, 24)}`}
+                  className="ds-neumorphic-card rounded-2xl border border-white overflow-hidden transition-[border-color,box-shadow]"
                 >
                   <button
                     type="button"

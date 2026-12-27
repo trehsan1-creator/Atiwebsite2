@@ -55,6 +55,18 @@ export const ContactPage: React.FC<ContactPageProps> = ({
   const siteContent = useSiteContent();
   const cmsContact = (siteContent?.contact || {}) as Record<string, any>;
   const supportEmail = siteContent?.global?.contact?.email?.trim() || 'support@atifarzam.ir';
+  const supportChannelNote =
+    siteContent?.global?.contact?.supportChannelNote?.trim() ||
+    'ارسال تیکت مستقیم از منوی «پشتیبانی» داخل پنل کاربری MyFarzam';
+  const demoHighlights: string[] =
+    Array.isArray(cmsContact.demoHighlights) && cmsContact.demoHighlights.length > 0
+      ? cmsContact.demoHighlights
+      : [
+          'نمایش زنده محیط وب و موبایل MyFarzam روی خودروهای نمونه',
+          'تست گزارش پیمایش با «حذف اختلال GPS» و خروجی مستقیم Excel',
+          'بررسی گزارش مقایسه‌ای دما/سوخت چند دستگاه روی یک نمودار',
+          'پیشنهاد فنی مدل سخت‌افزار متناسب با نوع خودروهای سازمان شما',
+        ];
   const fleetOptions: readonly string[] = Array.isArray(cmsContact.fleetScales) && cmsContact.fleetScales.length > 0
     ? cmsContact.fleetScales
     : FLEET_SCALE_OPTIONS;
@@ -285,7 +297,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
               {/* 1. Request Kind Radio Pills */}
               <div>
                 <span className="block text-xs font-extrabold text-[#0E1F2A] mb-2">
-                  ۱. نوع درخواست شما
+                  نوع درخواست شما
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
@@ -298,7 +310,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     return (
                       <label
                         key={opt.value}
-                        className={`flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs font-bold cursor-pointer border transition-all ${
+                        className={`flex items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-xs font-bold cursor-pointer border transition-colors ${
                           active
                             ? 'bg-[#0E1F2A] text-white border-[#0E1F2A] shadow-sm'
                             : 'ds-recessed-well text-[#2D4252] border-transparent hover:border-slate-300'
@@ -430,7 +442,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   دسترسی مستقیم از داخل منوی «پشتیبانی» سامانه MyFarzam برای ارسال تیکت، تصویر یا تنظیمات IMEI:
                 </p>
                 <div className="rounded-xl bg-white/8 px-3.5 py-2.5 text-xs font-bold text-[#38BDF8] border border-white/10">
-                  ارسال تیکت مستقیم از منوی «پشتیبانی» داخل پنل کاربری MyFarzam
+                  {supportChannelNote}
                 </div>
               </div>
 
@@ -474,13 +486,8 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   <span>در جلسه دموی آنلاین چه مواردی ارائه می‌شود؟</span>
                 </div>
                 <ul className="space-y-2.5 text-xs text-slate-300 leading-6">
-                  {[
-                    'نمایش زنده محیط وب و موبایل MyFarzam روی خودروهای نمونه',
-                    'تست گزارش پیمایش با «حذف اختلال GPS» و خروجی مستقیم Excel',
-                    'بررسی گزارش مقایسه‌ای دما/سوخت چند دستگاه روی یک نمودار',
-                    'پیشنهاد فنی مدل سخت‌افزار متناسب با نوع خودروهای سازمان شما',
-                  ].map((item) => (
-                    <li key={item} className="flex items-start gap-2">
+                  {demoHighlights.map((item, idx) => (
+                    <li key={`demo-${idx}`} className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-[#38BDF8] shrink-0 mt-1" />
                       <span>{item}</span>
                     </li>
