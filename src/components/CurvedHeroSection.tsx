@@ -689,7 +689,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                   type="button"
                   onClick={handleNextSlide}
                   aria-label="اسلاید بعدی"
-                  className="group absolute -left-2.5 top-1/2 z-30 flex h-16 w-11 -translate-y-1/2 items-center justify-center bg-transparent p-0 cursor-pointer focus:outline-none sm:hidden"
+                  className="group absolute -left-1.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#09151E]/65 border border-white/20 backdrop-blur-sm shadow-md p-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F26422] sm:hidden"
                 >
                   <SlideArrowWedge
                     direction="left"
@@ -702,7 +702,7 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
                   type="button"
                   onClick={handlePrevSlide}
                   aria-label="اسلاید قبلی"
-                  className="group absolute -right-2.5 top-1/2 z-30 flex h-16 w-11 -translate-y-1/2 items-center justify-center bg-transparent p-0 cursor-pointer focus:outline-none sm:hidden"
+                  className="group absolute -right-1.5 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#09151E]/65 border border-white/20 backdrop-blur-sm shadow-md p-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F26422] sm:hidden"
                 >
                   <SlideArrowWedge
                     direction="right"
@@ -718,38 +718,38 @@ export const CurvedHeroSection: React.FC<CurvedHeroSectionProps> = ({
               imageSrc={currentSlide.image}
               imageAlt={currentSlide.imageAlt}
               imageRotate={
-                isMobile
-                  ? (typeof (currentSlide as any).mobileImageRotate === 'number' ? (currentSlide as any).mobileImageRotate : 0)
+                isMobile && typeof (currentSlide as any).mobileImageRotate === 'number'
+                  ? (currentSlide as any).mobileImageRotate
                   : (typeof (currentSlide as any).imageRotate === 'number' ? (currentSlide as any).imageRotate : 0)
               }
               imageScale={
-                isMobile
-                  ? (typeof (currentSlide as any).mobileImageScale === 'number' ? (currentSlide as any).mobileImageScale : 1)
+                isMobile && typeof (currentSlide as any).mobileImageScale === 'number'
+                  ? (currentSlide as any).mobileImageScale
                   : (typeof (currentSlide as any).imageScale === 'number' ? (currentSlide as any).imageScale : 1)
               }
               imageOffsetX={
-                isMobile
-                  ? (typeof (currentSlide as any).mobileImageOffsetX === 'number' ? (currentSlide as any).mobileImageOffsetX : 0)
+                isMobile && typeof (currentSlide as any).mobileImageOffsetX === 'number'
+                  ? (currentSlide as any).mobileImageOffsetX
                   : (typeof (currentSlide as any).imageOffsetX === 'number' ? (currentSlide as any).imageOffsetX : 0)
               }
               imageOffsetY={
-                isMobile
-                  ? (typeof (currentSlide as any).mobileImageOffsetY === 'number' ? (currentSlide as any).mobileImageOffsetY : 0)
+                isMobile && typeof (currentSlide as any).mobileImageOffsetY === 'number'
+                  ? (currentSlide as any).mobileImageOffsetY
                   : (typeof (currentSlide as any).imageOffsetY === 'number' ? (currentSlide as any).imageOffsetY : 0)
               }
               imageOpacity={
-                isMobile
-                  ? (typeof (currentSlide as any).mobileImageOpacity === 'number' ? (currentSlide as any).mobileImageOpacity : 1)
+                isMobile && typeof (currentSlide as any).mobileImageOpacity === 'number'
+                  ? (currentSlide as any).mobileImageOpacity
                   : (typeof (currentSlide as any).imageOpacity === 'number' ? (currentSlide as any).imageOpacity : 1)
               }
               imageFlipX={
-                isMobile
-                  ? Boolean((currentSlide as any).mobileImageFlipX)
+                isMobile && typeof (currentSlide as any).mobileImageFlipX === 'boolean'
+                  ? (currentSlide as any).mobileImageFlipX
                   : Boolean((currentSlide as any).imageFlipX)
               }
               imageFit={
-                isMobile
-                  ? ((currentSlide as any).mobileImageFit === 'cover' ? 'cover' : 'contain')
+                isMobile && ((currentSlide as any).mobileImageFit === 'cover' || (currentSlide as any).mobileImageFit === 'contain')
+                  ? (currentSlide as any).mobileImageFit
                   : ((currentSlide as any).imageFit === 'cover' ? 'cover' : 'contain')
               }
             />

@@ -265,11 +265,17 @@ export const SoftwareShowcaseSection: React.FC = () => {
 
               {/* Panel Visual Body (Locked to 1252/700 matching primary dashboard — zero dark gap, silky cross-fade) */}
               <div className="w-full aspect-[1252/700] bg-[#09141D] overflow-hidden relative">
-                {SOFTWARE_SLIDES.map((slide, idx) => {
+                {swSteps.map((step, idx) => {
+                  const baseSlide = SOFTWARE_SLIDES[idx % SOFTWARE_SLIDES.length];
+                  const slide = {
+                    ...baseSlide,
+                    src: (typeof (step as any).image === 'string' && (step as any).image.trim()) || baseSlide.src,
+                    alt: (typeof (step as any).imageAlt === 'string' && (step as any).imageAlt.trim()) || baseSlide.alt,
+                  };
                   const isActive = activeSwStep === idx;
                   return (
                     <motion.div
-                      key={slide.src}
+                      key={`${idx}-${slide.src}`}
                       initial={false}
                       animate={{
                         opacity: isActive ? 1 : 0,

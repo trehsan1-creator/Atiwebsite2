@@ -262,7 +262,7 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
           <div className="hidden lg:block lg:col-span-2" aria-hidden="true" />
 
           {/* KPI Dials Cluster (6 Columns on Desktop / Compact Centered Row on Mobile): Circular & Readable */}
-          <div className="col-span-1 sm:col-span-2 lg:col-span-6 flex items-center justify-center gap-2.5 sm:gap-3.5 lg:gap-4 my-1 lg:my-0 min-w-0">
+          <div className="col-span-1 sm:col-span-2 lg:col-span-6 flex items-center justify-center gap-2 sm:gap-3.5 lg:gap-4 my-1 lg:my-0 min-w-0">
             {statsKpis.map((kpi: any, idx: number) => {
               const IconComp = CONTENT_ICONS[kpi.icon] || (idx === 1 ? Truck : idx === 2 ? CarFront : Clock);
               const isOrange = idx === 1;
@@ -270,9 +270,9 @@ export const StatsAndSteppedFooter: React.FC<StatsAndSteppedFooterProps> = ({
               return (
                 <div
                   key={kpi.id || idx}
-                  className={`relative ds-dark-recessed-well rounded-full aspect-square w-[96px] h-[96px] sm:w-[106px] sm:h-[106px] lg:w-[114px] lg:h-[114px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 ${
+                  className={`relative ds-dark-recessed-well rounded-full aspect-square w-[100px] h-[100px] sm:w-[108px] sm:h-[108px] lg:w-[116px] lg:h-[116px] border border-white/12 flex flex-col items-center justify-center text-center group hover:border-white/25 ${
                     isOrange ? 'hover:shadow-[0_0_16px_rgba(242,100,34,0.25)]' : 'hover:shadow-[0_0_16px_rgba(56,189,248,0.2)]'
-                  } transition-all duration-300 shrink-0 px-1`}
+                  } transition-[border-color,box-shadow] duration-300 shrink-0 px-1.5`}
                 >
                   <div
                     className={`absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center group-hover:-translate-y-0.5 transition-transform ${

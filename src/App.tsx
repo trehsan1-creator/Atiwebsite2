@@ -18,7 +18,7 @@ import type { SoftwareTabId } from './components/SoftwarePage';
 import { StatsAndSteppedFooter } from './components/StatsAndSteppedFooter';
 import type { ModalMode } from './components/InteractiveActionModal';
 import { BrandLogo } from './components/BrandLogo';
-import { useSiteContent } from './lib/content';
+import { useSiteContent, getTextStyleCss, useIsMobile } from './lib/content';
 import { BrandLoader } from './components/BrandLoader';
 import { HARDWARE_PRODUCTS } from './lib/products';
 import {
@@ -90,21 +90,16 @@ const PRODUCTION_FOOTER_CURVE: Omit<SteppedFooterParams, 'width' | 'height'> = {
 
 export default function App() {
   const siteContent = useSiteContent();
-
-  useEffect(() => {
-    const seoTitle = siteContent?.global?.seo?.title?.trim();
-    if (seoTitle) document.title = seoTitle;
-    const seoDesc = siteContent?.global?.seo?.description?.trim();
-    if (seoDesc) {
-      let meta = document.querySelector('meta[name="description"]');
-      if (!meta) {
-        meta = document.createElement('meta');
-        meta.setAttribute('name', 'description');
-        document.head.appendChild(meta);
-      }
-      meta.setAttribute('content', seoDesc);
-    }
-  }, [siteContent?.global?.seo?.title, siteContent?.global?.seo?.description]);
+  const isMobile = useIsMobile();
+  const cmsNav = Array.isArray(siteContent?.global?.nav) ? siteContent.global.nav : [];
+  const stickyNavItems = SITE_NAV_ITEMS.map((base) => {
+    const match = cmsNav.find((n: any) => n?.id === base.id) as any;
+    return {
+      ...base,
+      label: match?.label?.trim() || base.label,
+      labelStyle: match?.labelStyle,
+    };
+  });
 
   const [activePage, setActivePage] = useState<SitePageId>(() => {
     if (typeof window !== 'undefined') {
@@ -137,6 +132,34 @@ export default function App() {
     }
     return null;
   });
+
+  // Route-specific SEO title & description
+  useEffect(() => {
+    const brand = siteContent?.global?.brandName?.trim() || 'آتی‌فرزام';
+    const homeTitle = siteContent?.global?.seo?.title?.trim() || `${brand} | سامانه مدیریت هوشمند ناوگان و ردیابی GPS`;
+    const homeDesc =
+      siteContent?.global?.seo?.description?.trim() ||
+      'سامانه مدیریت هوشمند ناوگان، سخت‌افزارهای ردیابی و سامانه تله‌متری آتی فرزام ایرانیان (Ati Farzam Iranian)';
+
+    let nextTitle = homeTitle;
+    let nextDesc = homeDesc;
+    if (activePage === 'hardware' && selectedHardwareProductId && selectedHardwareProductId in HARDWARE_PRODUCTS) {
+      const prod = HARDWARE_PRODUCTS[selectedHardwareProductId as keyof typeof HARDWARE_PRODUCTS];
+      nextTitle = `${prod.name} | ${brand}`;
+      nextDesc = `${prod.name} (${prod.seriesCode}) — ${brand}`;
+    } else if (activePage !== 'home') {
+      nextTitle = `${SITE_PAGE_META[activePage].shortTitle} | ${brand}`;
+    }
+
+    document.title = nextTitle;
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'description');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', nextDesc);
+  }, [activePage, selectedHardwareProductId, siteContent?.global?.brandName, siteContent?.global?.seo?.title, siteContent?.global?.seo?.description]);
 
   // Sync browser back/forward navigation & scroll listener
   useEffect(() => {
@@ -290,7 +313,7 @@ export default function App() {
               aria-label="ناوبری شناور سایت"
               className="flex items-center justify-between sm:justify-start gap-0.5 sm:gap-2 flex-1 sm:flex-initial overflow-hidden"
             >
-              {SITE_NAV_ITEMS.map((item) => {
+              {stickyNavItems.map((item) => {
                 const isActive = activePage === item.id;
                 return (
                   <button
@@ -311,7 +334,7 @@ export default function App() {
                         aria-hidden="true"
                       />
                     )}
-                    <span className="relative z-10">{item.label}</span>
+                    <span className="relative z-10" style={getTextStyleCss(item.labelStyle, isMobile)}>{item.label}</span>
                   </button>
                 );
               })}
@@ -321,7 +344,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleNavigatePage('contact')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-l from-[#FF7B3D] to-[#F26422] text-white font-extrabold text-xs px-4 py-1.5 cursor-pointer whitespace-nowrap shadow-[0_2px_10px_rgba(242,100,34,0.35)] transition-all hover:brightness-110 hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-l from-[#FF7B3D] to-[#F26422] text-white font-extrabold text-xs px-4 py-1.5 cursor-pointer whitespace-nowrap shadow-[0_2px_10px_rgba(242,100,34,0.35)] transition-[filter,transform] hover:brightness-110 hover:-translate-y-0.5"
               >
                 <span>درخواست دمو</span>
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -331,7 +354,7 @@ export default function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="ورود به پنل MyFarzam"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3.5 py-1.5 border border-white/15 backdrop-blur-sm cursor-pointer whitespace-nowrap transition-all hover:-translate-y-0.5"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-3.5 py-1.5 border border-white/15 backdrop-blur-sm cursor-pointer whitespace-nowrap transition-[background-color,transform] hover:-translate-y-0.5"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#38BDF8]" />
                 <span>ورود</span>
